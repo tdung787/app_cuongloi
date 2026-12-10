@@ -5,22 +5,27 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_tag.dart';
 import '../../../core/widgets/pressable.dart';
+import '../../../core/widgets/state_views.dart';
 import '../domain/news.dart';
 
 /// Thẻ tin như web: ảnh 96 × 96 bên trái, nhãn chuyên mục, tiêu đề tối đa 3 dòng, giờ đăng và lượt xem.
 class NewsCard extends StatelessWidget {
-  const NewsCard({super.key, required this.item, required this.onPressed});
+  const NewsCard({super.key, required this.item, required this.onPressed, this.saved = false});
 
   final NewsItem item;
   final VoidCallback onPressed;
 
+  /// Bài đã mở, đọc được khi mất mạng: nhãn "Đã lưu" (cẩm nang).
+  final bool saved;
+
   @override
   Widget build(BuildContext context) {
-    final meta = '${hhmmDdmm(item.publishedAt)} · ${item.views} lượt xem';
+    final meta = '${hhmmDdmm(item.publishedAt)} · ${fmtCount(item.views)} lượt xem';
     return Pressable(
       onPressed: onPressed,
       radius: AppRadius.card,
-      semanticLabel: '${item.category.name}${item.isNew ? ', mới' : ''}. ${item.title}. $meta',
+      semanticLabel:
+          '${item.category.name}${item.isNew ? ', mới' : ''}${saved ? ', đã lưu' : ''}. ${item.title}. $meta',
       builder: (context, pressed) => Container(
         padding: const EdgeInsets.all(AppSpace.cardGap),
         decoration: BoxDecoration(
@@ -40,7 +45,11 @@ class NewsCard extends StatelessWidget {
                   Wrap(
                     spacing: AppSpace.xs,
                     runSpacing: AppSpace.xs,
-                    children: [AppTag.sub(item.category.name), if (item.isNew) const AppTag.isNew()],
+                    children: [
+                      AppTag.sub(item.category.name),
+                      if (item.isNew) const AppTag.isNew(),
+                      if (saved) const AppTag.saved(),
+                    ],
                   ),
                   const SizedBox(height: AppSpace.xs),
                   Text(item.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.h3),
@@ -83,4 +92,42 @@ class _Thumb extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Khung xương của thẻ tin: ô ảnh và ba vạch chữ, đúng hình thẻ.
+class NewsCardSkeleton extends StatelessWidget {
+  const NewsCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      padding: const EdgeInsets.all(AppSpace.cardGap),
+      decoration: BoxDecoration(
+        color: AppColors.base100,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: AppSize.newsThumb, height: AppSize.newsThumb, radius: AppRadius.control),
+          SizedBox(width: AppSpace.cardGap),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(widthFactor: 0.35, child: SkeletonBox(height: AppSize.skeletonTitle)),
+                SizedBox(height: AppSpace.cardGap),
+                SkeletonBox(height: AppSize.skeletonTitle),
+                SizedBox(height: AppSpace.gap),
+                FractionallySizedBox(widthFactor: 0.75, child: SkeletonBox(height: AppSize.skeletonTitle)),
+                SizedBox(height: AppSpace.gap),
+                FractionallySizedBox(widthFactor: 0.45, child: SkeletonBox(height: AppSize.skeletonLine)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

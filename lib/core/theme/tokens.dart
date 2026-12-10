@@ -65,8 +65,8 @@ enum CapLevel {
   /// Chữ đặt trên nền nhạt.
   final Color ink;
 
-  /// Chữ trên nền đặc: ink ở cấp 0-2, trắng ở cấp 3 (đạt 4,5:1).
-  Color get onSolid => this == c3 ? AppColors.base100 : ink;
+  /// Chữ trên nền đặc: AppColors.ink ở cấp 0-2, trắng ở cấp 3 (đều đạt 4,5:1, xem test/contrast_test.dart).
+  Color get onSolid => this == c3 ? AppColors.base100 : AppColors.ink;
 
   /// Luôn kèm chữ, không báo cấp chỉ bằng màu.
   String get label => 'Cấp $number - $name';
@@ -107,6 +107,7 @@ abstract final class AppText {
   static final chip = _s(14, 20, FontWeight.w500);
   static final fieldLabel = _s(14, 20, FontWeight.w500);
   static final badge = _s(14, 20, FontWeight.w500);
+  static final capBadge = _s(14, 20, FontWeight.w600); // nhãn cấp: chữ đậm (ảnh 03, 07, 10)
   static final tag = _s(12, 16, FontWeight.w500);
   static final tab = _s(12, 16, FontWeight.w500);
 }
@@ -138,6 +139,7 @@ abstract final class AppSize {
   static const iconInBox = 24.0;
   static const iconBox = 32.0; // ô icon đầu thẻ, biểu tượng app trên thanh tiêu đề
   static const chip = 36.0;
+  static const barTextScaleMax = 1.3; // cỡ chữ tối đa trên thanh tab và thanh nút đáy màn, khi người dùng phóng chữ
   static const chipIcon = 16.0;
   static const header = 56.0;
   static const headerMap = 48.0;
@@ -152,6 +154,9 @@ abstract final class AppSize {
   static const dot = 8.0;
   static const newsThumb = 96.0; // ảnh thẻ tin
   static const miniMap = 220.0; // bản đồ thu nhỏ trên Trang chủ
+  static const warningBorder = 4.0; // viền trái thẻ và dải cấp của bản tin cảnh báo
+  static const stepNumber = 24.0; // vòng số thứ tự bước khuyến cáo
+  static const articleCover = 182.0; // ảnh đầu chi tiết tin
   static const skeletonTitle = 16.0; // vạch tiêu đề trong khung xương
   static const skeletonLine = 12.0; // vạch chữ trong khung xương
   static const mapPin = 24.0; // ghim khu sơ tán gần nhất

@@ -73,17 +73,32 @@ class SkeletonCard extends StatelessWidget {
 
 /// Trống: khối nền base-200, chữ muted, câu nói rõ chưa có gì.
 class EmptyState extends StatelessWidget {
-  const EmptyState(this.message, {super.key});
+  const EmptyState(this.message, {super.key, this.icon});
   final String message;
+
+  /// Icon phía trên câu (ảnh 08: danh sách tin trống).
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpace.card),
-    decoration: BoxDecoration(color: AppColors.base200, borderRadius: BorderRadius.circular(AppRadius.control)),
-    child: Text(
-      message,
-      textAlign: TextAlign.center,
-      style: AppText.body.copyWith(color: AppColors.muted),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpace.section, vertical: AppSpace.section + AppSpace.gap),
+    decoration: BoxDecoration(
+      color: AppColors.base200,
+      border: Border.all(color: AppColors.line),
+      borderRadius: BorderRadius.circular(AppRadius.card),
+    ),
+    child: Column(
+      children: [
+        if (icon != null) ...[
+          Icon(icon, size: AppSize.icon, color: AppColors.muted),
+          const SizedBox(height: AppSpace.cardGap),
+        ],
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppText.body.copyWith(color: AppColors.muted),
+        ),
+      ],
     ),
   );
 }

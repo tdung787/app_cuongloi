@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/data/cache_policy.dart';
 import '../../../core/data/cached_loader.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/network/json_api.dart';
 import '../../../core/utils/json.dart';
 import '../domain/map_index.dart';
+import '../domain/risk.dart';
 
 /// Lớp lưu sẵn để vẽ khi mất mạng (mục Ngoại tuyến).
 const offlineLayers = ['ranh-gioi', 'xom', 'diem-sat-lo', 'diem-ngap', 'khu-so-tan'];
@@ -29,6 +32,22 @@ final layerGeojsonProvider = cachedFamily<Json, String>((ref, key, force) async*
   final version = (await ref.watch(mapIndexProvider.future)).data.versionOf(key);
   if (version == null) throw const ApiException(ApiErrorKind.notFound);
   yield* ref.read(cachedLoaderProvider).load(_layerPath(key), version: version, force: force, parse: _geojson);
+});
+
+/// Mã lạ đã ghi nhật ký trong phiên này, để mỗi lần tải lại lớp không ghi trùng.
+final _loggedUnknown = <String>{};
+
+/// Điểm sạt lở (`diem-sat-lo`) hoặc điểm ngập (`diem-ngap`), mức nguy cơ đã đổi sang nhãn.
+final riskPointsProvider = FutureProvider.family<List<RiskPoint>, String>((ref, layer) async {
+  final geojson = (await ref.watch(layerGeojsonProvider(layer).future)).data;
+  final log = ref.read(errorLogProvider);
+  return parseRiskPoints(
+    geojson,
+    layer: layer,
+    onUnknown: (message) {
+      if (_loggedUnknown.add(message)) log.add(message);
+    },
+  );
 });
 
 /// Tải các lớp [offlineLayers] còn thiếu hoặc đã đổi version vào bộ nhớ đệm. Chỉ ghi đĩa, không giữ trong RAM.

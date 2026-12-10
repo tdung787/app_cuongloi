@@ -2,15 +2,55 @@ import 'dart:math' as math;
 
 import '../../../core/location/location_service.dart';
 
-/// Nhãn mức nguy cơ của điểm theo mã máy chủ (`muc_do_nguy_co`); null hay mã lạ là "Chưa đánh giá".
-/// Khoá màu nằm ở `Pending.pointRisk`.
-String riskLabel(Object? code) => switch (code) {
-  'thap' => 'Thấp',
-  'trung_binh' => 'Trung bình',
-  'cao' => 'Cao',
-  'rat_cao' => 'Rất cao',
-  _ => 'Chưa đánh giá',
-};
+/// Mã mức nguy cơ (`muc_do_nguy_co`) đã biết. `thap` và `rat_cao` chờ máy chủ xác nhận (xem docs/api-hop-dong.md).
+const riskCodes = {'thap': 'Thấp', 'trung_binh': 'Trung bình', 'cao': 'Cao', 'rat_cao': 'Rất cao'};
+
+/// Nhãn mức nguy cơ theo mã máy chủ; null hay mã lạ là "Chưa đánh giá". Khoá màu nằm ở `Pending.pointRisk`.
+String riskLabel(Object? code) => riskCodes[code] ?? 'Chưa đánh giá';
+
+/// Một điểm sạt lở hoặc điểm ngập trên bản đồ.
+class RiskPoint {
+  const RiskPoint({required this.id, required this.lat, required this.lon, required this.level, required this.flood});
+
+  final Object? id;
+  final double lat;
+  final double lon;
+
+  /// Nhãn mức nguy cơ, khoá của `Pending.pointRisk`.
+  final String level;
+
+  /// Điểm ngập (vẽ tam giác); không thì điểm sạt lở (vẽ tròn).
+  final bool flood;
+}
+
+/// Đọc điểm của lớp [layer]. Mã mức nguy cơ lạ vẫn hiện "Chưa đánh giá" và báo qua [onUnknown] kèm mã và id điểm.
+List<RiskPoint> parseRiskPoints(
+  Map<String, Object?> geojson, {
+  required String layer,
+  required void Function(String message) onUnknown,
+}) {
+  final out = <RiskPoint>[];
+  for (final f in (geojson['features'] as List? ?? const []).cast<Map<String, Object?>>()) {
+    final g = f['geometry'] as Map<String, Object?>?;
+    if (g?['type'] != 'Point') continue;
+    final c = g!['coordinates']! as List;
+    final props = (f['properties'] as Map<String, Object?>?) ?? const {};
+    final code = props['muc_do_nguy_co'];
+    if (code != null && !riskCodes.containsKey(code)) {
+      onUnknown('Mã mức nguy cơ lạ "$code" ở điểm id=${props['id']} (lớp $layer)');
+    }
+    out.add(
+      RiskPoint(
+        id: props['id'],
+        lat: (c[1] as num).toDouble(),
+        lon: (c[0] as num).toDouble(),
+        level: riskLabel(code),
+        flood: layer == 'diem-ngap',
+      ),
+    );
+  }
+  return out;
+}
 
 const _metersPerDegreeLat = 111320.0;
 

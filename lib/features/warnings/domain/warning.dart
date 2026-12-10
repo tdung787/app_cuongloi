@@ -59,6 +59,9 @@ class Warning {
   final String source;
   final WarningStatus status;
 
+  /// "Toàn xã" hoặc tên các thôn.
+  String get areaText => wholeCommune ? 'Toàn xã' : areas.map((a) => a.name).join(', ');
+
   List<String> get adviceSteps => [
     for (final line in advice.split('\n'))
       if (line.trim().isNotEmpty) line.trim(),

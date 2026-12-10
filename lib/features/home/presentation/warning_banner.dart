@@ -8,8 +8,6 @@ import '../../warnings/domain/warning.dart';
 import '../../weather/presentation/weather_widgets.dart';
 
 /// "Toàn xã" hoặc danh sách xóm.
-String warningArea(Warning w) => w.wholeCommune ? 'Toàn xã' : w.areas.map((a) => a.name).join(', ');
-
 /// Dải cảnh báo đầu Trang chủ: màu theo cấp cao nhất, có nhiều bản tin thì ghi "+N bản tin khác".
 class WarningBanner extends StatelessWidget {
   const WarningBanner({super.key, required this.warnings, required this.onView});
@@ -27,7 +25,7 @@ class WarningBanner extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${w.type} · ${warningArea(w)}', style: AppText.h3.copyWith(color: ink)),
+        Text('${w.type} · ${w.areaText}', style: AppText.h3.copyWith(color: ink)),
         Text('${cap.label} · phát ${hhmm(w.issuedAt)}', style: AppText.bodySm.copyWith(color: ink)),
         if (more > 0)
           Text(
@@ -51,10 +49,17 @@ class WarningBanner extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(AppSpace.screen - 4, AppSpace.cardGap, AppSpace.screen, AppSpace.cardGap),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.screen - AppSize.warningBorder,
+          AppSpace.cardGap,
+          AppSpace.screen,
+          AppSpace.cardGap,
+        ),
         decoration: BoxDecoration(
           color: cap.soft,
-          border: Border(left: BorderSide(color: cap.solid, width: 4)),
+          border: Border(
+            left: BorderSide(color: cap.solid, width: AppSize.warningBorder),
+          ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

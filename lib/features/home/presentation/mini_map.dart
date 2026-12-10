@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,8 +30,10 @@ class MiniMap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final border = ref.watch(layerGeojsonProvider('ranh-gioi')).value?.data;
     final hamlets = ref.watch(layerGeojsonProvider('xom')).value?.data;
-    final landslide = ref.watch(layerGeojsonProvider('diem-sat-lo')).value?.data;
-    final flood = ref.watch(layerGeojsonProvider('diem-ngap')).value?.data;
+    final points = [
+      ...?ref.watch(riskPointsProvider('diem-ngap')).value,
+      ...?ref.watch(riskPointsProvider('diem-sat-lo')).value,
+    ];
     // Tên xóm theo danh mục (lớp bản đồ hiện còn tên mẫu).
     final names = {for (final h in ref.watch(catalogProvider).value?.data.hamlets ?? const <Hamlet>[]) h.id: h.name};
     final location = ref.watch(userLocationProvider).value;
@@ -54,7 +57,7 @@ class MiniMap extends ConsumerWidget {
             children: [
               if (border != null)
                 Positioned.fill(
-                  child: CustomPaint(painter: _MiniMapPainter(border, hamlets, landslide, flood, names, me, nearest)),
+                  child: CustomPaint(painter: _MiniMapPainter(border, hamlets, points, names, me, nearest)),
                 ),
               Positioned(
                 left: AppSpace.cardGap,
@@ -104,12 +107,11 @@ List<_Ring> _rings(Json? geometry) {
 }
 
 class _MiniMapPainter extends CustomPainter {
-  _MiniMapPainter(this.border, this.hamlets, this.landslide, this.flood, this.names, this.me, this.nearest);
+  _MiniMapPainter(this.border, this.hamlets, this.points, this.names, this.me, this.nearest);
 
   final Json border;
   final Json? hamlets;
-  final Json? landslide;
-  final Json? flood;
+  final List<RiskPoint> points;
   final Map<int, String> names;
   final LatLon? me;
   final Shelter? nearest;
@@ -172,16 +174,11 @@ class _MiniMapPainter extends CustomPainter {
     }
 
     final d = me != null ? AppSize.mapPoint : AppSize.mapPointOverview;
-    for (final (layer, triangle) in [(flood, true), (landslide, false)]) {
-      for (final f in _features(layer)) {
-        final g = f['geometry'] as Json?;
-        if (g?['type'] != 'Point') continue;
-        final c = g!['coordinates']! as List;
-        final p = project(Offset((c[0] as num).toDouble(), (c[1] as num).toDouble()));
-        if (!(Offset.zero & size).inflate(d).contains(p)) continue;
-        final style = Pending.pointRisk[riskLabel((f['properties'] as Json?)?['muc_do_nguy_co'])]!;
-        _point(canvas, p, d, style.color, hollow: style.hollow, triangle: triangle);
-      }
+    for (final pt in points) {
+      final p = project(Offset(pt.lon, pt.lat));
+      if (!(Offset.zero & size).inflate(d).contains(p)) continue;
+      final style = Pending.pointRisk[pt.level]!;
+      _point(canvas, p, d, style.color, hollow: style.hollow, triangle: pt.flood);
     }
     if (me case final me?) {
       final p = project(Offset(me.lon, me.lat));
@@ -259,8 +256,7 @@ class _MiniMapPainter extends CustomPainter {
   bool shouldRepaint(_MiniMapPainter old) =>
       old.border != border ||
       old.hamlets != hamlets ||
-      old.landslide != landslide ||
-      old.flood != flood ||
+      !listEquals(old.points, points) ||
       old.names != names ||
       old.me != me ||
       old.nearest != nearest;

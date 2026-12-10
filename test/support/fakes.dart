@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:pcttcuongloi/core/cache/json_cache.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
 
@@ -16,6 +17,9 @@ class MemoryCache extends JsonCache {
 
   @override
   Future<CacheEntry?> read(String key) async => entries[key];
+
+  @override
+  Future<List<String>> keys() async => entries.keys.toList();
 
   @override
   Future<void> write(String key, Object? body, {String? version, DateTime? savedAt}) async =>
@@ -132,4 +136,21 @@ class RecordedApi implements JsonApi {
   @override
   Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) =>
       _fixture.post(path, data: data, headers: headers);
+}
+
+/// Giọng đọc giả: ghi lại các đoạn được đọc; [available] false như máy không có giọng tiếng Việt.
+class FakeSpeaker extends Speaker {
+  bool available = true;
+  final spoken = <List<String>>[];
+  int stops = 0;
+
+  @override
+  Future<bool> speak(List<String> parts) async {
+    if (!available) return false;
+    spoken.add(parts);
+    return true;
+  }
+
+  @override
+  Future<void> stop() async => stops++;
 }

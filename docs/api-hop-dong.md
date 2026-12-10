@@ -647,6 +647,22 @@ Nhận form phản ánh (dùng lại `PublicReportController::store`), trả v�
 }
 ```
 
+## Ghi chú về API đã có
+
+### Mức nguy cơ của điểm (`GET /api/ban-do/lop/{lop}.geojson`)
+
+Trường `muc_do_nguy_co` trong `properties` của lớp `diem-sat-lo` và `diem-ngap`. Ngày 10/12/2026 máy chủ mới trả về `trung_binh`, `cao` và `null`.
+
+| Mã | Nhãn trong app | Trạng thái |
+| --- | --- | --- |
+| `null` | Chưa đánh giá | Đã có trong dữ liệu |
+| `thap` | Thấp | **Chờ máy chủ xác nhận** đúng mã này |
+| `trung_binh` | Trung bình | Đã có trong dữ liệu |
+| `cao` | Cao | Đã có trong dữ liệu |
+| `rat_cao` | Rất cao | **Chờ máy chủ xác nhận** đúng mã này |
+
+Gặp mã không có trong bảng, app hiện “Chưa đánh giá” và ghi vào nhật ký lỗi trên máy, kèm mã và `id` của điểm. Máy chủ thêm mức mới thì báo để app thêm vào bảng.
+
 ## Chưa cần ở bản đầu
 
 - `POST /api/thiet-bi` (đăng ký mã thông báo đẩy): bản đầu chưa có thông báo đẩy. Hợp đồng sẽ bổ sung khi làm phần này.

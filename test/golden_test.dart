@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/app.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/data/user_store.dart';
+import 'package:pcttcuongloi/core/widgets/app_chip.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
+import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
 
 import 'support/fakes.dart';
 import 'support/harness.dart';
@@ -151,6 +154,146 @@ void main() {
       await pumpApp(tester, TestEnv()..api.offline = true);
       await openWeather(tester);
       await shot('weather_loi');
+    });
+  });
+
+  group('Tin và cảnh báo', () {
+    Future<void> tapWarning(WidgetTester tester, int id) async {
+      final card = find.byWidgetPredicate((w) => w is WarningCard && w.warning.id == id);
+      await scrollTo(tester, card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+    }
+
+    golden('07 Tất cả', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      await growToContent(tester);
+      await shot('news_07_tat_ca');
+    });
+
+    golden('08 Chỉ đạo trống', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(
+        tester,
+        TestEnv(
+          api: RecordedApi(
+            overrides: {
+              '/api/tin-tuc': {'data': <Object>[], 'trang': 1, 'so_trang': 1, 'tong': 0},
+            },
+          ),
+        ),
+      );
+      await openTab(tester, 'Tin');
+      await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo'));
+      await tester.pumpAndSettle();
+      await shot('news_08_chi_dao_trong');
+    });
+
+    golden('09 Chi tiết tin có tệp PDF', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      final title = find.text('Bản tin dự báo thời tiết 3 ngày tới cho xã Cường Lợi');
+      await scrollTo(tester, title);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await growToContent(tester);
+      await shot('article_09_pdf');
+    });
+
+    golden('10 Bản tin đang hiệu lực, thôn của bạn', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      await env.user.write(UserKey.hamlet, 2);
+      await pumpApp(tester, env);
+      await openTab(tester, 'Tin');
+      await tapWarning(tester, 12);
+      await growToContent(tester);
+      await shot('warning_10_hieu_luc');
+    });
+
+    golden('11 Bản tin đã thu hồi', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      await tester.tap(find.widgetWithText(AppChip, 'Cảnh báo'));
+      await tester.pumpAndSettle();
+      await tapWarning(tester, 10);
+      await growToContent(tester);
+      await shot('warning_11_thu_hoi');
+    });
+
+    golden('12 Cẩm nang, hai bài đã lưu', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      await saveArticle(env, 'dau-hieu-sat-lo-dat');
+      await saveArticle(env, 'cham-soc-trau-bo-ngay-ret');
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      await tester.tap(find.text('Cẩm nang ứng phó'));
+      await tester.pumpAndSettle();
+      await growToContent(tester);
+      await shot('guide_12_cam_nang');
+    });
+
+    golden('đang tải', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..api.hang = true;
+      await pumpLoading(tester, env);
+      await tester.tap(find.descendant(of: find.byType(AppTabBar), matching: find.text('Tin')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await shot('news_dang_tai');
+      env.api.release();
+      await tester.tap(find.descendant(of: find.byType(AppTabBar), matching: find.text('Trang chủ')));
+      await tester.pumpAndSettle();
+    });
+
+    golden('lỗi, chưa có dữ liệu', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv()..api.offline = true);
+      await openTab(tester, 'Tin');
+      await shot('news_loi');
+    });
+
+    golden('mất mạng, dữ liệu cũ', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..now = DateTime(2026, 12, 10, 13, 7);
+      await pumpApp(tester, env);
+      await openTab(tester, 'Tin'); // tải và lưu danh sách
+      env
+        ..api.offline = true
+        ..now = testNow;
+      await pumpApp(tester, env, key: UniqueKey());
+      await openTab(tester, 'Tin');
+      await shot('news_offline');
+    });
+
+    golden('cỡ chữ 200%: danh sách', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      await shot('news_chu200');
+    });
+
+    golden('cỡ chữ 200%: chi tiết tin', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      final title = find.text('Bản tin dự báo thời tiết 3 ngày tới cho xã Cường Lợi');
+      await scrollTo(tester, title);
+      await tester.tap(title);
+      await tester.pumpAndSettle();
+      await shot('article_chu200');
+    });
+
+    golden('cỡ chữ 200%: chi tiết bản tin', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await openTab(tester, 'Tin');
+      await tapWarning(tester, 12);
+      await shot('warning_chu200');
     });
   });
 }

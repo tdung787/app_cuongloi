@@ -9,7 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/app.dart';
 import 'package:pcttcuongloi/core/data/cached_loader.dart';
 import 'package:pcttcuongloi/core/data/providers.dart';
+import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
+import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/platform/share.dart';
+import 'package:pcttcuongloi/core/platform/speech.dart';
 
 import 'fakes.dart';
 
@@ -55,6 +59,10 @@ class TestEnv {
   final FakeLocation location;
   final cache = MemoryCache();
   final user = MemoryUserStore();
+  final speaker = FakeSpeaker();
+
+  /// Chữ đã gửi qua bảng chia sẻ.
+  final shared = <String>[];
   DateTime now = testNow;
 
   Widget app({Key? key}) => ProviderScope(
@@ -63,6 +71,8 @@ class TestEnv {
       appDirProvider.overrideWithValue(Directory.systemTemp),
       userStoreProvider.overrideWithValue(user),
       locationServiceProvider.overrideWithValue(location),
+      speakerProvider.overrideWithValue(speaker),
+      shareTextProvider.overrideWithValue((text, {subject}) async => shared.add(text)),
       cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
     ],
     retry: (_, _) => null,
@@ -146,3 +156,13 @@ Future<void> scrollThrough(WidgetTester tester, {int times = 16}) async {
 
 /// Gần "Nhà văn hoá Khu vực 2" trong ảnh thiết kế: điểm thời tiết Khu vực 2.
 const nearKv2 = (lat: 22.33178, lon: 106.14581);
+
+/// Mở một tab theo nhãn trên thanh tab.
+Future<void> openTab(WidgetTester tester, String label) async {
+  await tester.tap(find.descendant(of: find.byType(AppTabBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// Ghi sẵn bài [slug] vào bộ nhớ đệm như đã mở (bài cẩm nang đọc được khi mất mạng).
+Future<void> saveArticle(TestEnv env, String slug) async =>
+    env.cache.write('/api/tin-tuc/$slug', await FixtureJsonApi().get('/api/tin-tuc/$slug'), savedAt: env.now);

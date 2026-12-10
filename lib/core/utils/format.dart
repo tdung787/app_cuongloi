@@ -27,3 +27,13 @@ String hhmmDdmm(DateTime t) => '${hhmm(t)}, ${ddmm(t)}';
 
 /// "T4", "CN".
 String weekdayShort(DateTime t) => t.weekday == DateTime.sunday ? 'CN' : 'T${t.weekday + 1}';
+
+/// "08/12/2026".
+String ddmmyyyy(DateTime t) => '${ddmm(t)}/${t.year}';
+
+/// Số đếm có dấu chấm ngăn hàng nghìn: 1204 → "1.204".
+String fmtCount(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+
+/// Dung lượng tệp: "245 KB", "1,2 MB".
+String fmtBytes(int bytes) =>
+    bytes < 1024 * 1024 ? '${(bytes / 1024).round()} KB' : '${fmtNum(bytes / 1024 / 1024)} MB';

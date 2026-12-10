@@ -41,8 +41,8 @@ class HomePage extends ConsumerWidget {
     final data = home.value?.data;
     // Chưa có dữ liệu nào và tải lỗi: một khối báo lỗi cho cả màn, không lặp ở từng thẻ.
     final failed = data == null && home.hasError && weather.value == null && weather.hasError;
-    // shortcut: "Xem" và thẻ tin mở tab Tin; mở thẳng chi tiết khi có màn chi tiết (giai đoạn 4).
     void openNews() => context.go('/tin-tuc');
+    final warnings = [...?data?.warnings]..sort((a, b) => b.level.number.compareTo(a.level.number));
 
     return RefreshIndicator(
       onRefresh: refresh,
@@ -52,10 +52,11 @@ class HomePage extends ConsumerWidget {
         children: [
           if (offline.isNotEmpty)
             OfflineBanner(dataTime: offline.map((c) => c.savedAt).reduce((a, b) => a.isBefore(b) ? a : b)),
-          if (data != null && data.warnings.isNotEmpty)
+          if (warnings.isNotEmpty)
             WarningBanner(
-              warnings: [...data.warnings]..sort((a, b) => b.level.number.compareTo(a.level.number)),
-              onView: openNews,
+              warnings: warnings,
+              // "Xem" mở bản tin cấp cao nhất đang hiện trên dải.
+              onView: () => context.go('/tin-tuc/canh-bao/${warnings.first.id}'),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.card, AppSpace.screen, 0),
@@ -83,7 +84,7 @@ class HomePage extends ConsumerWidget {
                         ],
                         _ when news.value != null => [
                           for (final item in news.value!.data.items.take(_latestNews)) ...[
-                            NewsCard(item: item, onPressed: openNews),
+                            NewsCard(item: item, onPressed: () => context.go('/tin-tuc/${item.slug}')),
                             const SizedBox(height: AppSpace.cardGap),
                           ],
                           SizedBox(

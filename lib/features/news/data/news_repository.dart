@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/data/cache_policy.dart';
 import '../../../core/data/cached_loader.dart';
 import '../../../core/data/providers.dart';
@@ -30,3 +32,23 @@ Future<NewsPage> fetchNewsPage(CachedLoader loader, {String? category, String? q
     )
     .last
     .then((c) => c.data);
+
+/// Chuyên mục của bài cẩm nang ứng phó (mục 13).
+const guideCategory = 'huong-dan';
+
+/// Bài cẩm nang đã mở, còn trong bộ nhớ đệm nên đọc được khi mất mạng; mới đăng trước.
+/// Đọc thẳng từ bộ nhớ đệm, không cần mạng.
+final savedGuidesProvider = FutureProvider.autoDispose<List<NewsItem>>((ref) async {
+  final cache = ref.watch(cachedLoaderProvider).cache;
+  final out = <NewsItem>[];
+  for (final key in await cache.keys()) {
+    if (!key.startsWith('/api/tin-tuc/')) continue;
+    try {
+      final item = NewsItem.fromJson((await cache.read(key))!.body! as Json);
+      if (item.category.key == guideCategory) out.add(item);
+    } catch (_) {
+      // mục hỏng hay đã bị xoá giữa chừng: bỏ qua
+    }
+  }
+  return out..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+});

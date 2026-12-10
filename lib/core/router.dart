@@ -4,15 +4,50 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/components/thanh_phan_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/news/presentation/article_page.dart';
+import '../features/news/presentation/guide_page.dart';
+import '../features/news/presentation/news_list_page.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/tab_placeholder.dart';
+import '../features/warnings/presentation/warning_detail_page.dart';
 import '../features/weather/presentation/weather_page.dart';
 
 /// Màn của từng tab; màn chưa làm ghi giai đoạn theo docs/thu-tu-lam.md.
 Widget _tabPage(int i) => switch (i) {
   0 => const HomePage(),
   2 => const WeatherPage(),
+  3 => const NewsListPage(),
+  4 => const MorePlaceholder(),
   _ => TabPlaceholder(title: appTabs[i].label, stage: const [3, 7, 3, 4, 6][i]),
+};
+
+/// Màn con trong từng tab (thanh tab vẫn hiện, tab cha vẫn sáng).
+List<RouteBase> _subRoutes(int i) => switch (i) {
+  3 => [
+    GoRoute(
+      path: 'canh-bao/:id',
+      builder: (_, s) => WarningDetailPage(id: int.tryParse(s.pathParameters['id']!) ?? -1),
+    ),
+    GoRoute(
+      path: ':slug',
+      builder: (_, s) =>
+          ArticlePage(slug: s.pathParameters['slug']!, backLabel: 'Tin và cảnh báo', backPath: '/tin-tuc'),
+    ),
+  ],
+  4 => [
+    GoRoute(
+      path: 'cam-nang',
+      builder: (_, _) => const GuidePage(),
+      routes: [
+        GoRoute(
+          path: ':slug',
+          builder: (_, s) =>
+              ArticlePage(slug: s.pathParameters['slug']!, backLabel: 'Cẩm nang ứng phó', backPath: '/them/cam-nang'),
+        ),
+      ],
+    ),
+  ],
+  _ => const [],
 };
 
 GoRouter buildRouter() => GoRouter(
@@ -22,7 +57,7 @@ GoRouter buildRouter() => GoRouter(
       branches: [
         for (var i = 0; i < appTabs.length; i++)
           StatefulShellBranch(
-            routes: [GoRoute(path: appTabs[i].path, builder: (_, _) => _tabPage(i))],
+            routes: [GoRoute(path: appTabs[i].path, builder: (_, _) => _tabPage(i), routes: _subRoutes(i))],
           ),
       ],
     ),

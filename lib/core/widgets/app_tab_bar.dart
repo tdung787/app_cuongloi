@@ -104,7 +104,7 @@ class _TabItem extends StatelessWidget {
             const SizedBox(height: 2),
             // Giới hạn 1,3 lần, rồi thu nhỏ nếu vẫn không vừa ô: luôn hiện đủ chữ, không cắt bằng "…".
             MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
+              maxScaleFactor: AppSize.barTextScaleMax,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(tab.label, maxLines: 1, softWrap: false, style: AppText.tab.copyWith(color: color)),

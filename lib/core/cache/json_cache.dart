@@ -27,6 +27,16 @@ class JsonCache {
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 
+  /// Các khoá đang lưu (ví dụ tìm bài cẩm nang đã mở để đọc khi mất mạng).
+  Future<List<String>> keys() async {
+    if (!await dir.exists()) return const [];
+    return [
+      await for (final f in dir.list())
+        if (f.path.endsWith('.json'))
+          utf8.decode(base64Url.decode(f.uri.pathSegments.last.replaceFirst(RegExp(r'\.json$'), ''))),
+    ];
+  }
+
   Future<CacheEntry?> read(String key) async {
     final file = _file(key);
     try {

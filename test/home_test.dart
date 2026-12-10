@@ -80,6 +80,27 @@ void main() {
     }
   });
 
+  test('Điểm nguy cơ: mã lạ hiện "Chưa đánh giá" và báo kèm mã và id điểm', () {
+    final logged = <String>[];
+    Map<String, Object?> point(Object id, Object? code) => {
+      'geometry': {
+        'type': 'Point',
+        'coordinates': [106.1, 22.3],
+      },
+      'properties': {'id': id, 'muc_do_nguy_co': code},
+    };
+    final points = parseRiskPoints(
+      {
+        'features': [point(1, 'cao'), point(2, null), point(77, 'cuc_cao')],
+      },
+      layer: 'diem-sat-lo',
+      onUnknown: logged.add,
+    );
+    expect(points.map((p) => p.level), ['Cao', 'Chưa đánh giá', 'Chưa đánh giá']);
+    expect(logged, ['Mã mức nguy cơ lạ "cuc_cao" ở điểm id=77 (lớp diem-sat-lo)']);
+    expect(points.any((p) => p.flood), isFalse);
+  });
+
   test('Khu sơ tán gần nhất theo khoảng cách', () {
     final shelters = Shelter.fromGeojson({
       'features': [
