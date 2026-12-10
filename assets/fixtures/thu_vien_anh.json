@@ -1,0 +1,520 @@
+{
+ "data": [
+  {
+   "slug": "dien-tap-ung-pho-sat-lo-khu-vuc-4",
+   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026",
+   "mo_ta": null,
+   "ngay": "2026-12-04T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg",
+   "so_anh": 24,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/51a75ea5-b3c6-49db-94c4-7a98bf77684a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/1d3bbb92-f9a7-45c0-bd6a-15abf7784a1e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/03f4e638-aacb-408d-8fde-8f37dc76d9f6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/8765d495-fabc-4a0f-955c-c57b0c9e2609.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/8ce72677-47e1-41bf-9e3f-f0f0ab0e6578.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c32aaa63-da15-4f76-a08a-62d4ea3e3354.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/385b5b3c-8686-4202-9b81-bc12e998b4c6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/34e02cfd-bac5-455a-a20f-eafb670c05ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/33812bbc-c6b4-429f-b529-bdbfd759035c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/09cd6a7d-fc26-4314-b387-9c506d82f41e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d4129a78-2476-46a7-9a0d-ba89ede3891e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/17a144e2-f1d9-4fe1-9293-722a181dbf1c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/583b7ce1-ac77-4aec-967e-f8300b642490.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/7fa4a85c-9c0a-4553-80ff-077a312635cf.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/7102afdc-9f08-4a1f-84ad-c386a86b356a.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/18b6b51c-a091-4e18-a298-00c4e6df6368.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/b652dd16-6644-4e7a-ab79-d130936d9d6e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/82fb840a-9594-4bb7-8891-da3f96360042.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/c389afdd-9b0e-4a67-95c0-bbc73a1c9c01.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/d1538c68-9440-46f8-af3f-6c83618a1955.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f65345fd-50f7-4dd7-ac1e-25417b47bd02.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/75780eb5-7f62-4c50-a869-01510c69dad9.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f5b08d0-9d29-485f-9bc5-47b9c6a92b61.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/3f8e3caf-afe9-4cca-b7e0-b297dc718849.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/2ae1fa3e-6440-4205-abd6-7450ce6f7447.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f79fb490-a794-4484-b87a-0e89888c3708.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/896a1190-92b8-46ea-b716-e2ccf8c8d461.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/b95d242f-6539-41e6-b756-f3ed59f2e019.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d7d0a04d-d8c5-412c-9ce6-969eab01d949.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/318de2a9-7220-43d6-ba4a-be209e939387.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/e4466289-33c6-473e-89ef-fef67f0e5500.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/9b823792-114a-4135-95fa-dc561864a01c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/c6969bcb-d093-4ad7-a6d1-5e141daf9ec0.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/30c3904f-0443-4fce-9d90-6b1072459ca1.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d8b99df4-d501-48bd-8772-4afc70e68344.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/5228dda4-46b5-485a-923c-901a5008340a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/bf33d710-39f6-42e5-83b7-13ccdf72aa51.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/18807f12-4d3c-4541-aa08-15db0e158123.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f15d98d-d654-48d9-a65b-5a6aeaa921e8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/ed8feedf-6c65-4b7f-8fab-c981042498b0.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/9105b8e3-2cf8-435c-800d-2c3c29b24608.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/2cb29e82-a648-40ab-8a65-52d92be14a6f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/47d57f9d-2d99-45a3-b191-2ce1e056865b.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "khac-phuc-hau-qua-mua-lu-thang-9",
+   "tieu_de": "Khắc phục hậu quả mưa lũ tháng 9 năm 2026",
+   "mo_ta": null,
+   "ngay": "2026-09-20T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg",
+   "so_anh": 36,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/51a75ea5-b3c6-49db-94c4-7a98bf77684a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/1d3bbb92-f9a7-45c0-bd6a-15abf7784a1e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/03f4e638-aacb-408d-8fde-8f37dc76d9f6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/8765d495-fabc-4a0f-955c-c57b0c9e2609.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/8ce72677-47e1-41bf-9e3f-f0f0ab0e6578.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c32aaa63-da15-4f76-a08a-62d4ea3e3354.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/385b5b3c-8686-4202-9b81-bc12e998b4c6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/34e02cfd-bac5-455a-a20f-eafb670c05ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/33812bbc-c6b4-429f-b529-bdbfd759035c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/09cd6a7d-fc26-4314-b387-9c506d82f41e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d4129a78-2476-46a7-9a0d-ba89ede3891e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/17a144e2-f1d9-4fe1-9293-722a181dbf1c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/583b7ce1-ac77-4aec-967e-f8300b642490.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/7fa4a85c-9c0a-4553-80ff-077a312635cf.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/7102afdc-9f08-4a1f-84ad-c386a86b356a.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/18b6b51c-a091-4e18-a298-00c4e6df6368.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/b652dd16-6644-4e7a-ab79-d130936d9d6e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/82fb840a-9594-4bb7-8891-da3f96360042.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/c389afdd-9b0e-4a67-95c0-bbc73a1c9c01.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/d1538c68-9440-46f8-af3f-6c83618a1955.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f65345fd-50f7-4dd7-ac1e-25417b47bd02.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/75780eb5-7f62-4c50-a869-01510c69dad9.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f5b08d0-9d29-485f-9bc5-47b9c6a92b61.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/3f8e3caf-afe9-4cca-b7e0-b297dc718849.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/2ae1fa3e-6440-4205-abd6-7450ce6f7447.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f79fb490-a794-4484-b87a-0e89888c3708.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/896a1190-92b8-46ea-b716-e2ccf8c8d461.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/b95d242f-6539-41e6-b756-f3ed59f2e019.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d7d0a04d-d8c5-412c-9ce6-969eab01d949.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/318de2a9-7220-43d6-ba4a-be209e939387.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/e4466289-33c6-473e-89ef-fef67f0e5500.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/9b823792-114a-4135-95fa-dc561864a01c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/c6969bcb-d093-4ad7-a6d1-5e141daf9ec0.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/30c3904f-0443-4fce-9d90-6b1072459ca1.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d8b99df4-d501-48bd-8772-4afc70e68344.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/5228dda4-46b5-485a-923c-901a5008340a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/bf33d710-39f6-42e5-83b7-13ccdf72aa51.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/18807f12-4d3c-4541-aa08-15db0e158123.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f15d98d-d654-48d9-a65b-5a6aeaa921e8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/ed8feedf-6c65-4b7f-8fab-c981042498b0.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/9105b8e3-2cf8-435c-800d-2c3c29b24608.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/2cb29e82-a648-40ab-8a65-52d92be14a6f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/47d57f9d-2d99-45a3-b191-2ce1e056865b.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/51a75ea5-b3c6-49db-94c4-7a98bf77684a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/1d3bbb92-f9a7-45c0-bd6a-15abf7784a1e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/03f4e638-aacb-408d-8fde-8f37dc76d9f6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/8765d495-fabc-4a0f-955c-c57b0c9e2609.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/8ce72677-47e1-41bf-9e3f-f0f0ab0e6578.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c32aaa63-da15-4f76-a08a-62d4ea3e3354.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/385b5b3c-8686-4202-9b81-bc12e998b4c6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/34e02cfd-bac5-455a-a20f-eafb670c05ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/33812bbc-c6b4-429f-b529-bdbfd759035c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/09cd6a7d-fc26-4314-b387-9c506d82f41e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d4129a78-2476-46a7-9a0d-ba89ede3891e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/17a144e2-f1d9-4fe1-9293-722a181dbf1c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/583b7ce1-ac77-4aec-967e-f8300b642490.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/7fa4a85c-9c0a-4553-80ff-077a312635cf.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/7102afdc-9f08-4a1f-84ad-c386a86b356a.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/18b6b51c-a091-4e18-a298-00c4e6df6368.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/b652dd16-6644-4e7a-ab79-d130936d9d6e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/82fb840a-9594-4bb7-8891-da3f96360042.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/c389afdd-9b0e-4a67-95c0-bbc73a1c9c01.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/d1538c68-9440-46f8-af3f-6c83618a1955.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "tap-huan-phong-chong-thien-tai",
+   "tieu_de": "Tập huấn phòng chống thiên tai cho cán bộ xóm",
+   "mo_ta": null,
+   "ngay": "2026-11-10T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg",
+   "so_anh": 18,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f65345fd-50f7-4dd7-ac1e-25417b47bd02.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/75780eb5-7f62-4c50-a869-01510c69dad9.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f5b08d0-9d29-485f-9bc5-47b9c6a92b61.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/3f8e3caf-afe9-4cca-b7e0-b297dc718849.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/2ae1fa3e-6440-4205-abd6-7450ce6f7447.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f79fb490-a794-4484-b87a-0e89888c3708.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/896a1190-92b8-46ea-b716-e2ccf8c8d461.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/b95d242f-6539-41e6-b756-f3ed59f2e019.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d7d0a04d-d8c5-412c-9ce6-969eab01d949.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/318de2a9-7220-43d6-ba4a-be209e939387.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/e4466289-33c6-473e-89ef-fef67f0e5500.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/9b823792-114a-4135-95fa-dc561864a01c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/c6969bcb-d093-4ad7-a6d1-5e141daf9ec0.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/30c3904f-0443-4fce-9d90-6b1072459ca1.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d8b99df4-d501-48bd-8772-4afc70e68344.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/5228dda4-46b5-485a-923c-901a5008340a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/bf33d710-39f6-42e5-83b7-13ccdf72aa51.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/18807f12-4d3c-4541-aa08-15db0e158123.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f15d98d-d654-48d9-a65b-5a6aeaa921e8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/ed8feedf-6c65-4b7f-8fab-c981042498b0.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/9105b8e3-2cf8-435c-800d-2c3c29b24608.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/2cb29e82-a648-40ab-8a65-52d92be14a6f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/47d57f9d-2d99-45a3-b191-2ce1e056865b.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/51a75ea5-b3c6-49db-94c4-7a98bf77684a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/1d3bbb92-f9a7-45c0-bd6a-15abf7784a1e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/03f4e638-aacb-408d-8fde-8f37dc76d9f6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/8765d495-fabc-4a0f-955c-c57b0c9e2609.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/8ce72677-47e1-41bf-9e3f-f0f0ab0e6578.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c32aaa63-da15-4f76-a08a-62d4ea3e3354.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/385b5b3c-8686-4202-9b81-bc12e998b4c6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/34e02cfd-bac5-455a-a20f-eafb670c05ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/33812bbc-c6b4-429f-b529-bdbfd759035c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/09cd6a7d-fc26-4314-b387-9c506d82f41e.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "trao-qua-ho-tro-ho-thiet-hai",
+   "tieu_de": "Trao quà hỗ trợ hộ bị thiệt hại do mưa lũ",
+   "mo_ta": null,
+   "ngay": "2026-09-25T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg",
+   "so_anh": 15,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d4129a78-2476-46a7-9a0d-ba89ede3891e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/17a144e2-f1d9-4fe1-9293-722a181dbf1c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/583b7ce1-ac77-4aec-967e-f8300b642490.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/7fa4a85c-9c0a-4553-80ff-077a312635cf.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/7102afdc-9f08-4a1f-84ad-c386a86b356a.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/18b6b51c-a091-4e18-a298-00c4e6df6368.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/b652dd16-6644-4e7a-ab79-d130936d9d6e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/82fb840a-9594-4bb7-8891-da3f96360042.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/c389afdd-9b0e-4a67-95c0-bbc73a1c9c01.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/d1538c68-9440-46f8-af3f-6c83618a1955.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f65345fd-50f7-4dd7-ac1e-25417b47bd02.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/75780eb5-7f62-4c50-a869-01510c69dad9.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f5b08d0-9d29-485f-9bc5-47b9c6a92b61.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/3f8e3caf-afe9-4cca-b7e0-b297dc718849.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/2ae1fa3e-6440-4205-abd6-7450ce6f7447.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f79fb490-a794-4484-b87a-0e89888c3708.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/896a1190-92b8-46ea-b716-e2ccf8c8d461.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/b95d242f-6539-41e6-b756-f3ed59f2e019.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d7d0a04d-d8c5-412c-9ce6-969eab01d949.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/318de2a9-7220-43d6-ba4a-be209e939387.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/e4466289-33c6-473e-89ef-fef67f0e5500.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/9b823792-114a-4135-95fa-dc561864a01c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/c6969bcb-d093-4ad7-a6d1-5e141daf9ec0.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/30c3904f-0443-4fce-9d90-6b1072459ca1.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d8b99df4-d501-48bd-8772-4afc70e68344.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/5228dda4-46b5-485a-923c-901a5008340a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/bf33d710-39f6-42e5-83b7-13ccdf72aa51.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "gia-co-taluy-khu-vuc-2",
+   "tieu_de": "Gia cố taluy đường liên xóm Khu vực 2",
+   "mo_ta": null,
+   "ngay": "2026-10-15T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f15d98d-d654-48d9-a65b-5a6aeaa921e8.jpg",
+   "so_anh": 12,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/18807f12-4d3c-4541-aa08-15db0e158123.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f15d98d-d654-48d9-a65b-5a6aeaa921e8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/ed8feedf-6c65-4b7f-8fab-c981042498b0.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/9105b8e3-2cf8-435c-800d-2c3c29b24608.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/2cb29e82-a648-40ab-8a65-52d92be14a6f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/47d57f9d-2d99-45a3-b191-2ce1e056865b.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/efde2869-d165-4482-b0d4-dc69034a3060.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/51a75ea5-b3c6-49db-94c4-7a98bf77684a.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/1d3bbb92-f9a7-45c0-bd6a-15abf7784a1e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/03f4e638-aacb-408d-8fde-8f37dc76d9f6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/8765d495-fabc-4a0f-955c-c57b0c9e2609.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/8ce72677-47e1-41bf-9e3f-f0f0ab0e6578.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c32aaa63-da15-4f76-a08a-62d4ea3e3354.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/385b5b3c-8686-4202-9b81-bc12e998b4c6.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/34e02cfd-bac5-455a-a20f-eafb670c05ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/33812bbc-c6b4-429f-b529-bdbfd759035c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/09cd6a7d-fc26-4314-b387-9c506d82f41e.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d4129a78-2476-46a7-9a0d-ba89ede3891e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/c9fb0aa5-d86d-4e99-b9f0-40fb8bc344f8.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/17a144e2-f1d9-4fe1-9293-722a181dbf1c.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/583b7ce1-ac77-4aec-967e-f8300b642490.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/7fa4a85c-9c0a-4553-80ff-077a312635cf.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/7102afdc-9f08-4a1f-84ad-c386a86b356a.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "kiem-tra-khu-so-tan",
+   "tieu_de": "Kiểm tra khu sơ tán trước mùa mưa",
+   "mo_ta": null,
+   "ngay": "2026-05-12T08:00:00+07:00",
+   "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg",
+   "so_anh": 9,
+   "anh": [
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/18b6b51c-a091-4e18-a298-00c4e6df6368.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/53b12a6e-a12e-4c83-89f7-c48e177f5c64.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/b652dd16-6644-4e7a-ab79-d130936d9d6e.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/82fb840a-9594-4bb7-8891-da3f96360042.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/c389afdd-9b0e-4a67-95c0-bbc73a1c9c01.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/nho/2026/11/d1538c68-9440-46f8-af3f-6c83618a1955.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f65345fd-50f7-4dd7-ac1e-25417b47bd02.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4b137bea-a649-4a49-8a84-6b67a66143ea.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/75780eb5-7f62-4c50-a869-01510c69dad9.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/4f5b08d0-9d29-485f-9bc5-47b9c6a92b61.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/3f8e3caf-afe9-4cca-b7e0-b297dc718849.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/2ae1fa3e-6440-4205-abd6-7450ce6f7447.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/f79fb490-a794-4484-b87a-0e89888c3708.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/896a1190-92b8-46ea-b716-e2ccf8c8d461.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/b95d242f-6539-41e6-b756-f3ed59f2e019.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/d7d0a04d-d8c5-412c-9ce6-969eab01d949.jpg"
+    },
+    {
+     "u": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/318de2a9-7220-43d6-ba4a-be209e939387.jpg",
+     "t": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/nho/2026/11/e4466289-33c6-473e-89ef-fef67f0e5500.jpg"
+    }
+   ]
+  }
+ ]
+}

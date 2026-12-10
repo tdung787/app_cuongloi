@@ -1,0 +1,109 @@
+{
+ "xom": [
+  {
+   "id": 1,
+   "ten": "Khu vực 1",
+   "diem_thoi_tiet": 9
+  },
+  {
+   "id": 2,
+   "ten": "Khu vực 2",
+   "diem_thoi_tiet": 10
+  },
+  {
+   "id": 3,
+   "ten": "Khu vực 3",
+   "diem_thoi_tiet": 11
+  },
+  {
+   "id": 4,
+   "ten": "Khu vực 4",
+   "diem_thoi_tiet": 12
+  },
+  {
+   "id": 5,
+   "ten": "Khu vực 5",
+   "diem_thoi_tiet": 13
+  },
+  {
+   "id": 6,
+   "ten": "Khu vực 6",
+   "diem_thoi_tiet": 14
+  }
+ ],
+ "loai_phan_anh": [
+  {
+   "khoa": "sat-lo",
+   "ten": "Sạt lở đất đá"
+  },
+  {
+   "khoa": "lu-quet",
+   "ten": "Lũ quét lũ ống"
+  },
+  {
+   "khoa": "ngap-ung",
+   "ten": "Ngập úng"
+  },
+  {
+   "khoa": "duong-chia-cat",
+   "ten": "Đường bị chia cắt"
+  },
+  {
+   "khoa": "cay-do-dien-dut",
+   "ten": "Cây đổ điện đứt"
+  },
+  {
+   "khoa": "nha-hu-hai",
+   "ten": "Nhà cửa hư hại"
+  },
+  {
+   "khoa": "khac",
+   "ten": "Khác"
+  }
+ ],
+ "chuyen_muc": [
+  {
+   "khoa": "canh-bao",
+   "ten": "Cảnh báo"
+  },
+  {
+   "khoa": "du-bao",
+   "ten": "Dự báo"
+  },
+  {
+   "khoa": "chi-dao",
+   "ten": "Chỉ đạo"
+  },
+  {
+   "khoa": "bao-cao",
+   "ten": "Báo cáo"
+  },
+  {
+   "khoa": "hoat-dong",
+   "ten": "Hoạt động"
+  },
+  {
+   "khoa": "huong-dan",
+   "ten": "Cẩm nang"
+  }
+ ],
+ "so_khan_cap": [
+  {
+   "so": "112",
+   "ten": "Cứu nạn cứu hộ"
+  },
+  {
+   "so": "113",
+   "ten": "Công an"
+  },
+  {
+   "so": "114",
+   "ten": "Cứu hoả"
+  },
+  {
+   "so": "115",
+   "ten": "Cấp cứu y tế"
+  }
+ ],
+ "so_truc_ban": null
+}

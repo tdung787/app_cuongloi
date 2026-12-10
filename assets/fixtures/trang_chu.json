@@ -1,0 +1,33 @@
+{
+ "tinh_hinh": {
+  "cap": 2,
+  "tieu_de": "Rét hại, giữ ấm cho người và gia súc",
+  "mua_lon_nhat_24h": {
+   "gia_tri": 0.4,
+   "khu_vuc": "Khu vực 3"
+  },
+  "gio_giat_manh_nhat": {
+   "gia_tri": 32,
+   "khu_vuc": "Khu vực 6"
+  },
+  "so_diem_nguy_co": 131,
+  "cap_nhat_luc": "2026-12-08T15:00:00+07:00"
+ },
+ "lien_ket_nhanh": [
+  {
+   "ten": "VRAIN",
+   "mo_ta": "Lượng mưa theo thời gian thực",
+   "url": "https://vrain.vn"
+  },
+  {
+   "ten": "Windy",
+   "mo_ta": "Bản đồ gió và mưa dự báo",
+   "url": "https://www.windy.com"
+  },
+  {
+   "ten": "Khí tượng Thủy văn",
+   "mo_ta": "Bản tin dự báo quốc gia",
+   "url": "https://nchmf.gov.vn"
+  }
+ ]
+}

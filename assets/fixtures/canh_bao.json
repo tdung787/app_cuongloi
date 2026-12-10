@@ -1,0 +1,144 @@
+{
+ "data": [
+  {
+   "id": 12,
+   "loai": "Rét hại",
+   "lop_du_bao": "ret",
+   "cap": 2,
+   "tieu_de": "Cảnh báo rét hại trên địa bàn xã Cường Lợi",
+   "noi_dung": "Do ảnh hưởng của không khí lạnh tăng cường, từ chiều tối 08/12 xã Cường Lợi có rét hại.\nNhiệt độ trung bình ngày 6 đến 8°, thấp nhất 4 đến 5°. Đợt rét có thể kéo dài trên 10 ngày.",
+   "khuyen_cao": "Giữ ấm cho người già, trẻ nhỏ và người ốm. Hạn chế ra ngoài lúc sáng sớm và ban đêm.\nKhông đốt than, củi để sưởi trong phòng kín.\nChe chắn chuồng trại, cho trâu bò ăn đủ. Không thả gia súc trên núi cao.\nTheo dõi bản tin trên app và loa truyền thanh của xã.",
+   "khu_vuc": [
+    {
+     "id": 1,
+     "ten": "Khu vực 1"
+    },
+    {
+     "id": 2,
+     "ten": "Khu vực 2"
+    },
+    {
+     "id": 3,
+     "ten": "Khu vực 3"
+    },
+    {
+     "id": 4,
+     "ten": "Khu vực 4"
+    },
+    {
+     "id": 5,
+     "ten": "Khu vực 5"
+    },
+    {
+     "id": 6,
+     "ten": "Khu vực 6"
+    }
+   ],
+   "toan_xa": true,
+   "hieu_luc_tu": "2026-12-08T18:00:00+07:00",
+   "hieu_luc_den": "2026-12-18T18:00:00+07:00",
+   "phat_luc": "2026-12-08T11:30:00+07:00",
+   "thu_hoi_luc": null,
+   "nguon": "UBND xã Cường Lợi",
+   "trang_thai": "dang-hieu-luc"
+  },
+  {
+   "id": 11,
+   "loai": "Mưa lớn cục bộ",
+   "lop_du_bao": "mua24",
+   "cap": 1,
+   "tieu_de": "Cảnh báo mưa lớn cục bộ ở Khu vực 4, 5, 6",
+   "noi_dung": "Đêm 08/12 và ngày 09/12 có mưa vừa, có nơi mưa to cục bộ ở phía nam xã. Lượng mưa phổ biến 20 đến 40 mm.",
+   "khuyen_cao": "Không đi qua ngầm, tràn khi nước dâng.\nTheo dõi các taluy sát nhà, thấy nứt hoặc đất chảy thì báo ngay cho trưởng xóm.",
+   "khu_vuc": [
+    {
+     "id": 4,
+     "ten": "Khu vực 4"
+    },
+    {
+     "id": 5,
+     "ten": "Khu vực 5"
+    },
+    {
+     "id": 6,
+     "ten": "Khu vực 6"
+    }
+   ],
+   "toan_xa": false,
+   "hieu_luc_tu": "2026-12-08T20:00:00+07:00",
+   "hieu_luc_den": "2026-12-09T20:00:00+07:00",
+   "phat_luc": "2026-12-08T14:10:00+07:00",
+   "thu_hoi_luc": null,
+   "nguon": "UBND xã Cường Lợi",
+   "trang_thai": "dang-hieu-luc"
+  },
+  {
+   "id": 10,
+   "loai": "Nguy cơ sạt lở đất",
+   "lop_du_bao": "sat_lo",
+   "cap": 2,
+   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
+   "noi_dung": "Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.",
+   "khuyen_cao": "Không ở trong nhà sát taluy khi trời mưa to.\nChuẩn bị sẵn đồ dùng thiết yếu để sơ tán khi có yêu cầu.\nKhông đi qua đoạn đường đã cắm biển cảnh báo.",
+   "khu_vuc": [
+    {
+     "id": 2,
+     "ten": "Khu vực 2"
+    },
+    {
+     "id": 3,
+     "ten": "Khu vực 3"
+    }
+   ],
+   "toan_xa": false,
+   "hieu_luc_tu": "2026-12-06T06:00:00+07:00",
+   "hieu_luc_den": "2026-12-10T06:00:00+07:00",
+   "phat_luc": "2026-12-06T05:45:00+07:00",
+   "thu_hoi_luc": "2026-12-08T16:30:00+07:00",
+   "nguon": "UBND xã Cường Lợi",
+   "trang_thai": "da-thu-hoi"
+  },
+  {
+   "id": 9,
+   "loai": "Nắng nóng",
+   "lop_du_bao": "nang_nong",
+   "cap": 1,
+   "tieu_de": "Cảnh báo nắng nóng trên địa bàn xã",
+   "noi_dung": "Từ 12/09 đến 15/09 trời nắng nóng, nhiệt độ cao nhất 35 đến 36°.",
+   "khuyen_cao": "Hạn chế làm việc ngoài trời từ 11 giờ đến 15 giờ.\nUống đủ nước, chú ý người già và trẻ nhỏ.\nKhông đốt nương, đốt rác gần rừng.",
+   "khu_vuc": [
+    {
+     "id": 1,
+     "ten": "Khu vực 1"
+    },
+    {
+     "id": 2,
+     "ten": "Khu vực 2"
+    },
+    {
+     "id": 3,
+     "ten": "Khu vực 3"
+    },
+    {
+     "id": 4,
+     "ten": "Khu vực 4"
+    },
+    {
+     "id": 5,
+     "ten": "Khu vực 5"
+    },
+    {
+     "id": 6,
+     "ten": "Khu vực 6"
+    }
+   ],
+   "toan_xa": true,
+   "hieu_luc_tu": "2026-09-12T08:00:00+07:00",
+   "hieu_luc_den": "2026-09-15T18:00:00+07:00",
+   "phat_luc": "2026-09-11T16:00:00+07:00",
+   "thu_hoi_luc": null,
+   "nguon": "UBND xã Cường Lợi",
+   "trang_thai": "het-hieu-luc"
+  }
+ ]
+}

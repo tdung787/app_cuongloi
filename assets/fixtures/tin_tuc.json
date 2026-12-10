@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "slug": "ban-tin-du-bao-thoi-tiet-3-ngay-toi",
+   "tieu_de": "Bản tin dự báo thời tiết 3 ngày tới cho xã Cường Lợi",
+   "chuyen_muc": {
+    "khoa": "du-bao",
+    "ten": "Dự báo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-08T14:30:00+07:00",
+   "luot_xem": 156,
+   "moi": true,
+   "noi_dung_html": "<p>Do ảnh hưởng của không khí lạnh tăng cường, từ chiều tối 08/12 xã Cường Lợi trời rét hại. Nhiệt độ thấp nhất 4 đến 6°, vùng núi cao có nơi dưới 4°.</p><p>Ngày 09/12: nhiều mây, có mưa nhỏ rải rác vào sáng sớm, lượng mưa dưới 1 mm. Gió Đông Bắc cấp 2 đến cấp 3. Nhiệt độ cao nhất 10 đến 11°.</p><p>Ngày 10/12: nhiều mây, không mưa. Rét hại tiếp diễn, nhiệt độ thấp nhất 5 đến 6°.</p><p>Ngày 11/12: trưa chiều hửng nắng, nhiệt độ cao nhất 12 đến 13°. Đêm và sáng sớm vẫn rét hại.</p>",
+   "tep": [
+    {
+     "ten": "Ban-tin-du-bao-08-12.pdf",
+     "url": "https://pcttcuongloi.girc.edu.vn/storage/tep/ban-tin-du-bao-08-12.pdf",
+     "loai": "pdf",
+     "kich_thuoc": 250880
+    }
+   ]
+  },
+  {
+   "slug": "ubnd-xa-chi-dao-phong-chong-ret",
+   "tieu_de": "UBND xã chỉ đạo phòng, chống rét cho người và gia súc",
+   "chuyen_muc": {
+    "khoa": "chi-dao",
+    "ten": "Chỉ đạo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-08T11:20:00+07:00",
+   "luot_xem": 342,
+   "moi": true,
+   "noi_dung_html": "<p>UBND xã yêu cầu các xóm rà soát hộ nghèo, người già neo đơn để hỗ trợ chăn, áo ấm.</p><p>Trưởng xóm hướng dẫn bà con che chắn chuồng trại, dự trữ thức ăn cho gia súc.</p>",
+   "tep": []
+  },
+  {
+   "slug": "cham-soc-trau-bo-ngay-ret",
+   "tieu_de": "Cách chăm sóc trâu bò trong những ngày rét đậm, rét hại",
+   "chuyen_muc": {
+    "khoa": "huong-dan",
+    "ten": "Cẩm nang"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-06T08:00:00+07:00",
+   "luot_xem": 518,
+   "moi": false,
+   "noi_dung_html": "<p>Che kín chuồng bằng bạt hoặc phên tre, để hở phía trên cho thoáng khí.</p><p>Cho trâu bò ăn thêm cỏ khô, rơm ủ và uống nước ấm có pha muối.</p><p>Không thả gia súc lên núi cao khi nhiệt độ dưới 12°.</p>",
+   "tep": []
+  },
+  {
+   "slug": "canh-bao-nguy-co-sat-lo-khu-vuc-2-3",
+   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
+   "chuyen_muc": {
+    "khoa": "canh-bao",
+    "ten": "Cảnh báo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-06T05:45:00+07:00",
+   "luot_xem": 620,
+   "moi": false,
+   "noi_dung_html": "<p>Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.</p>",
+   "tep": []
+  },
+  {
+   "slug": "dien-tap-ung-pho-sat-lo-khu-vuc-4",
+   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026",
+   "chuyen_muc": {
+    "khoa": "hoat-dong",
+    "ten": "Hoạt động"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-04T16:05:00+07:00",
+   "luot_xem": 230,
+   "moi": false,
+   "noi_dung_html": "<p>Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Khu vực 4.</p>",
+   "tep": []
+  },
+  {
+   "slug": "bao-cao-tinh-hinh-thien-tai-thang-11",
+   "tieu_de": "Báo cáo tình hình thiên tai tháng 11 năm 2026",
+   "chuyen_muc": {
+    "khoa": "bao-cao",
+    "ten": "Báo cáo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-01T17:40:00+07:00",
+   "luot_xem": 204,
+   "moi": false,
+   "noi_dung_html": "<p>Trong tháng 11, trên địa bàn xã xảy ra 2 điểm sạt lở taluy dương, không có thiệt hại về người.</p>",
+   "tep": [
+    {
+     "ten": "Bao-cao-thang-11-2026.pdf",
+     "url": "https://pcttcuongloi.girc.edu.vn/storage/tep/bao-cao-thang-11-2026.pdf",
+     "loai": "pdf",
+     "kich_thuoc": 412672
+    }
+   ]
+  },
+  {
+   "slug": "nhan-dinh-xu-the-thoi-tiet-thang-12",
+   "tieu_de": "Nhận định xu thế thời tiết tháng 12 năm 2026",
+   "chuyen_muc": {
+    "khoa": "du-bao",
+    "ten": "Dự báo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-12-01T10:15:00+07:00",
+   "luot_xem": 411,
+   "moi": false,
+   "noi_dung_html": "<p>Tháng 12 có khả năng xuất hiện 3 đến 4 đợt không khí lạnh, trong đó có 1 đến 2 đợt gây rét đậm, rét hại.</p>",
+   "tep": []
+  },
+  {
+   "slug": "tui-do-khan-cap-mua-mua-bao",
+   "tieu_de": "Chuẩn bị túi đồ khẩn cấp cho gia đình mùa mưa bão",
+   "chuyen_muc": {
+    "khoa": "huong-dan",
+    "ten": "Cẩm nang"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-11-28T09:00:00+07:00",
+   "luot_xem": 733,
+   "moi": false,
+   "noi_dung_html": "<p>Túi đồ khẩn cấp gồm: nước uống, lương khô, đèn pin, pin dự phòng, thuốc thông dụng, giấy tờ quan trọng bọc nilon.</p>",
+   "tep": []
+  },
+  {
+   "slug": "dau-hieu-sat-lo-dat",
+   "tieu_de": "Nhận biết dấu hiệu sắp xảy ra sạt lở đất",
+   "chuyen_muc": {
+    "khoa": "huong-dan",
+    "ten": "Cẩm nang"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-11-20T08:30:00+07:00",
+   "luot_xem": 905,
+   "moi": false,
+   "noi_dung_html": "<p>Mặt đất, tường nhà xuất hiện vết nứt mới; cây cối, cột điện nghiêng; nước suối đột ngột đục hoặc cạn.</p><p>Thấy các dấu hiệu này, hãy rời khỏi khu vực và báo ngay cho trưởng xóm.</p>",
+   "tep": []
+  },
+  {
+   "slug": "kien-toan-ban-chi-huy-pctt",
+   "tieu_de": "Kiện toàn Ban Chỉ huy phòng chống thiên tai và tìm kiếm cứu nạn xã",
+   "chuyen_muc": {
+    "khoa": "chi-dao",
+    "ten": "Chỉ đạo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-11-15T14:00:00+07:00",
+   "luot_xem": 188,
+   "moi": false,
+   "noi_dung_html": "<p>UBND xã ban hành quyết định kiện toàn Ban Chỉ huy phòng chống thiên tai và tìm kiếm cứu nạn năm 2026.</p>",
+   "tep": []
+  },
+  {
+   "slug": "tap-huan-phong-chong-thien-tai",
+   "tieu_de": "Tập huấn phòng chống thiên tai cho cán bộ xóm",
+   "chuyen_muc": {
+    "khoa": "hoat-dong",
+    "ten": "Hoạt động"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-11-10T08:00:00+07:00",
+   "luot_xem": 142,
+   "moi": false,
+   "noi_dung_html": "<p>40 cán bộ xóm tham gia tập huấn kỹ năng cảnh báo sớm và sơ cứu ban đầu.</p>",
+   "tep": []
+  },
+  {
+   "slug": "bao-cao-thang-10",
+   "tieu_de": "Báo cáo tình hình thiên tai tháng 10 năm 2026",
+   "chuyen_muc": {
+    "khoa": "bao-cao",
+    "ten": "Báo cáo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-11-01T17:00:00+07:00",
+   "luot_xem": 176,
+   "moi": false,
+   "noi_dung_html": "<p>Tháng 10 không xảy ra thiên tai gây thiệt hại trên địa bàn xã.</p>",
+   "tep": []
+  },
+  {
+   "slug": "du-bao-mua-vua-mua-to",
+   "tieu_de": "Dự báo mưa vừa, mưa to trên địa bàn xã từ đêm nay đến hết ngày mai",
+   "chuyen_muc": {
+    "khoa": "du-bao",
+    "ten": "Dự báo"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-10-20T16:30:00+07:00",
+   "luot_xem": 389,
+   "moi": false,
+   "noi_dung_html": "<p>Từ đêm 20/10 đến hết ngày 21/10, xã có mưa vừa, mưa to, lượng mưa phổ biến 30 đến 60 mm.</p>",
+   "tep": []
+  },
+  {
+   "slug": "kiem-tra-khu-so-tan-truoc-mua-mua",
+   "tieu_de": "Kiểm tra khu sơ tán tập trung trước mùa mưa",
+   "chuyen_muc": {
+    "khoa": "hoat-dong",
+    "ten": "Hoạt động"
+   },
+   "anh_bia": null,
+   "dang_luc": "2026-05-12T09:00:00+07:00",
+   "luot_xem": 121,
+   "moi": false,
+   "noi_dung_html": "<p>Đoàn công tác của xã kiểm tra 17 khu sơ tán tập trung, bổ sung đèn, nước và nhà vệ sinh.</p>",
+   "tep": []
+  }
+ ]
+}

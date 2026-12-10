@@ -1,15 +1,21 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/app.dart';
+import 'package:pcttcuongloi/core/data/cached_loader.dart';
+import 'package:pcttcuongloi/core/data/providers.dart';
+import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/theme/app_theme.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/emergency/emergency_sheet.dart';
 import 'package:pcttcuongloi/features/shell/app_shell.dart';
+
+import 'support/fakes.dart';
 
 /// Phông thật, vì phông mặc định của flutter_test (mỗi chữ là một ô vuông) làm sai phép đo thanh tiêu đề.
 Future<void> _loadFonts() async {
@@ -27,6 +33,16 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// App với dữ liệu giả và bộ nhớ đệm trong RAM, không gọi mạng thật.
+Widget _app() => ProviderScope(
+  overrides: [
+    appDirProvider.overrideWithValue(Directory.systemTemp),
+    cachedLoaderProvider.overrideWithValue(CachedLoader(api: FixtureJsonApi(), cache: MemoryCache())),
+  ],
+  retry: (_, _) => null,
+  child: const App(),
+);
+
 Widget _wrap(Widget child, {double scale = 1}) => MaterialApp(
   theme: buildAppTheme(),
   home: Builder(
@@ -42,7 +58,7 @@ void main() {
 
   testWidgets('5 tab theo thứ tự, chuyển tab, thanh tiêu đề thu còn 48 ở Bản đồ', (tester) async {
     _phone(tester);
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     final bar = find.byType(AppTabBar);
@@ -59,9 +75,16 @@ void main() {
     expect(tester.getSize(find.byType(AppHeader)).height, 48 + MediaQuery.paddingOf(tester.element(bar)).top);
   });
 
+  testWidgets('Tab Tin có chấm đỏ khi dữ liệu có bản tin cấp 2 đang hiệu lực', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Tin, có cảnh báo mới'), findsOneWidget);
+  });
+
   testWidgets('Nút trên thanh tiêu đề mở bảng "Gọi khẩn cấp" đủ 112-115', (tester) async {
     _phone(tester);
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Gọi khẩn cấp'));

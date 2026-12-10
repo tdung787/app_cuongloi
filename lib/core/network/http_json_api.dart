@@ -1,0 +1,83 @@
+import 'package:dio/dio.dart';
+
+import 'error_log.dart';
+import 'json_api.dart';
+
+/// Gọi API thật qua dio. Tải dữ liệu nền gặp 429 thì đợi theo `Retry-After` rồi tự thử lại, không báo người dùng.
+class HttpJsonApi implements JsonApi {
+  HttpJsonApi({Dio? dio, this.log, this.maxRetryWait = const Duration(seconds: 60)})
+    : dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: apiBase,
+              connectTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 30), // giữa hai gói dữ liệu, đủ cho 3G chập chờn
+              headers: {'Accept': 'application/json'},
+            ),
+          );
+
+  final Dio dio;
+  final ErrorLog? log;
+  final Duration maxRetryWait;
+  static const _maxRetries = 2;
+
+  @override
+  Future<Object?> get(String path, {Map<String, String>? query, bool interactive = false}) =>
+      _send(() => dio.get<Object?>(path, queryParameters: query), waitOnLimit: !interactive);
+
+  @override
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) => _send(
+    () => dio.post<Object?>(
+      path,
+      data: data,
+      options: Options(headers: headers),
+    ),
+    waitOnLimit: false,
+  );
+
+  Future<Object?> _send(Future<Response<Object?>> Function() call, {required bool waitOnLimit}) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return (await call()).data;
+      } on DioException catch (e) {
+        final res = e.response;
+        if (waitOnLimit && res?.statusCode == 429 && attempt < _maxRetries) {
+          await Future<void>.delayed(_retryAfter(res!));
+          continue;
+        }
+        final error = _map(e);
+        if (error.kind == ApiErrorKind.server) {
+          await log?.add('${error.status ?? 'chứng chỉ'} ${e.requestOptions.path}');
+        }
+        throw error;
+      }
+    }
+  }
+
+  Duration _retryAfter(Response<Object?> res) {
+    final seconds = int.tryParse(res.headers.value('retry-after') ?? '') ?? 5;
+    final wait = Duration(seconds: seconds.clamp(1, 3600));
+    return wait > maxRetryWait ? maxRetryWait : wait;
+  }
+
+  ApiException _map(DioException e) {
+    final status = e.response?.statusCode;
+    switch (e.type) {
+      case DioExceptionType.badResponse:
+        break;
+      case DioExceptionType.badCertificate:
+        return const ApiException(ApiErrorKind.server);
+      default: // hết giờ, không kết nối được, bị huỷ
+        return ApiException(ApiErrorKind.offline, message: e.message);
+    }
+    if (status == 404) return const ApiException(ApiErrorKind.notFound, status: 404);
+    if (status == 429) return const ApiException(ApiErrorKind.rateLimited, status: 429);
+    // Hai lần gửi cùng Idempotency-Key trùng nhau: máy chủ đang tạo phản ánh, thử lại sau như mất mạng.
+    if (status == 409) return const ApiException(ApiErrorKind.offline, status: 409);
+    if (status != null && status >= 500) return ApiException(ApiErrorKind.server, status: status);
+    final body = e.response?.data;
+    final message = body is Map ? body['message']?.toString() : null; // lỗi kiểm tra dữ liệu kiểu Laravel
+    return ApiException(ApiErrorKind.rejected, status: status, message: message);
+  }
+}
