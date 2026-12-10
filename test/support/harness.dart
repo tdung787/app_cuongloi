@@ -1,0 +1,148 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pcttcuongloi/app.dart';
+import 'package:pcttcuongloi/core/data/cached_loader.dart';
+import 'package:pcttcuongloi/core/data/providers.dart';
+import 'package:pcttcuongloi/core/location/location_service.dart';
+
+import 'fakes.dart';
+
+/// Phông thật (Be Vietnam Pro và icon Lucide): phông mặc định của flutter_test vẽ mỗi chữ thành ô vuông.
+Future<void> loadFonts() async {
+  final be = FontLoader('BeVietnamPro');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    be.addFont(File('assets/fonts/BeVietnamPro-$w.ttf').readAsBytes().then(ByteData.sublistView));
+  }
+  await be.load();
+
+  final config = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map<String, Object?>;
+  final lucide = (config['packages']! as List).cast<Map<String, Object?>>().firstWhere(
+    (p) => p['name'] == 'lucide_icons_flutter',
+  );
+  final root = Uri.parse(lucide['rootUri']! as String);
+  final dir = root.isAbsolute ? root.toFilePath() : File('.dart_tool/${root.path}').absolute.path;
+  final icons = FontLoader('packages/lucide_icons_flutter/Lucide')
+    ..addFont(File('$dir/assets/lucide.ttf').readAsBytes().then(ByteData.sublistView));
+  await icons.load();
+}
+
+/// Máy 360 × [height] dp, thanh trạng thái 24 và thanh 3 nút Android 48.
+void phone(WidgetTester tester, {double height = 720, double dpr = 3, double scale = 1}) {
+  tester.view.devicePixelRatio = dpr;
+  tester.view.physicalSize = Size(360 * dpr, height * dpr);
+  tester.view.padding = tester.view.viewPadding = FakeViewPadding(top: 24 * dpr, bottom: 48 * dpr);
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+/// Giờ "bây giờ" của bộ nhớ đệm trong test: 15 phút sau lần ghi dữ liệu thời tiết mẫu.
+DateTime testNow = DateTime(2026, 12, 10, 14, 15);
+
+/// Môi trường của app trong test, giữ qua nhiều lần pump (ví dụ ghi bộ nhớ đệm rồi tắt mạng).
+class TestEnv {
+  TestEnv({RecordedApi? api, FakeLocation? location})
+    : api = api ?? RecordedApi(),
+      location = location ?? FakeLocation();
+
+  final RecordedApi api;
+  final FakeLocation location;
+  final cache = MemoryCache();
+  final user = MemoryUserStore();
+  DateTime now = testNow;
+
+  Widget app({Key? key}) => ProviderScope(
+    key: key,
+    overrides: [
+      appDirProvider.overrideWithValue(Directory.systemTemp),
+      userStoreProvider.overrideWithValue(user),
+      locationServiceProvider.overrideWithValue(location),
+      cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
+    ],
+    retry: (_, _) => null,
+    child: const App(),
+  );
+}
+
+/// Mở app, chờ dữ liệu và ảnh nền tải xong.
+Future<void> pumpApp(WidgetTester tester, TestEnv env, {Key? key}) async {
+  await tester.pumpWidget(env.app(key: key));
+  await tester.pumpAndSettle();
+  await precacheWeatherImages(tester);
+}
+
+/// Ảnh asset giải mã ngoài fake async, không thì ảnh nền thẻ thời tiết trống trong ảnh golden.
+Future<void> precacheWeatherImages(WidgetTester tester) async {
+  final context = tester.element(find.byType(App));
+  await tester.runAsync(() async {
+    for (final n in ['nang', 'may', 'mua']) {
+      await precacheImage(AssetImage('assets/images/weather/$n.webp'), context);
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
+/// Kéo cao khung máy cho vừa toàn bộ nội dung cuộn dọc (giống ảnh thiết kế dài).
+/// Kéo dư rồi cắt lại: chiều cao của danh sách lười chỉ là ước lượng cho tới khi dựng hết.
+Future<void> growToContent(WidgetTester tester) async {
+  const tall = 20000.0;
+  final dpr = tester.view.devicePixelRatio;
+  final width = tester.view.physicalSize.width;
+  tester.view.physicalSize = Size(width, tall * dpr);
+  await tester.pumpAndSettle();
+  final viewport = tester.renderObject<RenderViewport>(
+    find.descendant(of: mainList(), matching: find.byType(Viewport)).first,
+  );
+  var content = 0.0;
+  for (var c = viewport.firstChild; c != null; c = viewport.childAfter(c)) {
+    content += c.geometry!.scrollExtent;
+  }
+  tester.view.physicalSize = Size(width, (tall - (viewport.size.height - content)) * dpr);
+  await tester.pumpAndSettle();
+}
+
+/// Trang chủ khi không có bản tin, tình hình cấp 0 (ảnh thiết kế 02).
+Map<String, Object?> calmHome() => {
+  'canh_bao': <Object>[],
+  'tinh_hinh': {
+    'cap': 0,
+    'tieu_de': 'Trời khô, chưa có cảnh báo nào',
+    'mua_lon_nhat_24h': {'gia_tri': 0, 'khu_vuc': 'Khu vực 1'},
+    'gio_giat_manh_nhat': {'gia_tri': 18, 'khu_vuc': 'Khu vực 6'},
+    'so_diem_nguy_co': 131,
+    'cap_nhat_luc': '2026-12-10T15:00:00+07:00',
+  },
+  'lien_ket_nhanh': [
+    {'ten': 'VRAIN', 'mo_ta': 'Lượng mưa theo thời gian thực', 'url': 'https://vrain.vn'},
+    {'ten': 'Windy', 'mo_ta': 'Bản đồ gió và mưa dự báo', 'url': 'https://www.windy.com'},
+  ],
+};
+
+/// Danh sách dọc đang hiện trên màn hình (các tab khác vẫn dựng nhưng ẩn).
+Finder mainList() =>
+    find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable().first;
+
+/// Cuộn tới [f] rồi đặt nó giữa màn, tránh header và thanh tab.
+Future<void> scrollTo(WidgetTester tester, Finder f, {double step = 300}) async {
+  await tester.scrollUntilVisible(f, step, scrollable: mainList());
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
+/// Kéo hết danh sách ở cỡ chữ lớn, báo lỗi ngay khi có tràn bố cục.
+Future<void> scrollThrough(WidgetTester tester, {int times = 16}) async {
+  for (var i = 0; i < times; i++) {
+    await tester.drag(mainList(), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+}
+
+/// Gần "Nhà văn hoá Khu vực 2" trong ảnh thiết kế: điểm thời tiết Khu vực 2.
+const nearKv2 = (lat: 22.33178, lon: 106.14581);

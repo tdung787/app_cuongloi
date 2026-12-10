@@ -2,21 +2,72 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import '../utils/format.dart';
 import 'app_button.dart';
 
 /// Khung xương lúc đang tải: khối màu base-200 đúng hình phần sẽ hiện.
 class SkeletonBox extends StatelessWidget {
-  const SkeletonBox({super.key, this.width, required this.height, this.radius = AppRadius.badge});
+  const SkeletonBox({
+    super.key,
+    this.width,
+    required this.height,
+    this.radius = AppRadius.badge,
+    this.color = AppColors.base200,
+  });
 
   final double? width;
   final double height;
   final double radius;
 
+  /// base-200 trong thẻ; trên nền màn hình (cũng base-200) thì dùng base-100, ví dụ chip.
+  final Color color;
+
   @override
   Widget build(BuildContext context) => Container(
     width: width,
     height: height,
-    decoration: BoxDecoration(color: AppColors.base200, borderRadius: BorderRadius.circular(radius)),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
+  );
+}
+
+/// Khung xương đúng hình thẻ: thẻ trắng có viền, cao [height], bên trong là các vạch base-200.
+/// [media]: chiều cao khối chữ nhật ở đầu thẻ cho phần ảnh (ví dụ ảnh nền thẻ thời tiết).
+class SkeletonCard extends StatelessWidget {
+  const SkeletonCard({super.key, required this.height, this.media});
+
+  final double height;
+  final double? media;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      height: height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.base100,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (media != null) SkeletonBox(height: media!, radius: 0),
+          const Padding(
+            padding: EdgeInsets.all(AppSpace.card),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FractionallySizedBox(widthFactor: 0.4, child: SkeletonBox(height: AppSize.skeletonTitle)),
+                SizedBox(height: AppSpace.cardGap),
+                SkeletonBox(height: AppSize.skeletonLine),
+                SizedBox(height: AppSpace.gap),
+                FractionallySizedBox(widthFactor: 0.7, child: SkeletonBox(height: AppSize.skeletonLine)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 
@@ -44,9 +95,7 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final t = dataTime;
-    final when = '${two(t.hour)}:${two(t.minute)}, ${two(t.day)}/${two(t.month)}';
+    final when = hhmmDdmm(dataTime);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(color: CapLevel.c1.soft, borderRadius: BorderRadius.circular(AppRadius.control)),

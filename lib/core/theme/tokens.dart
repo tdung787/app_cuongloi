@@ -36,6 +36,12 @@ abstract final class AppColors {
   static const mapHamlet = Color(0xFF334155);
   static const mapCommuneBorder = Color(0xFFB91C1C);
   static const mapUser = Color(0xFF2563EB);
+
+  /// Lớp phủ trên ảnh nền thời tiết: cham-950 độ đục 65%, chữ trắng đạt 4,5:1 kể cả trên ảnh trắng.
+  static const photoScrim = Color(0xA6161E3D);
+
+  /// Nền bản đồ thu nhỏ khi vẽ từ dữ liệu đã lưu.
+  static const mapLand = Color(0xFFF2F1EC);
 }
 
 /// Cấp cảnh báo thiên tai theo QĐ 18/2021/QĐ-TTg.
@@ -111,6 +117,8 @@ abstract final class AppSpace {
   static const card = 16.0; // đệm thẻ
   static const cardGap = 12.0; // khoảng giữa thẻ
   static const gap = 8.0; // khoảng giữa nút và chip
+  static const xs = 4.0;
+  static const section = 24.0; // giữa các mục của màn hình
 }
 
 abstract final class AppRadius {
@@ -142,6 +150,26 @@ abstract final class AppSize {
   static const sheetHandle = Size(36, 4);
   static const cardBar = 3.0; // vạch màu trên đầu thẻ
   static const dot = 8.0;
+  static const newsThumb = 96.0; // ảnh thẻ tin
+  static const miniMap = 220.0; // bản đồ thu nhỏ trên Trang chủ
+  static const skeletonTitle = 16.0; // vạch tiêu đề trong khung xương
+  static const skeletonLine = 12.0; // vạch chữ trong khung xương
+  static const mapPin = 24.0; // ghim khu sơ tán gần nhất
+  static const mapPoint = 16.0; // đường kính chấm điểm nguy cơ (đặc tả: 16, viền trắng 2)
+  static const mapPointOverview = 8.0; // chấm điểm khi xem cả xã trên bản đồ thu nhỏ
+  static const mapPointRing = 2.0; // viền trắng ngoài chấm điểm
+  static const mapPointHollow = 3.0; // viền màu của chấm rỗng (mức Thấp)
+  static const mapUserDot = 6.0; // bán kính chấm vị trí của tôi
+  static const mapUserHalo = 20.0; // bán kính quầng quanh vị trí của tôi
+  static const mapFocusRadiusM = 1500.0; // bán kính tối thiểu (mét) khi phóng quanh vị trí
+  static const chart = 160.0; // biểu đồ mưa và nhiệt độ
+  static const hourCell = 60.0; // ô một giờ trong dải giờ
+  static const tempCell = 32.0; // ô số nhiệt độ thẳng cột (Be Vietnam Pro không có chữ số đều cột)
+  static const quickLink = 220.0; // thẻ liên kết nhanh
+  static const weatherIcon = 32.0; // icon cạnh nhiệt độ lớn
+  static const dayLabel = 84.0; // cột tên ngày "T4 09/12"
+  static const rainCell = 56.0; // cột lượng mưa
+  static const tempBar = 6.0; // độ dày thanh nhiệt độ
 }
 
 abstract final class AppShadow {

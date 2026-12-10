@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
@@ -74,10 +75,8 @@ class _PressableState extends State<Pressable> {
           onLongPress: widget.onLongPress,
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: widget.minSize, minHeight: widget.minSize),
-            // Factor 1 = vừa khít phần nhìn thấy, nhưng không nhỏ hơn vùng chạm 44.
-            child: Align(
-              widthFactor: 1,
-              heightFactor: 1,
+            // Vừa khít phần nhìn thấy và căn giữa trong vùng chạm 44; cha ép chiều rộng (nút rộng hết khung) thì giữ nguyên.
+            child: _CenterKeepWidth(
               child: CustomPaint(
                 foregroundPainter: _focused ? _FocusRing(widget.radius) : null,
                 child: widget.builder(context, _pressed && _enabled),
@@ -109,4 +108,30 @@ class _FocusRing extends CustomPainter {
 
   @override
   bool shouldRepaint(_FocusRing old) => old.radius != radius;
+}
+
+/// Như Align(widthFactor: 1, heightFactor: 1) nhưng không nới chiều rộng đã bị ép cứng.
+/// Không dùng LayoutBuilder vì nó không đo được kích thước nội tại (IntrinsicHeight ở Liên kết nhanh).
+class _CenterKeepWidth extends SingleChildRenderObjectWidget {
+  const _CenterKeepWidth({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderCenterKeepWidth();
+}
+
+class _RenderCenterKeepWidth extends RenderShiftedBox {
+  _RenderCenterKeepWidth() : super(null);
+
+  @override
+  void performLayout() {
+    final c = constraints;
+    final child = this.child;
+    if (child == null) {
+      size = c.smallest;
+      return;
+    }
+    child.layout(c.loosen().copyWith(minWidth: c.hasTightWidth ? c.maxWidth : 0), parentUsesSize: true);
+    size = c.constrain(child.size);
+    (child.parentData! as BoxParentData).offset = Alignment.center.alongOffset(size - child.size as Offset);
+  }
 }

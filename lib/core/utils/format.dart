@@ -1,0 +1,29 @@
+/// Định dạng số và giờ theo kiểu Việt Nam: dấu phẩy thập phân, giờ 24.
+library;
+
+/// 0.4 → "0,4"; 2.0 → "2"; 0 → "0".
+String fmtNum(num v, {int digits = 1}) {
+  var s = v.toStringAsFixed(digits);
+  if (s.contains('.')) s = s.replaceFirst(RegExp(r'\.?0+$'), '');
+  if (s == '-0') s = '0';
+  return s.replaceAll('.', ',');
+}
+
+/// Nhiệt độ làm tròn: "9°".
+String fmtTemp(num v) => '${v.round()}°';
+
+String fmtMm(num v) => '${fmtNum(v)} mm';
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// "14:45".
+String hhmm(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
+
+/// "08/12".
+String ddmm(DateTime t) => '${_two(t.day)}/${_two(t.month)}';
+
+/// "13:07, 08/12".
+String hhmmDdmm(DateTime t) => '${hhmm(t)}, ${ddmm(t)}';
+
+/// "T4", "CN".
+String weekdayShort(DateTime t) => t.weekday == DateTime.sunday ? 'CN' : 'T${t.weekday + 1}';

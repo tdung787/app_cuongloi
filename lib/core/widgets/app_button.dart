@@ -25,7 +25,7 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.normal,
     this.icon,
     this.semanticLabel,
-    this.loading = false,
+    this.loading,
     this.loadingLabel = 'Đang gửi…',
   }) : assert(label != null || (icon != null && semanticLabel != null));
 
@@ -37,7 +37,8 @@ class AppButton extends StatelessWidget {
   final String? semanticLabel;
 
   /// Đang gửi: giữ nguyên kích thước, hiện vòng xoay 18 kèm [loadingLabel], không bấm lần hai.
-  final bool loading;
+  /// null: nút không có trạng thái đang gửi, không giữ chỗ cho [loadingLabel] (nút hẹp như chữ).
+  final bool? loading;
   final String loadingLabel;
 
   // (nền, nền khi nhấn, chữ, viền)
@@ -52,7 +53,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null && !loading;
+    final sending = loading ?? false;
+    final enabled = onPressed != null && !sending;
     final (bg, bgPressed, fg, border) = _colors;
     final iconOnly = label == null;
     final textStyle = size == AppButtonSize.small ? AppText.buttonSm : AppText.button;
@@ -61,7 +63,8 @@ class AppButton extends StatelessWidget {
     return Pressable(
       // Đang gửi vẫn cho trình đọc màn hình biết là nút, nhưng không bấm được.
       onPressed: enabled ? onPressed : null,
-      semanticLabel: loading ? loadingLabel : semanticLabel,
+      // Luôn một nhãn, bỏ ngữ nghĩa phần con: lớp "Đang gửi…" ẩn làm hỏng cây ngữ nghĩa khi màn bị ẩn.
+      semanticLabel: sending ? loadingLabel : (semanticLabel ?? label),
       builder: (context, pressed) {
         final disabled = onPressed == null; // đang gửi giữ màu bình thường, chỉ khoá bấm
         final color = disabled ? AppColors.muted : fg;
@@ -83,11 +86,11 @@ class AppButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              _keepSize(visible: !loading, child: content),
-              if (!iconOnly)
+              _keepSize(visible: !sending, child: content),
+              if (!iconOnly && loading != null)
                 _keepSize(
-                  visible: loading,
-                  child: _label(loadingLabel, null, color, textStyle, spinner: loading),
+                  visible: sending,
+                  child: _label(loadingLabel, null, color, textStyle, spinner: sending),
                 ),
             ],
           ),

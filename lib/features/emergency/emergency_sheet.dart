@@ -19,7 +19,7 @@ const emergencyNumbers = [
 Future<void> showEmergencySheet(BuildContext context) => showAppSheet(
   context,
   title: 'Gọi khẩn cấp',
-  subtitle: 'Chạm một dòng là gọi ngay.',
+  subtitle: 'Chạm một dòng để gọi.',
   builder: (_) => const EmergencyList(),
 );
 

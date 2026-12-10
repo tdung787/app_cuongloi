@@ -1,11 +1,19 @@
 import 'package:go_router/go_router.dart';
 
+import 'package:material_ui/material_ui.dart';
+
 import '../features/components/thanh_phan_page.dart';
+import '../features/home/presentation/home_page.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/tab_placeholder.dart';
+import '../features/weather/presentation/weather_page.dart';
 
-/// Giai đoạn làm màn thật của từng tab, theo docs/thu-tu-lam.md.
-const _stages = [3, 7, 3, 4, 6];
+/// Màn của từng tab; màn chưa làm ghi giai đoạn theo docs/thu-tu-lam.md.
+Widget _tabPage(int i) => switch (i) {
+  0 => const HomePage(),
+  2 => const WeatherPage(),
+  _ => TabPlaceholder(title: appTabs[i].label, stage: const [3, 7, 3, 4, 6][i]),
+};
 
 GoRouter buildRouter() => GoRouter(
   routes: [
@@ -14,12 +22,7 @@ GoRouter buildRouter() => GoRouter(
       branches: [
         for (var i = 0; i < appTabs.length; i++)
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: appTabs[i].path,
-                builder: (_, _) => TabPlaceholder(title: appTabs[i].label, stage: _stages[i]),
-              ),
-            ],
+            routes: [GoRoute(path: appTabs[i].path, builder: (_, _) => _tabPage(i))],
           ),
       ],
     ),

@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  geolocator: ^14.2.0
   go_router: ^18.2.0
   lucide_icons_flutter: ^4.0.5
   material_ui: ^1.1.0
@@ -24,6 +25,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Ảnh nền thẻ thời tiết, lấy từ trang web của xã (images/giao-dien/thoi-tiet-*.webp).
+    - assets/images/weather/
   fonts:
     # Be Vietnam Pro (OFL, xem assets/fonts/OFL.txt), nhúng trong app, không tải qua mạng.
     - family: BeVietnamPro

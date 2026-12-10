@@ -34,10 +34,13 @@ class AppCard extends StatelessWidget {
 /// Đầu thẻ: vạch màu 3px, ô icon 32 tô màu, tiêu đề 17/600, nền chuyển từ cham-100 sang trắng.
 /// Truyền [cap] thì vạch, ô icon và nền nhạt theo màu cấp.
 class CardHeader extends StatelessWidget {
-  const CardHeader({super.key, required this.icon, required this.title, this.cap, this.trailing});
+  const CardHeader({super.key, required this.icon, required this.title, this.subtitle, this.cap, this.trailing});
 
   final IconData icon;
   final String title;
+
+  /// Dòng dưới tiêu đề, ví dụ "Cập nhật 15:00".
+  final String? subtitle;
   final CapLevel? cap;
   final Widget? trailing;
 
@@ -74,7 +77,13 @@ class CardHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Semantics(header: true, child: Text(title, style: AppText.cardTitle)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(header: true, child: Text(title, style: AppText.cardTitle)),
+                      if (subtitle != null) Text(subtitle!, style: AppText.caption.copyWith(color: AppColors.muted)),
+                    ],
+                  ),
                 ),
                 ?trailing,
               ],

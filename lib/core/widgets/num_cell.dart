@@ -12,7 +12,8 @@ class NumCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: width,
+      width: MediaQuery.textScalerOf(context).scale(width), // rộng theo cỡ chữ của máy
+
       child: Text(text, style: style, textAlign: TextAlign.center, maxLines: 1, softWrap: false),
     );
   }

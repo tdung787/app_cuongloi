@@ -1,13 +1,5 @@
-import 'dart:io';
-
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pcttcuongloi/app.dart';
-import 'package:pcttcuongloi/core/data/cached_loader.dart';
-import 'package:pcttcuongloi/core/data/providers.dart';
-import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/theme/app_theme.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
@@ -15,33 +7,10 @@ import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/emergency/emergency_sheet.dart';
 import 'package:pcttcuongloi/features/shell/app_shell.dart';
 
-import 'support/fakes.dart';
+import 'support/harness.dart';
 
-/// Phông thật, vì phông mặc định của flutter_test (mỗi chữ là một ô vuông) làm sai phép đo thanh tiêu đề.
-Future<void> _loadFonts() async {
-  final loader = FontLoader('BeVietnamPro');
-  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    loader.addFont(File('assets/fonts/BeVietnamPro-$w.ttf').readAsBytes().then(ByteData.sublistView));
-  }
-  await loader.load();
-}
-
-/// Máy 360 × 720 dp.
-void _phone(WidgetTester tester) {
-  tester.view.devicePixelRatio = 3;
-  tester.view.physicalSize = const Size(360 * 3, 720 * 3);
-  addTearDown(tester.view.reset);
-}
-
-/// App với dữ liệu giả và bộ nhớ đệm trong RAM, không gọi mạng thật.
-Widget _app() => ProviderScope(
-  overrides: [
-    appDirProvider.overrideWithValue(Directory.systemTemp),
-    cachedLoaderProvider.overrideWithValue(CachedLoader(api: FixtureJsonApi(), cache: MemoryCache())),
-  ],
-  retry: (_, _) => null,
-  child: const App(),
-);
+/// App với dữ liệu ghi sẵn, bộ nhớ đệm trong RAM, không gọi mạng thật.
+Widget _app() => TestEnv().app();
 
 Widget _wrap(Widget child, {double scale = 1}) => MaterialApp(
   theme: buildAppTheme(),
@@ -54,10 +23,10 @@ Widget _wrap(Widget child, {double scale = 1}) => MaterialApp(
 );
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadFonts);
 
   testWidgets('5 tab theo thứ tự, chuyển tab, thanh tiêu đề thu còn 48 ở Bản đồ', (tester) async {
-    _phone(tester);
+    phone(tester);
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
@@ -72,18 +41,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Tìm kiếm'), findsOneWidget);
     expect(find.text('Thời tiết và cảnh báo'), findsNothing);
-    expect(tester.getSize(find.byType(AppHeader)).height, 48 + MediaQuery.paddingOf(tester.element(bar)).top);
+    expect(tester.getSize(find.byType(AppHeader)).height, 48 + 24); // cộng thanh trạng thái
   });
 
   testWidgets('Tab Tin có chấm đỏ khi dữ liệu có bản tin cấp 2 đang hiệu lực', (tester) async {
-    _phone(tester);
+    phone(tester);
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Tin, có cảnh báo mới'), findsOneWidget);
   });
 
   testWidgets('Nút trên thanh tiêu đề mở bảng "Gọi khẩn cấp" đủ 112-115', (tester) async {
-    _phone(tester);
+    phone(tester);
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
@@ -123,7 +92,7 @@ void main() {
   group('Thanh tiêu đề theo cỡ chữ', () {
     for (final (scale, subtitle, label) in [(1.0, true, true), (1.3, false, false), (2.0, false, false)]) {
       testWidgets('cỡ ${(scale * 100).round()}%: không vỡ, dòng phụ $subtitle, nhãn nút $label', (tester) async {
-        _phone(tester);
+        phone(tester);
         await tester.pumpWidget(_wrap(AppHeader(onEmergency: () {}), scale: scale));
         expect(tester.takeException(), isNull);
         expect(find.text('Thời tiết và cảnh báo'), subtitle ? findsOneWidget : findsNothing);
@@ -135,7 +104,7 @@ void main() {
   });
 
   testWidgets('Thanh tab không vỡ ở cỡ chữ 200%', (tester) async {
-    _phone(tester);
+    phone(tester);
     final tabs = [for (final t in appTabs) (label: t.label, icon: t.icon)];
     await tester.pumpWidget(_wrap(AppTabBar(tabs: tabs, currentIndex: 0, onTap: (_) {}), scale: 2));
     expect(tester.takeException(), isNull);
@@ -145,7 +114,7 @@ void main() {
     // (đệm, cao cả thanh): 3 nút 64 + đệm; cử chỉ 64 nếu còn ≥ 52 nội dung, không thì 52 + đệm.
     for (final (inset, height) in [(48.0, 112.0), (0.0, 64.0), (12.0, 64.0), (24.0, 76.0), (34.0, 86.0)]) {
       testWidgets('đệm $inset → $height', (tester) async {
-        _phone(tester);
+        phone(tester);
         tester.view.padding = tester.view.viewPadding = FakeViewPadding(bottom: inset * 3);
         final tabs = [for (final t in appTabs) (label: t.label, icon: t.icon)];
         await tester.pumpWidget(

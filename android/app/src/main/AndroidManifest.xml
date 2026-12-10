@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Vị trí khi đang dùng app: khu sơ tán gần nhất, vị trí của phản ánh. Không xin vị trí nền. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
         android:label="PCTT Cường Lợi"
         android:name="${applicationName}"

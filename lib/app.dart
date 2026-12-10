@@ -10,6 +10,7 @@ import 'features/home/data/home_repository.dart';
 import 'features/map/data/map_repository.dart';
 import 'features/news/data/news_repository.dart';
 import 'features/warnings/data/warning_repository.dart';
+import 'features/weather/data/weather_repository.dart';
 
 class App extends ConsumerStatefulWidget {
   const App({super.key});
@@ -44,6 +45,8 @@ class _AppState extends ConsumerState<App> {
       ref.invalidate(p);
     }
     ref.invalidate(newsFirstPageProvider);
+    ref.invalidate(weatherProvider);
+    ref.invalidate(pointsNowProvider);
     syncOfflineLayers(ref.read(cachedLoaderProvider));
   }
 

@@ -1,0 +1,141 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/widgets/app_header.dart';
+import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
+import 'package:pcttcuongloi/features/home/presentation/mini_map.dart';
+import 'package:pcttcuongloi/features/home/presentation/situation_card.dart';
+import 'package:pcttcuongloi/core/theme/tokens.dart';
+import 'package:pcttcuongloi/features/map/domain/risk.dart';
+import 'package:pcttcuongloi/features/map/domain/shelters.dart';
+
+import 'support/fakes.dart';
+import 'support/harness.dart';
+
+void main() {
+  setUpAll(loadFonts);
+
+  testWidgets('Có bản tin hiệu lực: dải cảnh báo cấp cao nhất và "+1 bản tin khác"', (tester) async {
+    phone(tester);
+    await pumpApp(tester, TestEnv());
+    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+    expect(find.text('Cấp 2 - Nguy cơ cao · phát 11:30'), findsOneWidget);
+    expect(find.text('+1 bản tin khác'), findsOneWidget);
+    expect(find.text('Tình hình hôm nay'), findsOneWidget);
+    expect(find.text('Cập nhật 15:00'), findsOneWidget); // giờ cập nhật nằm dòng dưới tiêu đề
+  });
+
+  testWidgets('Không có bản tin: không có dải cảnh báo', (tester) async {
+    phone(tester);
+    await pumpApp(tester, TestEnv(api: RecordedApi(overrides: {'/api/trang-chu': calmHome()})));
+    expect(find.textContaining('bản tin khác'), findsNothing);
+    expect(find.text('Cấp 0 - Bình thường'), findsOneWidget);
+  });
+
+  testWidgets('Mất mạng có dữ liệu cũ: dải "Không có mạng" kèm giờ của dữ liệu', (tester) async {
+    phone(tester);
+    final env = TestEnv()..now = DateTime(2026, 12, 10, 13, 7);
+    await pumpApp(tester, env);
+    env
+      ..api.offline = true
+      ..now = testNow;
+    await pumpApp(tester, env, key: UniqueKey()); // mở lại app
+    expect(find.text('Không có mạng. Đang xem dữ liệu lúc 13:07, 10/12.'), findsOneWidget);
+    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+  });
+
+  testWidgets('Khu sơ tán gần nhất: chưa có quyền thì có nút, bấm thì xin quyền rồi hiện khu gần nhất', (tester) async {
+    phone(tester);
+    final env = TestEnv(location: FakeLocation(position: nearKv2));
+    await pumpApp(tester, env);
+    final button = find.text('Dùng vị trí của tôi');
+    await scrollTo(tester, button);
+    expect(env.location.requests, 0); // không tự bật hộp thoại xin quyền
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(env.location.requests, 1);
+    expect(find.textContaining('theo vị trí máy'), findsOneWidget);
+    expect(find.text('Chỉ đường'), findsOneWidget);
+  });
+
+  test('Bản đồ thu nhỏ: khung nhìn bao vị trí và khu sơ tán, bán kính tối thiểu 1,5 km', () {
+    const radius = 1500.0;
+    double km(double deg) => deg * 111.32;
+    final near = focusBounds(nearKv2, (lat: nearKv2.lat + 0.001, lon: nearKv2.lon), minRadiusM: radius);
+    expect(km(near.north - near.south) / 2, closeTo(1.5, 0.01));
+    const far = (lat: 22.36, lon: 106.19); // khoảng 5,6 km
+    final b = focusBounds(nearKv2, far, minRadiusM: radius);
+    for (final p in [nearKv2, far]) {
+      expect(p.lat, inExclusiveRange(b.south, b.north));
+      expect(p.lon, inExclusiveRange(b.west, b.east));
+    }
+    expect(km(b.north - b.south) / 2, greaterThan(1.5));
+  });
+
+  test('Mức nguy cơ của điểm: mã máy chủ ra nhãn có màu trong token, không có xanh lá', () {
+    expect([riskLabel('trung_binh'), riskLabel('cao'), riskLabel(null)], ['Trung bình', 'Cao', 'Chưa đánh giá']);
+    for (final code in ['thap', 'trung_binh', 'cao', 'rat_cao', null, 'la']) {
+      expect(Pending.pointRisk[riskLabel(code)], isNotNull);
+    }
+  });
+
+  test('Khu sơ tán gần nhất theo khoảng cách', () {
+    final shelters = Shelter.fromGeojson({
+      'features': [
+        {
+          'geometry': {
+            'type': 'Point',
+            'coordinates': [106.20, 22.30],
+          },
+          'properties': {'ten': 'Xa', 'stt': 1},
+        },
+        {
+          'geometry': {
+            'type': 'Point',
+            'coordinates': [106.146, 22.332],
+          },
+          'properties': {'ten': null, 'stt': 165},
+        },
+      ],
+    });
+    final n = nearestShelter(shelters, nearKv2)!;
+    expect(n.shelter.name, 'Khu sơ tán số 165'); // chưa có tên thì dùng số hiệu
+    expect(n.meters, lessThan(100));
+    expect(fmtDistance(1234), '1,2 km');
+    expect(fmtDistance(347), '350 m');
+  });
+
+  testWidgets('Chạm bản đồ thu nhỏ thì mở tab Bản đồ', (tester) async {
+    phone(tester);
+    await pumpApp(tester, TestEnv());
+    await scrollTo(tester, find.byType(MiniMap));
+    await tester.tap(find.byType(MiniMap));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(AppHeader)).height, 48 + 24); // thanh tiêu đề thu gọn của Bản đồ
+  });
+
+  testWidgets('Nhãn thanh tab luôn hiện đủ chữ, tự thu nhỏ vừa ô ở mọi cỡ chữ', (tester) async {
+    for (final scale in [1.0, 1.3, 2.0]) {
+      phone(tester, scale: scale);
+      await pumpApp(tester, TestEnv(), key: ValueKey(scale));
+      for (final label in ['Trang chủ', 'Bản đồ', 'Thời tiết', 'Tin', 'Thêm']) {
+        final text = find.descendant(of: find.byType(AppTabBar), matching: find.text(label));
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '$label ở $scale');
+        expect(tester.getRect(text).width, lessThanOrEqualTo(360 / 5), reason: '$label ở $scale');
+      }
+    }
+  });
+
+  testWidgets('Cỡ chữ 200%: Trang chủ không vỡ bố cục', (tester) async {
+    phone(tester, scale: 2);
+    await pumpApp(
+      tester,
+      TestEnv(
+        location: FakeLocation(state: LocationAccess.granted, position: nearKv2),
+      ),
+    );
+    await scrollThrough(tester);
+  });
+}
