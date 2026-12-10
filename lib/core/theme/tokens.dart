@@ -1,0 +1,169 @@
+// Token "Áo chàm", chép từ docs/dac-ta.md (mục Hệ thống thiết kế, Thành phần và trạng thái).
+// Widget chỉ dùng giá trị ở đây, không viết mã màu, cỡ chữ, khoảng cách trực tiếp.
+import 'package:material_ui/material_ui.dart';
+
+abstract final class AppColors {
+  // Màu chủ đạo
+  static const cham950 = Color(0xFF161E3D);
+  static const cham900 = Color(0xFF1F2A55);
+  static const cham700 = Color(0xFF2A3A78);
+  static const primary = cham700;
+  static const cham100 = Color(0xFFE4E7F3);
+  static const secondary = cham100;
+  static const cham50 = Color(0xFFF1F3FA);
+  static const la700 = Color(0xFF2D6A4F);
+  static const la50 = Color(0xFFEEF8F0);
+  static const base100 = Color(0xFFFFFFFF);
+  static const base200 = Color(0xFFF3F4F1);
+  static const line = Color(0xFFDCDFD8);
+  static const ink = Color(0xFF1A1F2E);
+  static const ink2 = Color(0xFF3A4152);
+  static const muted = Color(0xFF5A6070);
+  static const error = Color(0xFFB42318);
+  static const success = Color(0xFF15803D);
+
+  // Màu phụ và biểu đồ
+  static const cham500 = Color(0xFF5566A8);
+  static const cham200 = Color(0xFFC9D0EC);
+  static const la400 = Color(0xFF74C69D);
+  static const la300 = Color(0xFF95D5B2);
+  static const chartRain = Color(0xFFA9B6E3);
+  static const chartRainPeak = Color(0xFF2A3A78);
+  static const chartTemp = Color(0xFFC2410C);
+  static const chartCold = Color(0xFF6941C6);
+  static const info = Color(0xFF2F5FB3);
+  static const mapWater = Color(0xFF38BDF8);
+  static const mapHamlet = Color(0xFF334155);
+  static const mapCommuneBorder = Color(0xFFB91C1C);
+  static const mapUser = Color(0xFF2563EB);
+}
+
+/// Cấp cảnh báo thiên tai theo QĐ 18/2021/QĐ-TTg.
+enum CapLevel {
+  c0(0, 'Bình thường', Color(0xFF16A34A), Color(0xFFE7F5EC), Color(0xFF14532D)),
+  c1(1, 'Theo dõi', Color(0xFFEAB308), Color(0xFFFEF6D3), Color(0xFF713F12)),
+  c2(2, 'Nguy cơ cao', Color(0xFFF97316), Color(0xFFFFEAD8), Color(0xFF7C2D12)),
+  c3(3, 'Rất cao', Color(0xFFDC2626), Color(0xFFFDE3E1), Color(0xFF7F1D1D));
+
+  const CapLevel(this.number, this.name, this.solid, this.soft, this.ink);
+
+  final int number;
+  final String name;
+
+  /// Màu đặc: chấm, vạch, nhãn đặc. Cấp 1 và 2 không dùng làm màu chữ.
+  final Color solid;
+
+  /// Nền nhạt: nền nhãn, nền dải cảnh báo.
+  final Color soft;
+
+  /// Chữ đặt trên nền nhạt.
+  final Color ink;
+
+  /// Chữ trên nền đặc: ink ở cấp 0-2, trắng ở cấp 3 (đạt 4,5:1).
+  Color get onSolid => this == c3 ? AppColors.base100 : ink;
+
+  /// Luôn kèm chữ, không báo cấp chỉ bằng màu.
+  String get label => 'Cấp $number - $name';
+}
+
+abstract final class AppText {
+  static const family = 'BeVietnamPro';
+
+  // Be Vietnam Pro không có chữ số đều cột (tnum): chỗ cần số thẳng cột thì đặt số
+  // trong ô rộng cố định, căn giữa (xem NumCell).
+
+  static TextStyle _s(double size, double line, FontWeight weight) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    height: line / size,
+    fontWeight: weight,
+    letterSpacing: 0, // chặn giãn chữ thừa hưởng từ bộ chữ mặc định Material 3
+    color: AppColors.ink,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  // Thang chữ mobile
+  static final display = _s(32, 37, FontWeight.w700);
+  static final h1 = _s(28, 34, FontWeight.w700);
+  static final h2 = _s(20, 28, FontWeight.w700);
+  static final h3 = _s(18, 26, FontWeight.w600);
+  static final bodyLg = _s(18, 29, FontWeight.w400);
+  static final body = _s(16, 26, FontWeight.w400);
+  static final bodySm = _s(14, 20, FontWeight.w400);
+  static final caption = _s(12, 16, FontWeight.w400);
+  static final temp = _s(48, 48, FontWeight.w600);
+
+  // Chữ riêng của thành phần
+  static final appName = _s(15, 20, FontWeight.w700);
+  static final cardTitle = _s(17, 24, FontWeight.w600);
+  static final button = _s(16, 24, FontWeight.w600);
+  static final buttonSm = _s(14, 20, FontWeight.w600);
+  static final chip = _s(14, 20, FontWeight.w500);
+  static final fieldLabel = _s(14, 20, FontWeight.w500);
+  static final badge = _s(14, 20, FontWeight.w500);
+  static final tag = _s(12, 16, FontWeight.w500);
+  static final tab = _s(12, 16, FontWeight.w500);
+}
+
+abstract final class AppSpace {
+  static const grid = 4.0;
+  static const screen = 16.0; // lề màn hình
+  static const card = 16.0; // đệm thẻ
+  static const cardGap = 12.0; // khoảng giữa thẻ
+  static const gap = 8.0; // khoảng giữa nút và chip
+}
+
+abstract final class AppRadius {
+  static const badge = 8.0; // nhãn, công tắc
+  static const control = 10.0; // nút, ô nhập
+  static const card = 16.0;
+  static const sheet = 16.0; // bo trên bảng trượt
+}
+
+abstract final class AppSize {
+  static const control = 44.0; // nút, ô nhập
+  static const controlLg = 52.0;
+  static const controlSm = 36.0;
+  static const touch = 44.0; // vùng chạm tối thiểu
+  static const icon = 20.0;
+  static const iconInButton = 18.0;
+  static const iconInBox = 24.0;
+  static const iconBox = 32.0; // ô icon đầu thẻ, biểu tượng app trên thanh tiêu đề
+  static const chip = 36.0;
+  static const chipIcon = 16.0;
+  static const header = 56.0;
+  static const headerMap = 48.0;
+  static const tabBar = 64.0;
+  static const tabBarContentMin = 52.0;
+
+  /// Đệm dưới từ mức này trở lên coi là thanh 3 nút Android.
+  static const threeButtonInset = 40.0;
+  static const textAreaMin = 120.0;
+  static const sheetHandle = Size(36, 4);
+  static const cardBar = 3.0; // vạch màu trên đầu thẻ
+  static const dot = 8.0;
+}
+
+abstract final class AppShadow {
+  // Giá trị bóng không có trong đặc tả, đoán theo ảnh.
+  /// Vật nổi trên bản đồ (chip, nút nổi).
+  static const soft = [BoxShadow(color: Color(0x1F161E3D), blurRadius: 6, offset: Offset(0, 2))];
+
+  /// Bảng trượt từ dưới lên.
+  static const sheetElevation = 16.0;
+}
+
+/// Các giá trị còn "Chờ duyệt" trong đặc tả. Duyệt xong chỉ cần đổi ở đây.
+abstract final class Pending {
+  /// Quyết định 2: màu mức nguy cơ của điểm. `hollow` = chấm rỗng (ruột trắng, viền 3).
+  static const pointRisk = <String, ({Color color, bool hollow})>{
+    'Chưa đánh giá': (color: Color(0xFF64748B), hollow: false),
+    'Thấp': (color: Color(0xFFEAB308), hollow: true),
+    'Trung bình': (color: Color(0xFFEAB308), hollow: false),
+    'Cao': (color: Color(0xFFF97316), hollow: false),
+    'Rất cao': (color: Color(0xFFDC2626), hollow: false),
+  };
+
+  /// Quyết định 6: biểu tượng app trên thanh tiêu đề. Chưa có hình, vẽ ô nét đứt giữ chỗ.
+  static const Widget? headerMark = null;
+}
