@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -17,7 +18,7 @@ val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY") ?: System.g
 // Gradle trong thuộc tính "dart-defines": mỗi mục KEY=VALUE mã base64, cách nhau dấu phẩy.
 val demoBuild: Boolean = (findProperty("dart-defines") as String?)
     ?.split(",")
-    ?.any { String(java.util.Base64.getDecoder().decode(it)) == "DU_LIEU_GIA=true" } == true
+    ?.any { String(Base64.getDecoder().decode(it)) == "DU_LIEU_GIA=true" } == true
 
 android {
     namespace = "vn.edu.girc.pcttcuongloi"
@@ -46,6 +47,11 @@ android {
         // Bản thử cài song song với bản thật: mã gói thêm đuôi .demo, tên có chữ "(thử)".
         if (demoBuild) applicationIdSuffix = ".demo"
         manifestPlaceholders["appName"] = if (demoBuild) "PCTT Cường Lợi (thử)" else "PCTT Cường Lợi"
+    }
+
+    lint {
+        // Xem TODO trong android/build.gradle.kts: CommentDetector lỗi trên JDK 17.
+        disable += setOf("EasterEgg", "StopShip")
     }
 
     buildTypes {
