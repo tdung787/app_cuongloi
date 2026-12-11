@@ -4,8 +4,7 @@ import '../theme/tokens.dart';
 
 /// Mở bảng trượt đáy: nền trắng, bo trên 16, tay kéo 36 × 4, bóng lớn (xem bottomSheetTheme).
 /// Bảng cao vừa nội dung và cuộn được khi chữ to.
-// shortcut: chưa có mức nửa màn hình / toàn màn hình kéo được; thêm DraggableScrollableSheet
-// khi làm bảng chi tiết điểm trên Bản đồ (giai đoạn 7).
+/// Bảng kéo được từ nửa lên toàn màn hình: xem showPointSheet (màn Bản đồ).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required String title,

@@ -120,7 +120,6 @@ class WarningDetailPage extends ConsumerWidget {
                   child: AppButton(
                     label: 'Xem trên bản đồ',
                     icon: LucideIcons.map,
-                    // shortcut: tab Bản đồ đọc tham số `lop` ở giai đoạn 7 để bật lớp thiên tai tương ứng.
                     onPressed: () => context.go(w.mapLayer == null ? '/ban-do' : '/ban-do?lop=${w.mapLayer}'),
                   ),
                 ),

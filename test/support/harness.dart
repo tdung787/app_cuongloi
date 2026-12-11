@@ -17,6 +17,9 @@ import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
 import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
+import 'package:pcttcuongloi/features/map/data/map_prefs.dart';
+import 'package:pcttcuongloi/features/map/presentation/map_canvas.dart';
+import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 
 import 'fakes.dart';
 
@@ -76,6 +79,10 @@ class TestEnv {
 
   /// Máy chưa qua lần mở đầu.
   bool firstRun = false;
+
+  /// Bản build có khoá Google Maps. Test vẽ bản đồ bằng nền vẽ tay ([PaintedMapCanvas]) vì Google Maps
+  /// không chạy trong test; [mapsKey] = false thì dùng lớp vẽ thật để kiểm tra nhánh thiếu khoá.
+  bool mapsKey = true;
   DateTime now = testNow;
 
   Widget app({Key? key}) => ProviderScope(
@@ -95,6 +102,9 @@ class TestEnv {
           return allowPermission;
         }),
       jsonApiProvider.overrideWithValue(api),
+      jsonCacheProvider.overrideWithValue(cache),
+      mapsKeyProvider.overrideWith((ref) async => mapsKey),
+      if (mapsKey) mapCanvasProvider.overrideWithValue((args) => PaintedMapCanvas(args: args)),
       cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
     ],
     retry: (_, _) => null,

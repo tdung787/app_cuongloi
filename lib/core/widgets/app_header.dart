@@ -30,7 +30,7 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    final height = compact ? AppSize.headerMap : AppSize.header;
+    final height = compact ? Pending.mapHeader : AppSize.header;
     // Hai dòng chữ phải lọt trong thanh, chừa 6 trên dưới.
     final showSubtitle = !compact && scaler.scale(15) * 20 / 15 + scaler.scale(12) * 16 / 12 <= AppSize.header - 12;
 

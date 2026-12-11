@@ -45,6 +45,12 @@ abstract final class AppColors {
 
   /// Nền bản đồ thu nhỏ khi vẽ từ dữ liệu đã lưu.
   static const mapLand = Color(0xFFF2F1EC);
+
+  /// Khu sơ tán trên bản đồ (ô xanh lá có icon lều).
+  static const mapShelter = la700;
+
+  /// Độ đục lớp lưới dự báo trên bản đồ nền (web: 0,6 đến 0,8). Đoán, không có trong đặc tả.
+  static const mapGridOpacity = 0.7;
 }
 
 /// Cấp cảnh báo thiên tai theo QĐ 18/2021/QĐ-TTg.
@@ -149,7 +155,6 @@ abstract final class AppSize {
   static const barTextScaleMax = 1.3; // cỡ chữ tối đa trên thanh tab và thanh nút đáy màn, khi người dùng phóng chữ
   static const chipIcon = 16.0;
   static const header = 56.0;
-  static const headerMap = 48.0;
   static const tabBar = 64.0;
   static const tabBarContentMin = 52.0;
 
@@ -193,6 +198,9 @@ abstract final class AppSize {
   static const timelineGap = 20.0; // khoảng giữa hai mốc liền nhau
   static const dashOn = 3.0; // nét đứt: đoạn vẽ
   static const dashOff = 3.0; // nét đứt: đoạn trống
+  static const searchRow = 52.0; // dòng kết quả tìm kiếm trên bản đồ (mục 11)
+  static const photoStrip = 88.0; // ảnh khảo sát trong băng ảnh của chi tiết điểm
+  static const baseThumb = 64.0; // ô xem trước bản đồ nền trong bảng lớp
 }
 
 abstract final class AppShadow {
@@ -214,6 +222,40 @@ abstract final class Pending {
     'Cao': (color: Color(0xFFF97316), hollow: false),
     'Rất cao': (color: Color(0xFFDC2626), hollow: false),
   };
+
+  /// Quyết định 2: nhãn "Mức nguy cơ: …" trên chi tiết điểm dùng nền nhạt và chữ của cấp cảnh báo cùng màu
+  /// (cùng chữ thì cùng màu). Null: nền xám trung tính.
+  static const pointRiskCap = <String, CapLevel?>{
+    'Chưa đánh giá': null,
+    'Thấp': CapLevel.c1,
+    'Trung bình': CapLevel.c1,
+    'Cao': CapLevel.c2,
+    'Rất cao': CapLevel.c3,
+  };
+
+  /// Màu mức của lớp dự báo lưới. Mức trùng tên thang điểm (Thấp, Trung bình, Cao, Rất cao) dùng đúng màu của
+  /// [pointRisk]; mức không có ở thang điểm lấy ở [gridLevelExtra]; còn lại (mức mưa, nhiệt độ…) dùng màu máy chủ.
+  static Color? gridLevel(String label) => pointRisk[label]?.color ?? gridLevelExtra[label];
+
+  /// "Rất thấp" (lớp sạt lở, lũ): giữ màu xanh rất nhạt của web. Đoán, chờ duyệt cùng quyết định 2.
+  static const gridLevelExtra = <String, Color>{'Rất thấp': Color(0xFFDCFCE7)};
+
+  // Quyết định 3: bố cục màn Bản đồ (đặc tả mục "Bố cục màn Bản đồ").
+  /// Thanh tiêu đề trên màn Bản đồ: thu còn 48, bỏ dòng phụ, nút tìm kiếm lên thanh tiêu đề.
+  static const mapHeader = 48.0;
+
+  /// Dải chip thiên tai nổi trên bản đồ.
+  static const mapChipRow = 48.0;
+
+  /// Khoảng giữa các nút trong cột nút nổi bên phải (4 nút, mỗi nút 44).
+  static const mapButtonGap = 8.0;
+
+  /// Thanh thời gian: thu gọn 56; mở rộng = dòng đầu 44 + dòng ngày 32 + dòng giờ 44 + đệm 16.
+  static const timelineCollapsed = 56.0;
+  static const timelineRow = 44.0;
+  static const timelineDayRow = 32.0;
+  static const timelinePad = 16.0;
+  static const timelineExpanded = timelineRow + timelineDayRow + timelineRow + timelinePad;
 
   /// Quyết định 6: biểu tượng app trên thanh tiêu đề. Chưa có hình, vẽ ô nét đứt giữ chỗ.
   static const Widget? headerMark = null;

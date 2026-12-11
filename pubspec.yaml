@@ -15,6 +15,7 @@ dependencies:
   flutter_tts: ^4.2.5
   geolocator: ^14.2.0
   go_router: ^18.2.0
+  google_maps_flutter: ^2.20.1
   html: ^0.15.7
   image_picker: ^1.2.4
   lucide_icons_flutter: ^4.0.5
@@ -35,6 +36,8 @@ flutter:
     - assets/images/weather/
     # Giấy phép của phông, hiện trong trang "Giấy phép mã nguồn mở".
     - assets/fonts/OFL.txt
+    # Nền nhạt cho Google Maps (style JSON, không dùng Map ID vì Map ID bị tính phí).
+    - assets/map/nen-nhat.json
   fonts:
     # Be Vietnam Pro (OFL, xem assets/fonts/OFL.txt), nhúng trong app, không tải qua mạng.
     - family: BeVietnamPro

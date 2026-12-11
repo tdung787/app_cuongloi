@@ -6,6 +6,7 @@ import '../features/about/about_page.dart';
 import '../features/assistant/presentation/assistant_page.dart';
 import '../features/components/thanh_phan_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/map/presentation/map_page.dart';
 import '../features/media/presentation/album_page.dart';
 import '../features/media/presentation/media_page.dart';
 import '../features/more/more_page.dart';
@@ -21,17 +22,17 @@ import '../features/reports/presentation/report_detail_page.dart';
 import '../features/reports/presentation/report_form_page.dart';
 import '../features/reports/presentation/report_result_page.dart';
 import '../features/shell/app_shell.dart';
-import '../features/shell/tab_placeholder.dart';
 import '../features/warnings/presentation/warning_detail_page.dart';
 import '../features/weather/presentation/weather_page.dart';
 
-/// Màn của từng tab; màn chưa làm ghi giai đoạn theo docs/thu-tu-lam.md.
-Widget _tabPage(int i) => switch (i) {
+/// Màn của từng tab.
+Widget _tabPage(int i, GoRouterState s) => switch (i) {
   0 => const HomePage(),
+  1 => MapPage(layer: s.uri.queryParameters['lop']),
   2 => const WeatherPage(),
   3 => const NewsListPage(),
   4 => const MorePage(),
-  _ => TabPlaceholder(title: appTabs[i].label, stage: const [3, 7, 3, 4, 6][i]),
+  _ => throw ArgumentError.value(i, 'tab'),
 };
 
 /// Màn con trong từng tab (thanh tab vẫn hiện, tab cha vẫn sáng).
@@ -111,7 +112,7 @@ GoRouter buildRouter({bool firstRun = false}) => GoRouter(
       branches: [
         for (var i = 0; i < appTabs.length; i++)
           StatefulShellBranch(
-            routes: [GoRoute(path: appTabs[i].path, builder: (_, _) => _tabPage(i), routes: _subRoutes(i))],
+            routes: [GoRoute(path: appTabs[i].path, builder: (_, s) => _tabPage(i, s), routes: _subRoutes(i))],
           ),
       ],
     ),

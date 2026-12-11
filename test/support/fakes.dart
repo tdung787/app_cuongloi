@@ -10,6 +10,8 @@ import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
 
+import 'forecast_fakes.dart';
+
 /// Bộ nhớ đệm trong RAM: widget test không chạy được đọc ghi tệp thật trong fake async.
 class MemoryCache extends JsonCache {
   MemoryCache() : super(Directory('unused'));
@@ -141,7 +143,11 @@ class RecordedApi implements JsonApi {
     if (offline) throw const ApiException(ApiErrorKind.offline);
     if (overrides.containsKey(path)) return overrides[path];
     final layer = RegExp(r'^/api/ban-do/lop/(.+)\.geojson$').firstMatch(path);
+    final values = RegExp(r'^/api/ban-do/du-bao/(gio|ngay|tuan)/(\d+)\.json$').firstMatch(path);
     return switch (path) {
+      '/api/ban-do/du-bao' => _file('du-bao.json'),
+      '/api/ban-do/du-bao/luoi.geojson' => fakeGrid(),
+      _ when values != null => fakeValues(values[1]!, values[2]!),
       '/api/thoi-tiet' => _file('thoi_tiet.json'),
       '/api/ban-do/thoi-tiet-diem' => _file('thoi_tiet_diem.json'),
       '/api/ban-do/lop' => _file('lop.json'),

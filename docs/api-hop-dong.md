@@ -704,6 +704,25 @@ Gặp mã không có trong bảng, app hiện “Chưa đánh giá” và ghi v�
 
 Ngày 11/12/2026 lớp này mới có 4 vùng mẫu (tên bắt đầu bằng “[MẪU]”, `id` 1 đến 4), trong khi danh mục có 6 thôn. Máy chủ thay bằng ranh giới thật thì báo để app kiểm tra lại.
 
+### Dự báo lưới (`GET /api/ban-do/du-bao`)
+
+App đọc cùng các tệp với trang bản đồ của web, không cần endpoint mới:
+
+| Tệp | App dùng | Lưu trên máy |
+| --- | --- | --- |
+| `/api/ban-do/du-bao` | `lop[]` (`khoa`, `nhan`, `ky`, `don_vi`, `thang`, `muc[]`), `thoi_diem.gio`/`ngay`/`tuan` (`t`, `v`, `max`), `luoi.phien_ban`, `bay_gio` | 10 phút |
+| `/api/ban-do/du-bao/luoi.geojson?v={phien_ban}` | Toạ độ 4 góc của từng ô, theo thứ tự trong tệp | Bản gọn (khoảng 350 KB) theo `phien_ban` |
+| `/api/ban-do/du-bao/{ky}/{ten}.json?v={v}` | Mảng `lop.{khoa}`: số nguyên = giá trị × `thang`, `null` là ô không tính | Không lưu, giữ 30 mốc gần nhất trong RAM |
+
+Tên tệp giá trị theo cách của web: kỳ `gio` là giờ UTC `YYYYMMDDHH`, kỳ `ngay` và `tuan` là ngày ở Việt Nam `YYYYMMDD`. Mốc mặc định là mốc cuối không sau `bay_gio`. `luoi` là `null` thì app báo “Lớp dự báo đang được chuẩn bị”.
+
+App dựa vào hai điều, **chờ máy chủ xác nhận**:
+
+- Thứ tự phần tử trong mảng giá trị trùng thứ tự ô trong `luoi.geojson` cùng `phien_ban`. Độ dài lệch nhau thì app không tô lưới ở mốc đó.
+- Tệp giá trị đã phát ra không đổi nội dung khi `v` giữ nguyên.
+
+**Câu hỏi:** chip “Lũ quét lũ ống” trong đặc tả chưa có lớp nào trong `lop[]` (web chỉ có lớp điểm `diem-lu-quet`, đang trống). App hiện chip nhưng báo “Chưa có lớp dự báo lũ quét, lũ ống.” Máy chủ thêm lớp thì báo `khoa` để app nối vào chip.
+
 ## Chưa cần ở bản đầu
 
 - `POST /api/thiet-bi` (đăng ký mã thông báo đẩy): bản đầu chưa có thông báo đẩy. Hợp đồng sẽ bổ sung khi làm phần này.

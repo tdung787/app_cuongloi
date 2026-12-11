@@ -14,6 +14,8 @@ import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
+import 'package:pcttcuongloi/features/map/domain/map_point.dart';
+import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 import 'package:pcttcuongloi/features/reports/domain/report.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
@@ -667,6 +669,137 @@ void main() {
       await pumpApp(tester, withHamlet());
       await goTo(tester, '/them/tro-ly');
       await shot('ai_200');
+    });
+  });
+
+  // Google Maps không vẽ được trong test: phần nằm trên bản đồ (chip, nút, thanh thời gian, bảng trượt,
+  // tìm kiếm) chụp trên nền vẽ tay từ lớp đã lưu (PaintedMapCanvas). Lưới dự báo trong test là lưới thô giả.
+  group('Bản đồ', () {
+    Finder chip(String label) => find.widgetWithText(AppChip, label).hitTestable();
+
+    Future<void> tap(WidgetTester tester, Finder f) async {
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openMap(WidgetTester tester, TestEnv env, {double scale = 1}) async {
+      phone(tester, dpr: 1, scale: scale);
+      await pumpApp(tester, env);
+      await openTab(tester, 'Bản đồ');
+    }
+
+    /// Phóng tới điểm #[stt] rồi chạm vào nó.
+    Future<void> openPoint(WidgetTester tester, int stt, {double zoom = 15}) async {
+      final c = tester.state<PaintedMapCanvasState>(find.byType(PaintedMapCanvas));
+      final p = tester
+          .widget<PaintedMapCanvas>(find.byType(PaintedMapCanvas))
+          .args
+          .scene
+          .points
+          .firstWhere((p) => p.stt == stt && p.kind == PointKind.landslide);
+      await c.moveTo(p.position, zoom);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(find.byType(PaintedMapCanvas)) + c.offsetOf(p.position));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> search(WidgetTester tester, String text) async {
+      await tap(tester, find.bySemanticsLabel('Tìm kiếm').hitTestable());
+      await tester.enterText(find.byType(TextField).hitTestable(), text);
+      await tester.pumpAndSettle();
+    }
+
+    golden('01 thanh thời gian thu gọn', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      await shot('ban_do_01_thu_gon');
+    });
+
+    golden('02 thanh thời gian mở rộng', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      await tap(tester, find.bySemanticsLabel('Mở rộng thanh thời gian'));
+      await shot('ban_do_02_mo_rong');
+    });
+
+    golden('03 chi tiết điểm', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      await openPoint(tester, 122);
+      await shot('ban_do_03_chi_tiet');
+    });
+
+    golden('04 chú giải', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      await tap(tester, find.bySemanticsLabel('Chú giải').hitTestable());
+      await shot('ban_do_04_chu_giai');
+    });
+
+    golden('05 tìm kiếm', (tester) async {
+      await openMap(tester, TestEnv());
+      await search(tester, 'taluy');
+      await shot('ban_do_05_tim_kiem');
+    });
+
+    golden('06 bảng lớp thẻ Thiên tai', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      await tap(tester, find.bySemanticsLabel('Lớp bản đồ').hitTestable());
+      await shot('ban_do_06_lop_thien_tai');
+    });
+
+    golden('07 bảng lớp thẻ Nền', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, find.bySemanticsLabel('Lớp bản đồ').hitTestable());
+      await tap(tester, find.text('Nền').hitTestable());
+      await shot('ban_do_07_lop_nen');
+    });
+
+    golden('08 chi tiết điểm toàn màn hình', (tester) async {
+      await openMap(tester, TestEnv());
+      await openPoint(tester, 122);
+      await tester.drag(find.text('Điểm sạt lở #122'), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await shot('ban_do_08_chi_tiet_toan_man');
+    });
+
+    golden('09 chưa bật lớp lưới', (tester) async {
+      await openMap(tester, TestEnv());
+      await shot('ban_do_09_chua_bat_luoi');
+    });
+
+    golden('10 tìm kiếm không có kết quả', (tester) async {
+      await openMap(tester, TestEnv());
+      await search(tester, 'cầu treo');
+      await shot('ban_do_10_khong_ket_qua');
+    });
+
+    golden('11 mất mạng, lớp đã lưu', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..now = DateTime(2026, 12, 10, 13, 7);
+      await pumpApp(tester, env);
+      await openTab(tester, 'Bản đồ');
+      await tap(tester, chip('Sạt lở'));
+      env
+        ..api.offline = true
+        ..now = testNow.add(const Duration(minutes: 30));
+      await pumpApp(tester, env, key: UniqueKey());
+      await openTab(tester, 'Bản đồ');
+      await shot('ban_do_11_mat_mang');
+    });
+
+    golden('cỡ chữ 200%: thanh thời gian mở rộng', (tester) async {
+      await openMap(tester, TestEnv(), scale: 2);
+      await tap(tester, chip('Sạt lở'));
+      await tap(tester, find.bySemanticsLabel('Mở rộng thanh thời gian'));
+      await shot('ban_do_200_mo_rong');
+    });
+
+    golden('cỡ chữ 200%: chi tiết điểm', (tester) async {
+      await openMap(tester, TestEnv(), scale: 2);
+      await openPoint(tester, 122);
+      await shot('ban_do_200_chi_tiet');
     });
   });
 }

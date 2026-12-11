@@ -1,0 +1,198 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/tokens.dart';
+import '../domain/forecast.dart';
+import '../domain/map_point.dart';
+
+// Hình vẽ dùng chung cho bản đồ Google (ảnh ghim), nền vẽ tay (khi thiếu khoá, trong test), bản đồ thu nhỏ
+// trên Trang chủ, chú giải và kết quả tìm kiếm, để mọi chỗ vẽ điểm giống hệt nhau.
+
+/// Chấm điểm theo đặc tả: sạt lở hình tròn, điểm ngập tam giác; viền trắng ngoài; mức Thấp là chấm rỗng.
+void paintRiskPoint(Canvas canvas, Offset at, double d, String level, {required bool triangle}) {
+  final style = Pending.pointRisk[level] ?? Pending.pointRisk['Chưa đánh giá']!;
+  Path shape(double size) {
+    if (!triangle) return Path()..addOval(Rect.fromCircle(center: at, radius: size / 2));
+    final h = size * math.sqrt(3) / 2;
+    return Path()
+      ..moveTo(at.dx, at.dy - h * 2 / 3)
+      ..lineTo(at.dx + size / 2, at.dy + h / 3)
+      ..lineTo(at.dx - size / 2, at.dy + h / 3)
+      ..close();
+  }
+
+  canvas.drawPath(shape(d + AppSize.mapPointRing * 2), Paint()..color = AppColors.base100);
+  canvas.drawPath(shape(d), Paint()..color = style.color);
+  if (style.hollow) {
+    canvas.drawPath(shape(d - AppSize.mapPointHollow * 2), Paint()..color = AppColors.base100);
+  }
+}
+
+/// Vòng chọn quanh điểm đang mở chi tiết (ảnh 03).
+void paintSelection(Canvas canvas, Offset at, double d) {
+  canvas.drawCircle(at, d / 2 + 7, Paint()..color = AppColors.base100);
+  canvas.drawCircle(
+    at,
+    d / 2 + 5,
+    Paint()
+      ..color = AppColors.primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3,
+  );
+}
+
+/// Khu sơ tán: ô xanh lá bo 8, viền trắng, icon lều.
+void paintShelter(Canvas canvas, Offset at, {double size = AppSize.mapPin}) {
+  final box = RRect.fromRectAndRadius(
+    Rect.fromCenter(center: at, width: size, height: size),
+    Radius.circular(size / 3),
+  );
+  canvas.drawRRect(box.inflate(1.5), Paint()..color = AppColors.base100);
+  canvas.drawRRect(box, Paint()..color = AppColors.mapShelter);
+  const icon = LucideIcons.tent;
+  final tp = TextPainter(
+    text: TextSpan(
+      text: String.fromCharCode(icon.codePoint),
+      style: TextStyle(
+        fontFamily: icon.fontFamily,
+        package: icon.fontPackage,
+        fontSize: size * 0.75,
+        color: AppColors.base100,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+  tp.dispose();
+}
+
+/// Điểm vị trí của tôi: quầng nhạt, chấm xanh viền trắng.
+void paintUser(Canvas canvas, Offset at) {
+  canvas.drawCircle(at, AppSize.mapUserHalo, Paint()..color = AppColors.mapUser.withValues(alpha: 0.15));
+  canvas.drawCircle(at, AppSize.mapUserDot + 2, Paint()..color = AppColors.base100);
+  canvas.drawCircle(at, AppSize.mapUserDot, Paint()..color = AppColors.mapUser);
+}
+
+/// Vẽ [path] bằng nét đứt.
+void paintDashed(Canvas canvas, Path path, Color color, double width, double on, double off) {
+  final paint = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width;
+  for (final ui.PathMetric m in path.computeMetrics()) {
+    for (var d = 0.0; d < m.length; d += on + off) {
+      canvas.drawPath(m.extractPath(d, math.min(d + on, m.length)), paint);
+    }
+  }
+}
+
+/// Tên thôn: chữ caption đậm, viền trắng cho dễ đọc trên mọi nền.
+TextPainter hamletLabel(String text, {bool halo = false}) => TextPainter(
+  text: TextSpan(
+    text: text,
+    style: AppText.caption.copyWith(
+      fontWeight: FontWeight.w600,
+      color: halo ? null : AppColors.ink2,
+      foreground: halo
+          ? (Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3
+              ..color = AppColors.base100)
+          : null,
+    ),
+  ),
+  textDirection: TextDirection.ltr,
+  maxLines: 1,
+)..layout();
+
+/// Vẽ tên thôn có viền trắng, tâm tại [at].
+void paintHamletLabel(Canvas canvas, String text, Offset at) {
+  for (final halo in [true, false]) {
+    final tp = hamletLabel(text, halo: halo);
+    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    tp.dispose();
+  }
+}
+
+/// Tô các ô lưới theo mức của [layer]. [project] đổi (kinh độ, vĩ độ) sang điểm ảnh.
+/// Gom ô cùng màu vào một Path: vài lệnh vẽ thay cho 11 nghìn lệnh, không có khe giữa hai ô cùng màu.
+void paintGrid(
+  Canvas canvas,
+  ForecastGrid grid,
+  Int32List values,
+  ForecastLayer layer,
+  Offset Function(double lon, double lat) project,
+) {
+  if (values.length != grid.length) return; // lưới đã đổi phiên bản, chờ tệp giá trị mới
+  final paths = <Color, Path>{};
+  final c = grid.corners;
+  for (var i = 0; i < grid.length; i++) {
+    final v = values[i];
+    if (v == noValue) continue;
+    final level = layer.levelOf(v / layer.scale);
+    if (level == null) continue;
+    final path = paths.putIfAbsent(level.color, Path.new);
+    final o = i * 8;
+    path.addPolygon([
+      for (var k = 0; k < 4; k++) project(grid.west + c[o + k * 2], grid.south + c[o + k * 2 + 1]),
+    ], true);
+  }
+  for (final e in paths.entries) {
+    canvas.drawPath(
+      e.value,
+      Paint()
+        ..color = e.key
+        ..isAntiAlias = false,
+    );
+  }
+}
+
+/// Ảnh PNG cỡ [size] điểm vẽ bằng [paint], độ nét [dpr] (ghim và nhãn trên bản đồ Google).
+Future<Uint8List> renderPng(Size size, double dpr, void Function(Canvas canvas) paint) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)..scale(dpr);
+  paint(canvas);
+  final image = await recorder.endRecording().toImage((size.width * dpr).ceil(), (size.height * dpr).ceil());
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return data!.buffer.asUint8List();
+}
+
+/// Ô vuông chứa hình của một điểm (chú giải, kết quả tìm kiếm).
+class PointSymbol extends StatelessWidget {
+  const PointSymbol({super.key, required this.kind, this.level, this.size = AppSize.mapPoint});
+
+  final PointKind kind;
+  final String? level;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size + 6), painter: _SymbolPainter(kind, level, size)),
+  );
+}
+
+class _SymbolPainter extends CustomPainter {
+  const _SymbolPainter(this.kind, this.level, this.d);
+
+  final PointKind kind;
+  final String? level;
+  final double d;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = size.center(Offset.zero);
+    if (kind == PointKind.shelter) {
+      paintShelter(canvas, at, size: d + 2);
+    } else {
+      paintRiskPoint(canvas, at, d, level ?? 'Chưa đánh giá', triangle: kind == PointKind.flood);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SymbolPainter old) => old.kind != kind || old.level != level || old.d != d;
+}

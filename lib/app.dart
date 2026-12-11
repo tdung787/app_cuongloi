@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/app_snackbar.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/home/data/home_repository.dart';
+import 'features/map/data/forecast_repository.dart';
 import 'features/map/data/map_repository.dart';
 import 'features/news/data/news_repository.dart';
 import 'features/onboarding/presentation/onboarding_page.dart';
@@ -53,7 +54,7 @@ class _AppState extends ConsumerState<App> {
 
   void _refresh() {
     // Chỉ gọi mạng khi bản đã lưu hết hạn (xem CachePolicy).
-    for (final p in [warningsProvider, homeProvider, catalogProvider]) {
+    for (final p in [warningsProvider, homeProvider, catalogProvider, mapIndexProvider, forecastIndexProvider]) {
       ref.invalidate(p);
     }
     ref.invalidate(newsFirstPageProvider);

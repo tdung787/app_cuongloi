@@ -21,7 +21,7 @@ class MapLayer {
   final int count;
   final bool visible;
 
-  /// Kiểu vẽ thô; đọc chi tiết ở giai đoạn 7.
+  /// Kiểu vẽ của web (màu, nét). App vẽ theo token trong đặc tả nên chưa đọc trường này.
   final Json style;
 }
 

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import '../../map/data/map_repository.dart';
 import '../../map/data/shelter_repository.dart';
 import '../../map/domain/risk.dart';
 import '../../map/domain/shelters.dart';
+import '../../map/presentation/map_symbols.dart';
 import '../../../core/location/location_service.dart';
 
 /// Bản đồ thu nhỏ cao 220: chỉ là ảnh xem trước, chạm vào thì mở tab Bản đồ.
@@ -160,13 +160,13 @@ class _MiniMapPainter extends CustomPainter {
       // Vòng nhỏ hơn nhãn chỉ thành khung quanh chữ (lớp xóm còn vùng mẫu tí hon): không vẽ.
       if (box.width >= label.width * 2 && box.height >= label.height * 3) {
         for (final r in rings) {
-          _dashed(canvas, path(r), AppColors.mapHamlet.withValues(alpha: 0.6), 1, 4, 4);
+          paintDashed(canvas, path(r), AppColors.mapHamlet.withValues(alpha: 0.6), 1, 4, 4);
         }
       }
       labels.add((label, box.center));
     }
     for (final r in outline) {
-      _dashed(canvas, path(r), AppColors.mapCommuneBorder, 2, 10, 6);
+      paintDashed(canvas, path(r), AppColors.mapCommuneBorder, 2, 10, 6);
     }
     for (final (tp, at) in labels) {
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
@@ -177,70 +177,10 @@ class _MiniMapPainter extends CustomPainter {
     for (final pt in points) {
       final p = project(Offset(pt.lon, pt.lat));
       if (!(Offset.zero & size).inflate(d).contains(p)) continue;
-      final style = Pending.pointRisk[pt.level]!;
-      _point(canvas, p, d, style.color, hollow: style.hollow, triangle: pt.flood);
+      paintRiskPoint(canvas, p, d, pt.level, triangle: pt.flood);
     }
-    if (me case final me?) {
-      final p = project(Offset(me.lon, me.lat));
-      canvas.drawCircle(p, AppSize.mapUserHalo, Paint()..color = AppColors.mapUser.withValues(alpha: 0.15));
-      canvas.drawCircle(p, AppSize.mapUserDot + 2, Paint()..color = AppColors.base100);
-      canvas.drawCircle(p, AppSize.mapUserDot, Paint()..color = AppColors.mapUser);
-    }
-    if (nearest case final s?) _pin(canvas, project(Offset(s.lon, s.lat)));
-  }
-
-  /// Chấm điểm theo đặc tả: sạt lở hình tròn, điểm ngập tam giác; viền trắng ngoài; mức Thấp là chấm rỗng.
-  void _point(Canvas canvas, Offset at, double d, Color color, {required bool hollow, required bool triangle}) {
-    Path shape(double size) {
-      if (!triangle) return Path()..addOval(Rect.fromCircle(center: at, radius: size / 2));
-      final h = size * math.sqrt(3) / 2;
-      return Path()
-        ..moveTo(at.dx, at.dy - h * 2 / 3)
-        ..lineTo(at.dx + size / 2, at.dy + h / 3)
-        ..lineTo(at.dx - size / 2, at.dy + h / 3)
-        ..close();
-    }
-
-    canvas.drawPath(shape(d + AppSize.mapPointRing * 2), Paint()..color = AppColors.base100);
-    canvas.drawPath(shape(d), Paint()..color = color);
-    if (hollow) canvas.drawPath(shape(d - AppSize.mapPointHollow * 2), Paint()..color = AppColors.base100);
-  }
-
-  /// Ghim khu sơ tán gần nhất: ô xanh lá có icon lều.
-  void _pin(Canvas canvas, Offset at) {
-    final box = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: at, width: AppSize.mapPin, height: AppSize.mapPin),
-      const Radius.circular(AppRadius.badge),
-    );
-    canvas.drawRRect(box.inflate(1.5), Paint()..color = AppColors.base100);
-    canvas.drawRRect(box, Paint()..color = AppColors.la700);
-    final icon = LucideIcons.tent;
-    final tp = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(icon.codePoint),
-        style: TextStyle(
-          fontFamily: icon.fontFamily,
-          package: icon.fontPackage,
-          fontSize: AppSize.iconInButton,
-          color: AppColors.base100,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-    tp.dispose();
-  }
-
-  void _dashed(Canvas canvas, Path path, Color color, double width, double on, double off) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width;
-    for (final ui.PathMetric m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += on + off) {
-        canvas.drawPath(m.extractPath(d, math.min(d + on, m.length)), paint);
-      }
-    }
+    if (me case final me?) paintUser(canvas, project(Offset(me.lon, me.lat)));
+    if (nearest case final s?) paintShelter(canvas, project(Offset(s.lon, s.lat)));
   }
 
   TextPainter _label(String text) => TextPainter(

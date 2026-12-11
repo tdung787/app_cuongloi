@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/app_header.dart';
 import '../../core/widgets/app_tab_bar.dart';
 import '../emergency/emergency_sheet.dart';
+import '../map/presentation/map_search_page.dart';
 import '../warnings/data/warning_repository.dart';
 
 /// Thứ tự tab từ trái sang phải; đường dẫn theo web để dùng cho deep link.
@@ -36,8 +37,7 @@ class AppShell extends ConsumerWidget {
           AppHeader(
             compact: onMap,
             onEmergency: () => showEmergencySheet(context),
-            // shortcut: nút tìm kiếm chưa làm gì, nối vào màn tìm kiếm bản đồ ở giai đoạn 7.
-            onSearch: onMap ? () {} : null,
+            onSearch: onMap ? () => openMapSearch(ref) : null,
             onMarkLongPress: kDebugMode ? () => context.push('/thanh-phan') : null,
           ),
           Expanded(child: shell),
