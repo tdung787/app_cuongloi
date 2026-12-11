@@ -28,7 +28,7 @@ class ApiException implements Exception {
   final int? status;
   final String? message;
 
-  /// Lỗi 422 theo từng trường (kiểu Laravel), lấy câu đầu của mỗi trường: `{"mo_ta": "...", "anh.1": "..."}`.
+  /// Lỗi 422 theo từng trường (kiểu Laravel), lấy câu đầu của mỗi trường: `{"noi_dung": "...", "anh.1": "..."}`.
   final Map<String, String> errors;
 
   /// 429: thời gian máy chủ bảo đợi (header `Retry-After`), null khi không có header.
@@ -47,5 +47,6 @@ abstract interface class JsonApi {
   Future<Object?> get(String path, {Map<String, String>? query, bool interactive = false});
 
   /// Luôn là thao tác người dùng đang chờ (gửi form): 429 báo lỗi ngay.
-  Future<Object?> post(String path, {Object? data, Map<String, String>? headers});
+  /// [timeout]: thời gian chờ trả lời khác mặc định (trợ lý AI có thể trả lời chậm vài chục giây).
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers, Duration? timeout});
 }

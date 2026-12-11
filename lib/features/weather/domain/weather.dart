@@ -126,12 +126,16 @@ class WeatherReport {
 class PointNow {
   PointNow.fromJson(Json j)
     : name = j['ten']! as String,
+      lat = _d(j['lat']),
+      lon = _d(j['lon']),
       temp = _d(j['nhiet_do']),
       condition = j['tinh_trang']! as String,
       icon = (j['icon'] as String?)?.split('/').last.replaceAll('.svg', '') ?? '',
       rain = _d(j['mua']);
 
   final String name;
+  final double lat;
+  final double lon;
   final double temp;
   final String condition;
 

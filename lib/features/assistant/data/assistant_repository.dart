@@ -4,11 +4,14 @@ import '../../../core/data/providers.dart';
 import '../../../core/utils/json.dart';
 import '../domain/chat.dart';
 
-/// Gửi kèm chừng này lượt gần nhất làm ngữ cảnh (`lich_su`).
-const _historyTurns = 5;
+/// Lịch sử gửi kèm (`lich_su`) tối đa chừng này mục (mỗi lượt hỏi đáp là 2 mục).
+const _historyItems = 20;
+
+/// Mô hình có thể trả lời chậm vài chục giây.
+const answerTimeout = Duration(seconds: 90);
 
 /// Cuộc trò chuyện với trợ lý AI trong phiên dùng app (không lưu khi tắt app).
-/// API `/api/hoi-dap/*` là bản sao của `/hoi-dap/*` trên web, bỏ CSRF (xem docs/api-hop-dong.md).
+/// API `/api/tro-ly/*` (docs/api-may-chu.md).
 class AssistantChat extends Notifier<List<ChatTurn>> {
   @override
   List<ChatTurn> build() => [];
@@ -29,15 +32,23 @@ class AssistantChat extends Notifier<List<ChatTurn>> {
 
   Future<void> _send(ChatTurn turn) async {
     final history = [
-      for (final t
-          in state.where((t) => t != turn && t.answer != null).toList().reversed.take(_historyTurns).toList().reversed)
-        {'hoi': t.question, 'dap': t.answer!.text},
+      for (final t in state.where((t) => t != turn && t.answer != null)) ...[
+        {'role': 'user', 'content': t.question},
+        {'role': 'assistant', 'content': t.answer!.text},
+      ],
     ];
     try {
       final j = await ref
           .read(jsonApiProvider)
-          .post('/api/hoi-dap/hoi', data: {'cau_hoi': turn.question, 'lich_su': history});
-      turn.answer = Answer.fromJson(j! as Json);
+          .post(
+            '/api/tro-ly/hoi',
+            data: {
+              'cau_hoi': turn.question,
+              'lich_su': history.length > _historyItems ? history.sublist(history.length - _historyItems) : history,
+            },
+            timeout: answerTimeout,
+          );
+      turn.answer = Answer.fromJson(j! as Json, time: ref.read(clockProvider)());
     } catch (_) {
       turn.failed = true;
     }
@@ -50,7 +61,7 @@ class AssistantChat extends Notifier<List<ChatTurn>> {
     turn.rating = value;
     state = [...state];
     try {
-      await ref.read(jsonApiProvider).post('/api/hoi-dap/danh-gia', data: {'id': turn.answer!.id, 'danh_gia': value});
+      await ref.read(jsonApiProvider).post('/api/tro-ly/danh-gia', data: {'id': turn.answer!.id, 'danh_gia': value});
     } catch (_) {}
   }
 }

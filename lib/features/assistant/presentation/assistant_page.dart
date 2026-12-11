@@ -81,10 +81,9 @@ class _Intro extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = ref.watch(myHamletProvider).value;
-    final hamlet = ref.watch(catalogProvider).value?.data.hamlets.where((h) => h.id == id).firstOrNull;
+    final hamlet = ref.watch(myHamletProvider).value;
     final suggestions = [
-      hamlet == null ? 'Đêm nay có rét hại không?' : 'Đêm nay ở ${hamlet.name} có rét hại không?',
+      hamlet == null ? 'Đêm nay có rét hại không?' : 'Đêm nay ở $hamlet có rét hại không?',
       'Cần làm gì khi có cảnh báo sạt lở đất?',
       'Khu sơ tán gần nhà tôi ở đâu?',
       'Gửi phản ánh cây đổ thế nào?',
@@ -314,7 +313,7 @@ class _AnswerView extends StatelessWidget {
             liveRegion: true,
             label: a == null
                 ? 'Trợ lý AI đang trả lời'
-                : 'Trợ lý AI trả lời lúc ${hhmm(a.time)}: ${a.text}${a.source == null ? '' : '. Nguồn: ${a.source}'}',
+                : 'Trợ lý AI trả lời lúc ${hhmm(a.time)}: ${a.text}${a.sources.isEmpty ? '' : '. Nguồn: ${a.sourceText}'}',
             excludeSemantics: true,
             child: Container(
               padding: const EdgeInsets.all(AppSpace.card),
@@ -343,9 +342,11 @@ class _AnswerView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(a.text, style: AppText.body),
-                        if (a.source != null) ...[
+                        // Danh sách nguồn ở cuối câu trả lời; số [1] trong câu trỏ tới đây.
+                        if (a.sources.isNotEmpty) ...[
                           const SizedBox(height: AppSpace.gap),
-                          Text('Nguồn: ${a.source}', style: AppText.caption.copyWith(color: AppColors.ink2)),
+                          Text('Nguồn:', style: AppText.caption.copyWith(color: AppColors.ink2)),
+                          Text(a.sourceText, style: AppText.caption.copyWith(color: AppColors.ink2)),
                         ],
                       ],
                     ),

@@ -20,7 +20,7 @@ class NewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = '${hhmmDdmm(item.publishedAt)} · ${fmtCount(item.views)} lượt xem';
+    final meta = hhmmDdmm(item.publishedAt);
     return Pressable(
       onPressed: onPressed,
       radius: AppRadius.card,
@@ -36,7 +36,7 @@ class NewsCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Thumb(item.cover),
+            _Thumb(item.thumb),
             const SizedBox(width: AppSpace.cardGap),
             Expanded(
               child: Column(

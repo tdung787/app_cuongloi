@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:pcttcuongloi/features/catalog/domain/hamlet_area.dart';
+import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
 
 // Dự báo lưới giả cho test: lưới thô khoảng 400 m (1.155 ô thay cho 11.082 ô thật, tệp thật nặng 2,7 MB)
 // và giá trị tạo từ vài "vùng nguy cơ" quanh điểm sạt lở thật, đổi dần theo giờ để thấy thanh thời gian chạy.
@@ -74,7 +74,7 @@ Map<String, Object?> fakeValues(String period, String name) {
   for (var r = 0; r < _rows; r++) {
     for (var c = 0; c < _cols; c++) {
       final lon = _w + (c + 0.5) * _step, lat = _s + (r + 0.5) * _step;
-      final inside = hamletIdAt(_border, (lat: lat, lon: lon)) != null;
+      final inside = featureAt(_border, (lat: lat, lon: lon)) != null;
       var heat = 0.0;
       for (final (i, p) in _centers.indexed) {
         final d2 = math.pow(lon - (p[0] as num), 2) + math.pow(lat - (p[1] as num), 2);

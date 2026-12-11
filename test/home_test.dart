@@ -20,11 +20,18 @@ void main() {
   testWidgets('Có bản tin hiệu lực: dải cảnh báo cấp cao nhất và "+1 bản tin khác"', (tester) async {
     phone(tester);
     await pumpApp(tester, TestEnv());
-    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+    // Bản tin chung (rét hại) lấy tiêu đề làm tên; thứ tự của máy chủ, không sắp xếp lại.
+    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
     expect(find.text('Cấp 2 - Nguy cơ cao · phát 11:30'), findsOneWidget);
-    expect(find.text('+1 bản tin khác'), findsOneWidget);
+    expect(find.text('+1 bản tin khác'), findsOneWidget); // bản chưa tới giờ hiệu lực không tính
     expect(find.text('Tình hình hôm nay'), findsOneWidget);
-    expect(find.text('Cập nhật 15:00'), findsOneWidget); // giờ cập nhật nằm dòng dưới tiêu đề
+    expect(find.text('Cập nhật 14:00'), findsOneWidget); // danh_gia_luc, nằm dòng dưới tiêu đề
+    // Câu tình hình app tự ghép từ loại và cấp; các ô theo tinh_hinh.
+    expect(find.text('Sạt lở: Theo dõi'), findsOneWidget);
+    expect(find.text('Mưa lớn nhất 24 giờ (đã qua và dự báo)'), findsOneWidget);
+    expect(find.text('0,4 mm · Khu vực 3'), findsOneWidget);
+    expect(find.text('Điểm nguy cơ ở khu vực đang có cảnh báo'), findsOneWidget);
+    expect(find.text('12 điểm · 2 thôn'), findsOneWidget);
   });
 
   testWidgets('Bản thử nghiệm: dải "Bản thử - dữ liệu giả" trên đầu mọi màn, thanh tiêu đề nằm ngay dưới', (
@@ -55,6 +62,10 @@ void main() {
     await pumpApp(tester, TestEnv(api: RecordedApi(overrides: {'/api/trang-chu': calmHome()})));
     expect(find.textContaining('bản tin khác'), findsNothing);
     expect(find.text('Cấp 0 - Bình thường'), findsOneWidget);
+    expect(find.text('Bình thường, chưa có nguy cơ sạt lở, ngập'), findsOneWidget);
+    // `risk` null (không khu vực nào có cấp): ẩn ô điểm nguy cơ.
+    expect(find.text('Điểm nguy cơ ở khu vực đang có cảnh báo'), findsNothing);
+    expect(find.text('Gió giật mạnh nhất 24 giờ tới'), findsOneWidget);
   });
 
   testWidgets('Mất mạng có dữ liệu cũ: dải "Không có mạng" kèm giờ của dữ liệu', (tester) async {
@@ -66,7 +77,7 @@ void main() {
       ..now = testNow;
     await pumpApp(tester, env, key: UniqueKey()); // mở lại app
     expect(find.text('Không có mạng. Đang xem dữ liệu lúc 13:07, 10/12.'), findsOneWidget);
-    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
   });
 
   testWidgets('Khu sơ tán gần nhất: chưa có quyền thì có nút, bấm thì xin quyền rồi hiện khu gần nhất', (tester) async {

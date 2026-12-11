@@ -79,18 +79,16 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
     _load();
   }
 
+  /// Số ảnh tối đa (`anh_toi_da` của danh mục).
+  int get _maxPhotos => ref.read(catalogProvider).value?.data.maxReportPhotos ?? defaultMaxReportPhotos;
+
   /// Mở bản nháp đang có; chưa có thì tạo bản mới với Idempotency-Key mới và lưu ngay.
   Future<void> _load() async {
     final j = await _store.read(UserKey.draft);
     var f = j is Json ? ReportForm.fromJson(j) : null;
     if (f == null) {
-      final hamletId = await ref.read(myHamletProvider.future).catchError((_) => null);
-      final hamlets = ref.read(catalogProvider).value?.data.hamlets ?? const <Hamlet>[];
-      f = ReportForm(
-        key: uuidV4(),
-        hamletId: hamletId,
-        hamletName: hamlets.where((h) => h.id == hamletId).firstOrNull?.name,
-      );
+      final hamlet = await ref.read(myHamletProvider.future).catchError((_) => null);
+      f = ReportForm(key: uuidV4(), hamletName: hamlet);
       await _store.write(UserKey.draft, f.toJson());
     }
     // Ảnh có tên trong bản nháp mà chưa kịp chuyển khỏi thư mục tạm (tắt app đúng lúc đó): bỏ khỏi bản nháp.
@@ -198,7 +196,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
             Pressable(
               onPressed: () => Navigator.pop(context, h),
               radius: 0,
-              selected: h.id == _f!.hamletId,
+              selected: h.name == _f!.hamletName,
               semanticLabel: h.name,
               builder: (context, pressed) => Container(
                 color: pressed ? AppColors.cham50 : null,
@@ -206,7 +204,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
                 child: Row(
                   children: [
                     Expanded(child: Text(h.name, style: AppText.body)),
-                    if (h.id == _f!.hamletId)
+                    if (h.name == _f!.hamletName)
                       const Icon(LucideIcons.check, size: AppSize.icon, color: AppColors.primary),
                   ],
                 ),
@@ -217,11 +215,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
     );
     if (picked != null) {
       _hamlet.text = picked.name;
-      _change(
-        () => _f!
-          ..hamletId = picked.id
-          ..hamletName = picked.name,
-      );
+      _change(() => _f!.hamletName = picked.name);
     }
   }
 
@@ -230,7 +224,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
   static const _cameraExplainedKey = 'da_giai_thich_may_anh';
 
   Future<void> _pick({required bool camera}) async {
-    final room = maxReportPhotos - _f!.photos.length - _compressing;
+    final room = _maxPhotos - _f!.photos.length - _compressing;
     if (room <= 0) return;
     final prompt = ref.read(permissionPromptProvider);
     // iOS: lần đầu bấm "Chụp ảnh" thì giải thích trước hộp thoại của hệ điều hành (mục 17). Android không cần:
@@ -324,7 +318,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
     final f = _f!;
     _onTyped();
     _save?.cancel();
-    final errors = validateReport(f);
+    final errors = validateReport(f, maxPhotos: _maxPhotos);
     if (errors.isNotEmpty || _compressing > 0) {
       setState(() {
         _errors = errors;
@@ -567,7 +561,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       children: [
         LayoutBuilder(
           builder: (context, c) {
-            final size = (c.maxWidth - AppSpace.gap * (maxReportPhotos - 1)) / maxReportPhotos;
+            final size = (c.maxWidth - AppSpace.gap * (_maxPhotos - 1)) / _maxPhotos;
             return Wrap(
               spacing: AppSpace.gap,
               runSpacing: AppSpace.gap,
@@ -597,7 +591,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
                     ],
                   ),
                 for (var i = 0; i < _compressing; i++) PhotoBusyTile(size: size),
-                if (count < maxReportPhotos) ...[
+                if (count < _maxPhotos) ...[
                   AddPhotoTile(
                     icon: LucideIcons.camera,
                     label: 'Chụp ảnh',
@@ -623,7 +617,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
             child: Text(
               count == 0
                   ? 'Tối đa 4 ảnh. App nén ảnh trước khi gửi.'
-                  : 'Đã chọn $count/$maxReportPhotos ảnh. App nén ảnh trước khi gửi.',
+                  : 'Đã chọn $count/$_maxPhotos ảnh. App nén ảnh trước khi gửi.',
               style: AppText.caption.copyWith(color: AppColors.muted),
             ),
           ),

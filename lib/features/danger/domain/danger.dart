@@ -20,16 +20,15 @@ enum DangerAlert {
   emergency,
 }
 
-/// Mã loại bản tin (`lop_du_bao`) gắn với địa điểm, và các loại điểm cùng loại thiên tai (mục 19).
-/// Bảng ở docs/api-hop-dong.md, chờ máy chủ xác nhận; `lu_quet` chưa có trên máy chủ, ghép với cả điểm ngập và điểm sạt lở.
+/// Loại bản tin gắn với địa điểm và các loại điểm cùng loại thiên tai (mục 19; docs/doi-chieu-api.md):
+/// `sat_lo` với điểm sạt lở; `ngap` (ngập, lũ quét) với điểm ngập và điểm sạt lở. `chung` không có.
 const warningPointKinds = {
-  'sat_lo': {PointKind.landslide},
-  'lu': {PointKind.flood},
-  'lu_quet': {PointKind.flood, PointKind.landslide},
+  WarningKind.landslide: {PointKind.landslide},
+  WarningKind.flood: {PointKind.flood, PointKind.landslide},
 };
 
-/// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); còn lại (rét, nắng nóng…) chỉ hiện dải cảnh báo.
-bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.mapLayer);
+/// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); cảnh báo chung (rét, nắng nóng…) chỉ hiện dải.
+bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.kind);
 
 /// Điểm có tạo vùng nguy hiểm không (mức Cao, Rất cao).
 bool isDangerPoint(MapPoint p) => p.level != null && Pending.dangerLevels.contains(p.level);
@@ -50,8 +49,7 @@ class DangerState {
   CapLevel? get level {
     final point = near == null ? null : Pending.pointRiskCap[near!.point.level];
     final w = warning;
-    final sameHazard =
-        w != null && near != null && (warningPointKinds[w.mapLayer]?.contains(near!.point.kind) ?? false);
+    final sameHazard = w != null && near != null && (warningPointKinds[w.kind]?.contains(near!.point.kind) ?? false);
     final candidates = [?point, if (sameHazard || near == null) ?w?.level];
     if (candidates.isEmpty) return null;
     return candidates.reduce((a, b) => a.number >= b.number ? a : b);
@@ -61,17 +59,17 @@ class DangerState {
   String? get pointKey => alert == DangerAlert.emergency ? 'diem:${near!.point.key}' : null;
 }
 
-/// Bản tin có phủ thôn [hamletId] không. Ngoài mọi thôn của xã thì không bản tin nào phủ, kể cả bản tin toàn xã.
-bool warningCovers(Warning w, int? hamletId) =>
-    hamletId != null && (w.wholeCommune || w.areas.any((a) => a.id == hamletId));
+/// Bản tin có phủ khu vực [area] không (`khu_vuc` là tên khu vực; rỗng là toàn xã).
+/// Ngoài xã ([area] null) thì không bản tin nào phủ, kể cả bản tin toàn xã.
+bool warningCovers(Warning w, String? area) => area != null && (w.wholeCommune || w.areas.contains(area));
 
 /// Đánh giá vị trí [me]. [warnings]: bản tin, trạng thái do máy chủ tính (không theo đồng hồ máy).
-/// [hamletId]: thôn chứa [me] theo lớp ranh giới `xom` (như nút "Dùng vị trí của tôi").
+/// [area]: khu vực của [me] ([areaAt]); null khi ngoài xã.
 DangerState assessDanger({
   required LatLon me,
   required Iterable<MapPoint> points,
   required Iterable<Warning> warnings,
-  required int? hamletId,
+  required String? area,
 }) {
   final near = <NearPoint>[
     for (final p in points)
@@ -80,18 +78,18 @@ DangerState assessDanger({
           (point: p, meters: m),
   ]..sort((a, b) => a.meters.compareTo(b.meters));
 
-  final area = [
+  final here = [
     for (final w in warnings)
-      if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, hamletId)) w,
+      if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, area)) w,
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
 
-  for (final w in area.where((w) => w.level == CapLevel.c3)) {
-    final kinds = warningPointKinds[w.mapLayer]!;
+  for (final w in here.where((w) => w.level == CapLevel.c3)) {
+    final kinds = warningPointKinds[w.kind]!;
     for (final n in near) {
       if (kinds.contains(n.point.kind)) return DangerState(near: n, warning: w, alert: DangerAlert.emergency);
     }
   }
-  if (area.isNotEmpty) return DangerState(near: near.firstOrNull, warning: area.first, alert: DangerAlert.warning);
+  if (here.isNotEmpty) return DangerState(near: near.firstOrNull, warning: here.first, alert: DangerAlert.warning);
   if (near.isNotEmpty) return DangerState(near: near.first, alert: DangerAlert.reminder);
   return DangerState.none;
 }

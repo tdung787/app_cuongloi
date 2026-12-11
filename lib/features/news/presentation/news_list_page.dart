@@ -139,7 +139,7 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
     final browse = searching ? null : ref.watch(newsFirstPageProvider(_category));
     final first = searching ? _searchFirst : browse!.whenData((c) => c.data);
     final warnings = ref.watch(warningsProvider);
-    final shown = _warningsFor(warnings.value?.data ?? const []);
+    final shown = _warningsFor(warnings.value?.data.items ?? const []);
     final offline = [browse?.value, warnings.value].whereType<Cached<Object>>().where((c) => c.offline);
     final pager = first?.value == null ? null : _pagerFor(first!.value!);
 
@@ -179,7 +179,11 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
           padding: const EdgeInsets.only(bottom: AppSpace.section),
           children: [
             if (offline.isNotEmpty)
-              OfflineBanner(dataTime: offline.map((c) => c.savedAt).reduce((a, b) => a.isBefore(b) ? a : b)),
+              OfflineBanner(
+                dataTime: offline
+                    .map((c) => c.data is WarningFeed ? (c.data as WarningFeed).serverNow ?? c.savedAt : c.savedAt)
+                    .reduce((a, b) => a.isBefore(b) ? a : b),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.card, AppSpace.screen, AppSpace.cardGap),
               child: Semantics(header: true, child: Text('Tin và cảnh báo', style: AppText.h1)),
@@ -207,20 +211,14 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
     );
   }
 
-  /// Bản tin đứng đầu danh sách: Tất cả chỉ hiện bản đang hiệu lực; Cảnh báo hiện mọi bản, đang hiệu lực trước.
-  /// Đang tìm thì chỉ hiện bản khớp chữ tìm.
+  /// Bản tin đứng đầu danh sách, giữ thứ tự của máy chủ: Tất cả chỉ hiện bản đang hiệu lực; Cảnh báo hiện mọi bản
+  /// (cả bản chưa tới giờ hiệu lực). Đang tìm thì chỉ hiện bản khớp chữ tìm.
   List<Warning> _warningsFor(List<Warning> all) {
-    final List<Warning> list = switch (_category) {
+    final list = switch (_category) {
       null => all.where((w) => w.status == WarningStatus.active).toList(),
-      'canh-bao' => List.of(all),
-      _ => <Warning>[],
+      'canh-bao' => all,
+      _ => const <Warning>[],
     };
-    list.sort((a, b) {
-      final active = (b.status == WarningStatus.active ? 1 : 0) - (a.status == WarningStatus.active ? 1 : 0);
-      if (active != 0) return active;
-      final level = b.level.number - a.level.number;
-      return level != 0 ? level : b.issuedAt.compareTo(a.issuedAt);
-    });
     if (_query.isEmpty) return list;
     final q = foldVi(_query);
     return list.where((w) => foldVi('${w.type} ${w.title}').contains(q)).toList();

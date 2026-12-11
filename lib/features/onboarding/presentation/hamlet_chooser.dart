@@ -13,7 +13,7 @@ import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/catalog.dart';
-import '../../catalog/domain/hamlet_area.dart';
+import '../../catalog/domain/areas.dart';
 import '../../map/data/map_repository.dart';
 import '../../news/presentation/search_field.dart';
 import '../../permissions/permission_page.dart';
@@ -35,7 +35,7 @@ class HamletChooser extends ConsumerStatefulWidget {
 }
 
 class _HamletChooserState extends ConsumerState<HamletChooser> {
-  int? _selected;
+  String? _selected;
   bool _locating = false;
   final _query = TextEditingController();
 
@@ -45,8 +45,8 @@ class _HamletChooserState extends ConsumerState<HamletChooser> {
   @override
   void initState() {
     super.initState();
-    ref.read(myHamletProvider.future).then((id) {
-      if (mounted && _selected == null) setState(() => _selected = id);
+    ref.read(myHamletProvider.future).then((name) {
+      if (mounted && _selected == null) setState(() => _selected = name);
     }, onError: (_) {});
   }
 
@@ -69,11 +69,12 @@ class _HamletChooserState extends ConsumerState<HamletChooser> {
         ? null
         : await ref.read(layerGeojsonProvider('xom').future).then<Json?>((c) => c.data, onError: (_) => null);
     if (!mounted) return;
-    final id = position == null || areas == null ? null : hamletIdAt(areas, position);
+    // Xóm theo tên (thuộc tính `ten` của lớp xom); không có trong danh sách thôn thì coi là ngoài xã.
+    final name = position == null || areas == null ? null : hamletNameAt(areas, position);
     setState(() {
       _locating = false;
-      if (hamlets.any((h) => h.id == id)) {
-        _selected = id;
+      if (hamlets.any((h) => h.name == name)) {
+        _selected = name;
         return;
       }
       _notice = switch (access) {
@@ -106,7 +107,7 @@ class _HamletChooserState extends ConsumerState<HamletChooser> {
     final hamlets = catalog.value?.data.hamlets;
     final q = foldVi(_query.text).trim();
     final shown = hamlets?.where((h) => q.isEmpty || foldVi(h.name).contains(q)).toList();
-    final selected = hamlets?.where((h) => h.id == _selected).firstOrNull;
+    final selected = hamlets?.where((h) => h.name == _selected).firstOrNull;
     final notice = _notice;
 
     return Column(
@@ -156,8 +157,8 @@ class _HamletChooserState extends ConsumerState<HamletChooser> {
                                 for (final h in shown)
                                   _HamletRow(
                                     name: h.name,
-                                    selected: h.id == _selected,
-                                    onPressed: () => setState(() => _selected = h.id),
+                                    selected: h.name == _selected,
+                                    onPressed: () => setState(() => _selected = h.name),
                                   ),
                               ],
                             )

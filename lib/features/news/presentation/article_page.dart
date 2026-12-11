@@ -18,9 +18,9 @@ import '../../../core/widgets/state_views.dart';
 import '../data/article_settings.dart';
 import '../data/news_repository.dart';
 import '../domain/news.dart';
-import 'article_html.dart';
 
 /// Đường dẫn bài trên web để chia sẻ. shortcut: đoán theo đường dẫn API; đổi khi máy chủ trả `url` của bài.
+/// Dự phòng khi máy chủ không gửi `url`.
 Uri articleWebUrl(String slug) => Uri.parse('$apiBase/tin-tuc/$slug');
 
 Future<void> _open(BuildContext context, Uri url) async {
@@ -58,7 +58,7 @@ class _ArticlePageState extends ConsumerState<ArticlePage> {
       return;
     }
     setState(() => _speaking = true);
-    final ok = await _speaker.speak([a.info.title, ...htmlParagraphs(a.html)]);
+    final ok = await _speaker.speak([a.info.title, ...a.paragraphs]);
     if (!mounted) return;
     setState(() => _speaking = false);
     if (!ok) {
@@ -137,19 +137,25 @@ class _ArticlePageState extends ConsumerState<ArticlePage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Cover(a.info.cover),
+                      _Cover(a.info.image),
                       const SizedBox(height: AppSpace.card),
                       AppTag.sub(a.info.category.name),
                       const SizedBox(height: AppSpace.gap),
                       Semantics(header: true, child: Text(a.info.title, style: AppText.h1)),
                       const SizedBox(height: AppSpace.gap),
                       Text(
-                        'Đăng ${hhmm(a.info.publishedAt)}, ${ddmmyyyy(a.info.publishedAt)} · '
-                        '${fmtCount(a.info.views)} lượt xem',
+                        'Đăng ${hhmm(a.info.publishedAt)}, ${ddmmyyyy(a.info.publishedAt)}',
                         style: AppText.bodySm.copyWith(color: AppColors.muted),
                       ),
                       const SizedBox(height: AppSpace.card),
-                      ArticleHtml(html: a.html, style: bodyStyle, onLink: (url) => _open(context, url)),
+                      // Đoạn văn thuần (`doan_van`), theo cỡ chữ đã chọn của bài.
+                      for (final p in a.paragraphs)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.cardGap),
+                          child: Text(p, style: bodyStyle),
+                        ),
+                      if (a.source != null)
+                        Text('Nguồn: ${a.source}', style: AppText.bodySm.copyWith(color: AppColors.muted)),
                       if (a.attachments.isNotEmpty) ...[
                         const SizedBox(height: AppSpace.section),
                         Semantics(header: true, child: Text('Tệp đính kèm', style: AppText.h3)),
@@ -172,8 +178,10 @@ class _ArticlePageState extends ConsumerState<ArticlePage> {
               label: 'Chia sẻ',
               icon: LucideIcons.share2,
               variant: AppButtonVariant.text,
-              onPressed: () =>
-                  ref.read(shareTextProvider)('${a.info.title}\n${articleWebUrl(a.info.slug)}', subject: a.info.title),
+              onPressed: () => ref.read(shareTextProvider)(
+                '${a.info.title}\n${a.info.webUrl ?? articleWebUrl(a.info.slug)}',
+                subject: a.info.title,
+              ),
             ),
             AppButton(
               label: 'Cỡ chữ',
@@ -259,7 +267,7 @@ class _AttachmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final detail = [
-      file.type.toUpperCase(),
+      file.type,
       if (file.sizeBytes != null) fmtBytes(file.sizeBytes!),
       'mở bằng trình xem của máy',
     ].join(' · ');

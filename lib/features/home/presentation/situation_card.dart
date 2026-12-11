@@ -26,6 +26,19 @@ class SituationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = situation;
+    // Ô có giá trị null thì ẩn (máy chủ không có số liệu, hoặc không khu vực nào có cấp).
+    final facts = [
+      if (s.rain case final rain?)
+        _Fact(icon: LucideIcons.cloudRain, label: 'Mưa lớn nhất 24 giờ (đã qua và dự báo)', value: _peak(rain, 'mm')),
+      if (s.gust case final gust?)
+        _Fact(icon: LucideIcons.wind, label: 'Gió giật mạnh nhất 24 giờ tới', value: _peak(gust, 'km/h')),
+      if (s.riskPoints case final n?)
+        _Fact(
+          icon: LucideIcons.mountain,
+          label: 'Điểm nguy cơ ở khu vực đang có cảnh báo',
+          value: s.riskHamlets == null ? '$n điểm' : '$n điểm · ${s.riskHamlets} thôn',
+        ),
+    ];
     return AppCard(
       header: CardHeader(
         icon: LucideIcons.triangleAlert,
@@ -40,11 +53,7 @@ class SituationCard extends StatelessWidget {
           const SizedBox(height: AppSpace.gap),
           Text(s.headline, style: AppText.display),
           const SizedBox(height: AppSpace.cardGap),
-          _Fact(icon: LucideIcons.cloudRain, label: 'Mưa lớn nhất 24 giờ', value: _peak(s.maxRain24h, 'mm')),
-          const Divider(height: 1),
-          _Fact(icon: LucideIcons.wind, label: 'Gió giật mạnh nhất', value: _peak(s.maxGust, 'km/h')),
-          const Divider(height: 1),
-          _Fact(icon: LucideIcons.mountain, label: 'Điểm nguy cơ sạt lở và lũ quét', value: '${s.riskPoints} điểm'),
+          for (final (i, f) in facts.indexed) ...[if (i > 0) const Divider(height: 1), f],
           const SizedBox(height: AppSpace.cardGap),
           const ShelterBox(),
         ],

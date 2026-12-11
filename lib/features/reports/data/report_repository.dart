@@ -30,7 +30,7 @@ final reportLookupProvider = cachedFamily<ReportLookup, String>(
       }),
 );
 
-/// Gửi phản ánh, trả về mã và giờ máy chủ nhận phản ánh (`created_at`). [idempotencyKey]: UUID tạo một lần cho mỗi
+/// Gửi phản ánh, trả về mã và giờ máy chủ nhận phản ánh (`gui_luc`; máy chủ trả 201 kèm cả bản ghi). [idempotencyKey]: UUID tạo một lần cho mỗi
 /// phản ánh (`uuidV4`), lưu cùng bản nháp và gửi y nguyên ở mọi lần thử, để máy chủ không tạo phản ánh trùng khi mạng
 /// đứt lúc chờ trả lời.
 Future<({String code, DateTime? createdAt})> submitReport(
@@ -41,7 +41,7 @@ Future<({String code, DateTime? createdAt})> submitReport(
   final json = await api.post('/api/phan-anh', data: data, headers: {'Idempotency-Key': idempotencyKey});
   final code = json is Json ? json['ma'] : null;
   if (code is! String) throw const ApiException(ApiErrorKind.badData);
-  final created = (json! as Json)['created_at'];
+  final created = (json! as Json)['gui_luc'];
   return (code: code, createdAt: created is String ? DateTime.tryParse(created)?.toLocal() : null);
 }
 

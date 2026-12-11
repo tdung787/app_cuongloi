@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
+import 'package:pcttcuongloi/core/utils/json.dart';
+import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
 import 'package:pcttcuongloi/features/danger/domain/alert_limiter.dart';
 import 'package:pcttcuongloi/features/danger/domain/danger.dart';
 import 'package:pcttcuongloi/features/danger/presentation/danger_alerts.dart';
@@ -34,8 +39,8 @@ void main() {
   group('Điều kiện báo (mục 19)', () {
     final cao = riskPoint(p121, 'cao', stt: 121);
 
-    DangerState assess(LatLon at, List<MapPoint> points, [List<Warning> warnings = const [], int? hamlet = 2]) =>
-        assessDanger(me: at, points: points, warnings: warnings, hamletId: hamlet);
+    DangerState assess(LatLon at, List<MapPoint> points, [List<Warning> warnings = const [], String? area = myArea]) =>
+        assessDanger(me: at, points: points, warnings: warnings, area: area);
 
     test('trong 300 m của điểm Cao, Rất cao thì dải nhắc; ngoài 300 m hoặc mức thấp hơn thì không', () {
       expect(Pending.dangerRadius, 300);
@@ -60,8 +65,8 @@ void main() {
       'khu vực có bản tin cấp 2 đang hiệu lực (trạng thái của máy chủ) thì báo; hết hiệu lực, thu hồi thì không',
       () {
         expect(assess(me, [], [warning()]).alert, DangerAlert.warning);
-        expect(assess(me, [], [warning(status: 'het-hieu-luc')]).alert, isNull);
-        expect(assess(me, [], [warning(status: 'da-thu-hoi')]).alert, isNull);
+        expect(assess(me, [], [warning(status: 'het_hieu_luc')]).alert, isNull);
+        expect(assess(me, [], [warning(status: 'da_thu_hoi')]).alert, isNull);
         expect(assess(me, [], [warning(cap: 1)]).alert, isNull);
         expect(assess(me, [cao], [warning(cap: 1)]).alert, DangerAlert.reminder);
       },
@@ -73,13 +78,13 @@ void main() {
           me,
           [cao],
           [
-            warning(areas: [3]),
+            warning(areas: ['Khu vực 3']),
           ],
         ).alert,
         DangerAlert.reminder,
       );
-      expect(assess(me, [], [warning(areas: [], wholeCommune: true)]).alert, DangerAlert.warning);
-      expect(assess(me, [], [warning(areas: [], wholeCommune: true)], null).alert, isNull);
+      expect(assess(me, [], [warning(areas: [])]).alert, DangerAlert.warning); // khu_vuc rỗng: toàn xã
+      expect(assess(me, [], [warning(areas: [])], null).alert, isNull); // ngoài xã
     });
 
     test('cấp 3 và trong vùng của điểm cùng loại thiên tai thì màn khẩn; khác loại thì chỉ báo bản tin', () {
@@ -90,30 +95,79 @@ void main() {
       expect(s.pointKey, 'diem:${cao.key}');
 
       final flood = riskPoint(p121, 'cao', kind: PointKind.flood, stt: 9);
-      expect(assess(me, [flood], [warning(cap: 3)]).alert, DangerAlert.warning);
-      expect(assess(me, [flood], [warning(cap: 3, layer: 'lu')]).alert, DangerAlert.emergency);
-      expect(assess(me, [flood], [warning(cap: 3, layer: 'lu_quet')]).alert, DangerAlert.emergency);
-      // Lũ quét ghép với cả điểm ngập và điểm sạt lở (chờ máy chủ xác nhận).
-      expect(assess(me, [cao], [warning(cap: 3, layer: 'lu_quet')]).alert, DangerAlert.emergency);
-      expect(assess(me, [cao], [warning(cap: 3, layer: 'lu')]).alert, DangerAlert.warning);
+      expect(assess(me, [flood], [warning(cap: 3)]).alert, DangerAlert.warning); // sạt lở không ghép với điểm ngập
+      // `ngap` (ngập, lũ quét) ghép với cả điểm ngập và điểm sạt lở.
+      expect(assess(me, [flood], [warning(cap: 3, kind: 'ngap')]).alert, DangerAlert.emergency);
+      expect(assess(me, [cao], [warning(cap: 3, kind: 'ngap')]).alert, DangerAlert.emergency);
       expect(assess(me, [], [warning(cap: 3)]).alert, DangerAlert.warning);
       expect(assess(me, [], [warning(cap: 3)]).pointKey, isNull);
     });
 
-    test('rét, nắng nóng, hạn hán (không gắn với địa điểm) không bật hộp báo hay màn khẩn, kể cả cấp 3', () {
-      for (final layer in ['ret', 'nang_nong', 'han_han', 'mua24', null]) {
-        expect(assess(me, [], [warning(layer: layer)]).alert, isNull, reason: '$layer');
-        expect(assess(me, [cao], [warning(cap: 3, layer: layer)]).alert, DangerAlert.reminder, reason: '$layer');
+    test('bản tin chung (rét, nắng nóng, hạn hán…) và mã lạ không bật hộp báo hay màn khẩn, kể cả cấp 3', () {
+      for (final kind in ['chung', 'ma-la']) {
+        expect(assess(me, [], [warning(kind: kind)]).alert, isNull, reason: kind);
+        expect(assess(me, [cao], [warning(cap: 3, kind: kind)]).alert, DangerAlert.reminder, reason: kind);
       }
-      for (final layer in ['sat_lo', 'lu', 'lu_quet']) {
-        expect(assess(me, [], [warning(layer: layer)]).alert, DangerAlert.warning, reason: layer);
+      for (final kind in ['sat_lo', 'ngap']) {
+        expect(assess(me, [], [warning(kind: kind)]).alert, DangerAlert.warning, reason: kind);
       }
       // Có cả hai loại: hộp báo theo bản tin gắn với địa điểm.
-      expect(assess(me, [], [warning(id: 1, cap: 3, layer: 'ret'), warning(id: 2)]).warning!.id, 2);
+      expect(assess(me, [], [warning(id: 1, cap: 3, kind: 'chung'), warning(id: 2)]).warning!.id, 2);
+    });
+
+    test('bản tin chưa tới giờ hiệu lực không báo', () {
+      expect(assess(me, [cao], [warning(cap: 3, status: 'chua_hieu_luc')]).alert, DangerAlert.reminder);
     });
 
     test('cấp 3 ngoài 300 m của điểm thì chưa bật màn khẩn', () {
       expect(assess(north(p121, 320), [cao], [warning(cap: 3)]).alert, DangerAlert.warning);
+    });
+  });
+
+  group('Khu vực của vị trí (tên điểm đo, mục 3.1 của docs/doi-chieu-api.md)', () {
+    Json polygon(String name, double w, double s, double e, double n) => {
+      'properties': {'ten': name},
+      'geometry': {
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [w, s],
+            [e, s],
+            [e, n],
+            [w, n],
+            [w, s],
+          ],
+        ],
+      },
+    };
+    final hamlets = {
+      'features': [polygon('Xóm A', 106.13, 22.32, 106.15, 22.34), polygon('Xóm B', 106.17, 22.28, 106.19, 22.30)],
+    };
+    final border = {
+      'features': [polygon('Cường Lợi', 106.10, 22.25, 106.25, 22.40)],
+    };
+    const points = <AreaPoint>[
+      (name: 'Khu vực 2', lat: 22.33178, lon: 106.14581),
+      (name: 'Khu vực 5', lat: 22.29538, lon: 106.18434),
+    ];
+
+    test('có khu_vuc_cua_thon: xóm chứa vị trí theo tên rồi tra khu vực; ngoài mọi xóm là ngoài xã', () {
+      const map = {'Xóm A': 'Khu vực 5', 'Xóm B': 'Khu vực 2'};
+      expect(areaAt(me, areaOfHamlet: map, hamlets: hamlets, border: border, points: points), 'Khu vực 5');
+      expect(
+        areaAt((lat: 22.26, lon: 106.11), areaOfHamlet: map, hamlets: hamlets, border: border, points: points),
+        isNull,
+      );
+      expect(areaOfHamletName('Xóm B', areaOfHamlet: map, hamlets: hamlets, points: points), 'Khu vực 2');
+    });
+
+    test('chưa có khu_vuc_cua_thon: điểm đo gần nhất, chỉ khi ở trong ranh giới xã', () {
+      expect(areaAt(me, areaOfHamlet: null, hamlets: hamlets, border: border, points: points), 'Khu vực 2');
+      expect(areaAt((lat: 21, lon: 105), areaOfHamlet: null, hamlets: hamlets, border: border, points: points), isNull);
+      expect(areaAt(me, areaOfHamlet: null, hamlets: hamlets, border: null, points: points), isNull);
+      // Điểm thời tiết mặc định của xóm: điểm đo gần tâm xóm nhất.
+      expect(areaOfHamletName('Xóm B', areaOfHamlet: null, hamlets: hamlets, points: points), 'Khu vực 5');
+      expect(areaOfHamletName('Xóm lạ', areaOfHamlet: null, hamlets: hamlets, points: points), isNull);
     });
   });
 
@@ -244,6 +298,32 @@ void main() {
       expect(find.text('Bạn đang ở gần điểm sạt lở #121'), findsOneWidget);
     });
 
+    testWidgets('danh mục có khu_vuc_cua_thon: báo theo khu vực của xóm chứa vị trí, không theo điểm đo gần nhất', (
+      tester,
+    ) async {
+      // Vị trí trong xóm "Xóm 2" (lớp xóm thay thế); danh mục ghép Xóm 2 với Khu vực 6, bản tin ở Khu vực 6.
+      final catalog = {
+        ...jsonDecode(File('assets/fixtures/danh_muc.json').readAsStringSync()) as Json,
+        'thon': ['Xóm 2'],
+        'khu_vuc_cua_thon': {'Xóm 2': 'Khu vực 6'},
+      };
+      final env = dangerEnv(
+        overrides: {
+          ...level2(),
+          '/api/danh-muc': catalog,
+          '/api/canh-bao': {
+            'items': [
+              warningJson(id: 40, areas: const ['Khu vực 6']),
+            ],
+          },
+        },
+      );
+      phone(tester);
+      await pumpApp(tester, env);
+      expect(find.byType(WarningAlertDialog), findsOneWidget);
+      expect(env.user.values[UserKey.warnedWarnings], [40]);
+    });
+
     testWidgets('chú giải có dòng vòng nguy hiểm, con số và mức lấy từ Pending', (tester) async {
       phone(tester);
       await pumpApp(tester, TestEnv());
@@ -264,13 +344,13 @@ void main() {
     });
 
     testWidgets(
-      'bản tin cấp 2 sạt lở: hộp báo kèm một tiếng báo, mỗi bản tin một lần trên máy; rét hại không bật hộp',
+      'bản tin cấp 2 sạt lở: hộp báo kèm một tiếng báo, mỗi bản tin một lần trên máy; bản tin chung không bật hộp',
       (tester) async {
         final env = dangerEnv(overrides: level2());
         phone(tester);
         await pumpApp(tester, env);
         expect(find.byType(WarningAlertDialog), findsOneWidget);
-        expect(find.text('Nguy cơ sạt lở đất · Xóm 2'), findsOneWidget);
+        expect(find.text('Nguy cơ sạt lở đất · Khu vực 2'), findsOneWidget);
         expect(env.alarm.starts, [false]);
         expect(env.user.values[UserKey.warnedWarnings], [31]);
         expect(env.user.values[UserKey.dangerAlerts], isNull); // giới hạn 6 giờ chỉ dành cho màn khẩn
@@ -301,13 +381,14 @@ void main() {
       expect(find.text('Rời khỏi nhà sát taluy'), findsOneWidget);
     });
 
-    testWidgets('chỉ có bản tin rét hại cấp 2 ở khu vực: không bật hộp báo, không kêu', (tester) async {
+    testWidgets('chỉ có bản tin chung (rét hại) cấp 2 ở khu vực: không bật hộp báo, không kêu', (tester) async {
       final env = dangerEnv(overrides: {'/api/ban-do/lop/xom.geojson': xomAroundMe});
       phone(tester);
       await pumpApp(tester, env);
       expect(find.byType(WarningAlertDialog), findsNothing);
       expect(env.alarm.starts, isEmpty);
-      expect(find.text('Rét hại · Toàn xã'), findsOneWidget); // dải cảnh báo trên Trang chủ
+      // Dải cảnh báo trên Trang chủ: bản tin chung lấy tiêu đề làm tên.
+      expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
     });
 
     Future<List<Object?>> mockLauncher(WidgetTester tester) async {

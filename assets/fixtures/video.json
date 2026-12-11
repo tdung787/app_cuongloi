@@ -1,28 +1,36 @@
 {
- "data": [
+ "items": [
   {
+   "id": 1,
    "tieu_de": "Phòng chống rét cho trâu bò",
    "mo_ta": null,
-   "ngay": "2026-12-06T08:00:00+07:00",
-   "youtube_id": "pcttVideo04"
+   "ngay": "2026-12-06",
+   "youtube_id": "pcttVideo04",
+   "anh": "https://i.ytimg.com/vi/pcttVideo04/hqdefault.jpg"
   },
   {
+   "id": 2,
    "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4",
    "mo_ta": null,
-   "ngay": "2026-12-04T17:00:00+07:00",
-   "youtube_id": "pcttVideo02"
+   "ngay": "2026-12-04",
+   "youtube_id": "pcttVideo02",
+   "anh": "https://i.ytimg.com/vi/pcttVideo02/hqdefault.jpg"
   },
   {
+   "id": 3,
    "tieu_de": "Chuẩn bị túi đồ khẩn cấp cho gia đình",
    "mo_ta": null,
-   "ngay": "2026-11-28T09:00:00+07:00",
-   "youtube_id": "pcttVideo03"
+   "ngay": "2026-11-28",
+   "youtube_id": "pcttVideo03",
+   "anh": "https://i.ytimg.com/vi/pcttVideo03/hqdefault.jpg"
   },
   {
+   "id": 4,
    "tieu_de": "Hướng dẫn sơ tán khi có cảnh báo sạt lở đất",
    "mo_ta": null,
-   "ngay": "2026-11-25T08:00:00+07:00",
-   "youtube_id": "pcttVideo01"
+   "ngay": "2026-11-25",
+   "youtube_id": "pcttVideo01",
+   "anh": "https://i.ytimg.com/vi/pcttVideo01/hqdefault.jpg"
   }
  ]
 }

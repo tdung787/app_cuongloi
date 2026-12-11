@@ -153,7 +153,7 @@ void main() {
     addTearDown(container.dispose);
     final cache = container.read(jsonCacheProvider);
     final user = container.read(userStoreProvider);
-    await cache.write('/api/canh-bao', {'data': []});
+    await cache.write('/api/canh-bao', {'items': []});
     await user.write(UserKey.myReports, ['K7P2QX9M']);
     await user.write(UserKey.hamlet, 2);
 
@@ -285,22 +285,22 @@ void main() {
     test('mọi tệp đọc được thành mô hình', () async {
       Catalog.fromJson(await get('/api/danh-muc'));
       HomeData.fromJson(await get('/api/trang-chu'));
-      parseData(await get('/api/canh-bao'), Warning.fromJson);
+      WarningFeed.fromJson(await get('/api/canh-bao'));
       NewsPage.fromJson(await get('/api/tin-tuc'));
       NewsArticle.fromJson(await get('/api/tin-tuc/ban-tin-du-bao-thoi-tiet-3-ngay-toi'));
       ReportLookup.fromJson(await get('/api/phan-anh/K7P2QX9M'));
-      final albums = parseData(await get('/api/thu-vien-anh'), Album.fromJson);
+      final albums = parseItems(await get('/api/thu-vien-anh'), Album.fromJson);
       final album = AlbumDetail.fromJson(await get('/api/thu-vien-anh/${albums.first.slug}'));
       expect(album.photos.length, album.album.count);
-      parseData(await get('/api/video'), Video.fromJson);
+      parseItems(await get('/api/video'), Video.fromJson);
     });
 
-    test('docs/api-hop-dong.md liệt kê đúng mọi trường mà dữ liệu giả trả về', () async {
+    test('mọi trường dữ liệu giả trả về đều có trong docs/api-may-chu.md hoặc docs/doi-chieu-api.md', () async {
       final keys = <String>{};
       void walk(Object? o) {
         if (o is Map) {
           for (final e in o.entries) {
-            keys.add(e.key as String);
+            if (e.key != serverDateKey) keys.add(e.key as String); // khoá app tự gắn (header Date)
             walk(e.value);
           }
         } else if (o is List) {
@@ -322,26 +322,14 @@ void main() {
         walk(await api.get(path));
       }
       walk(await api.post('/api/phan-anh', headers: {'Idempotency-Key': 'k'}));
-      walk(await api.post('/api/hoi-dap/hoi', data: {'cau_hoi': 'Đêm nay có rét không?', 'lich_su': <Object>[]}));
+      walk(await api.post('/api/tro-ly/hoi', data: {'cau_hoi': 'Đêm nay có rét không?', 'lich_su': <Object>[]}));
 
-      // Tên ở cột đầu các bảng "| Trường |" (bảng "| Tham số |" là dữ liệu gửi lên), lấy phần sau dấu chấm cuối.
-      final documented = <String>{};
-      var inFieldTable = false;
-      for (final line in File('docs/api-hop-dong.md').readAsLinesSync()) {
-        if (!line.startsWith('|')) {
-          inFieldTable = false;
-        } else if (line.startsWith('| Trường | Kiểu')) {
-          inFieldTable = true;
-        } else if (inFieldTable) {
-          final m = RegExp(r'^\| `([^`]+)`').firstMatch(line);
-          if (m != null) documented.add(m.group(1)!.split('.').last.replaceAll('[]', ''));
-        }
-      }
-      expect(documented.difference(keys), isEmpty, reason: 'có trong tài liệu, không có trong dữ liệu giả');
-      expect(keys.difference(documented), isEmpty, reason: 'có trong dữ liệu giả, thiếu trong tài liệu');
+      final docs = File('docs/api-may-chu.md').readAsStringSync() + File('docs/doi-chieu-api.md').readAsStringSync();
+      final missing = keys.where((k) => !RegExp('\\b${RegExp.escape(k)}\\b').hasMatch(docs));
+      expect(missing, isEmpty, reason: 'có trong dữ liệu giả, thiếu trong tài liệu');
     });
 
-    test('tin: 12 tin mỗi trang, lọc chuyên mục, tìm không dấu', () async {
+    test('tin: 12 tin mỗi trang, lọc chuyên mục, tìm theo tiêu đề và tóm tắt (phân biệt dấu như máy chủ)', () async {
       final p1 = NewsPage.fromJson(await get('/api/tin-tuc'));
       expect((p1.items.length, p1.hasMore), (12, true));
       final p2 = NewsPage.fromJson(await get('/api/tin-tuc', {'trang': '2'}));
@@ -350,9 +338,11 @@ void main() {
       final guide = NewsPage.fromJson(await get('/api/tin-tuc', {'chuyen-muc': 'huong-dan'}));
       expect(guide.items.every((n) => n.category.key == 'huong-dan'), isTrue);
 
-      final found = NewsPage.fromJson(await get('/api/tin-tuc', {'q': 'sat lo'}));
+      final found = NewsPage.fromJson(await get('/api/tin-tuc', {'q': 'sạt lở'}));
       expect(found.items, isNotEmpty);
-      expect(found.items.every((n) => foldVi(n.title).contains('sat lo')), isTrue);
+      // Khớp tiêu đề hoặc tóm tắt: đủ 3 tin có "sạt lở" trong tiêu đề.
+      expect(found.items.where((n) => n.title.toLowerCase().contains('sạt lở')).length, 3);
+      expect(NewsPage.fromJson(await get('/api/tin-tuc', {'q': 'sat lo'})).items, isEmpty);
     });
 
     test('trang chủ chỉ có bản tin đang hiệu lực', () async {
@@ -370,11 +360,16 @@ void main() {
       expect(code, matches(RegExp(r'^[A-HJKMNP-Z2-9]{8}$')));
       expect((await submitReport(api, idempotencyKey: 'k-1', data: {})).code, code);
       expect(api.post('/api/phan-anh'), throwsA(isA<ApiException>())); // thiếu khoá
+      // Có trường `website` (ô bẫy chặn bot) thì máy chủ từ chối.
+      expect(
+        api.post('/api/phan-anh', data: {'website': 'x'}, headers: {'Idempotency-Key': 'k-2'}),
+        throwsA(isA<ApiException>().having((e) => e.status, 'status', 422)),
+      );
     });
   });
 
   test('Bản tin: khuyến cáo nhiều dòng thành từng bước', () async {
-    final w = parseData(await FixtureJsonApi().get('/api/canh-bao'), Warning.fromJson).first;
+    final w = WarningFeed.fromJson((await FixtureJsonApi().get('/api/canh-bao'))! as Json).items.first;
     expect(w.adviceSteps.length, 4);
     expect(w.level, CapLevel.c2);
   });
@@ -400,7 +395,7 @@ void main() {
 
     Json warning(int id, int cap, String status) => {
       'id': id,
-      'loai': 'Rét hại',
+      'loai': 'chung',
       'cap': cap,
       'tieu_de': 't',
       'noi_dung': 'n',
@@ -413,9 +408,14 @@ void main() {
       'trang_thai': status,
     };
 
-    test('chấm đỏ tab Tin khi có bản tin cấp 2 đang hiệu lực; cấp cao đứng trước', () async {
+    test('chấm đỏ tab Tin khi có bản tin cấp 2 đang hiệu lực; giữ thứ tự của máy chủ, bỏ bản chưa hiệu lực', () async {
       api.response = {
-        'data': [warning(1, 1, 'dang-hieu-luc'), warning(2, 3, 'het-hieu-luc'), warning(3, 2, 'dang-hieu-luc')],
+        'items': [
+          warning(3, 2, 'dang_hieu_luc'),
+          warning(1, 1, 'dang_hieu_luc'),
+          warning(4, 3, 'chua_hieu_luc'),
+          warning(2, 3, 'het_hieu_luc'),
+        ],
       };
       await container.read(warningsProvider.future);
       expect(container.read(activeWarningsProvider).map((w) => w.id), [3, 1]);
@@ -424,14 +424,14 @@ void main() {
 
     test('kéo để tải lại khi mất mạng: giữ dữ liệu cũ, đánh dấu offline', () async {
       api.response = {
-        'data': [warning(1, 1, 'dang-hieu-luc')],
+        'items': [warning(1, 1, 'dang_hieu_luc')],
       };
       await container.read(warningsProvider.future);
       expect(container.read(newsTabDotProvider), isFalse);
       api.error = _offline;
       await container.read(warningsProvider.notifier).refresh();
       final state = container.read(warningsProvider).value!;
-      expect((state.offline, state.data.length), (true, 1));
+      expect((state.offline, state.data.items.length), (true, 1));
     });
 
     test('kéo để tải lại khi chưa có gì: trạng thái lỗi', () async {

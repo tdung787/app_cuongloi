@@ -117,8 +117,7 @@ void main() {
         key: 'abc',
         type: const CodeName('ngap-ung', 'Ngập úng'),
         text: ' Nước ngập qua đường ',
-        hamletId: 2,
-        hamletName: 'Khu vực 2',
+        hamletName: '[MẪU] Xóm Mẫu Nà Pài',
         position: (lat: 22.33, lon: 106.14, accuracy: 9.5),
         place: 'Gần cầu',
         phone: '0912 345 678',
@@ -128,11 +127,12 @@ void main() {
       expect(back.key, 'abc');
       expect(back.position, (lat: 22.33, lon: 106.14, accuracy: 9.5));
       expect(back.photos, ['abc/1.jpg']);
-      expect(back.placeText, 'Khu vực 2 · Gần cầu');
+      expect(back.placeText, '[MẪU] Xóm Mẫu Nà Pài · Gần cầu');
+      // Trường gửi đi theo máy chủ: `noi_dung`, `thon` (tên xóm); không bao giờ có `website` (ô bẫy chặn bot).
       expect(back.fields(), {
         'loai': 'ngap-ung',
-        'mo_ta': 'Nước ngập qua đường',
-        'xom_id': '2',
+        'noi_dung': 'Nước ngập qua đường',
+        'thon': '[MẪU] Xóm Mẫu Nà Pài',
         'lat': '22.33',
         'lon': '106.14',
         'vi_tri_mo_ta': 'Gần cầu',
@@ -143,6 +143,8 @@ void main() {
     test('lỗi 422 của máy chủ về đúng ô trên form', () {
       expect(formFieldOf('anh.1'), 'anh');
       expect(formFieldOf('lat'), 'vi_tri');
+      expect(formFieldOf('thon'), 'vi_tri');
+      expect(formFieldOf('noi_dung'), 'mo_ta');
       expect(formFieldOf('thiet_bi'), '');
     });
   });
@@ -205,6 +207,11 @@ void main() {
     expect(find.text('Đã gửi phản ánh'), findsOneWidget);
     expect(env.api.postKeys, [key]);
     expect((env.api.postBodies.single! as Map)['anh'], ['$key/anh0.jpg', '$key/anh1.jpg']);
+    // Trường gửi đi theo máy chủ; không có `website` (ô bẫy chặn bot của form web, có thì máy chủ từ chối).
+    final fields = (env.api.postBodies.single! as Map)['fields']! as Map;
+    expect(fields.keys, containsAll(['loai', 'noi_dung']));
+    expect(fields.keys, isNot(contains('website')));
+    expect(fields.keys, isNot(contains('mo_ta')));
     final sent = SentReport.fromJson(sentOf(env).single!);
     expect(find.text(sent.code), findsOneWidget);
     expect(sent.key, key);

@@ -14,43 +14,43 @@ LatLon north(LatLon p, double meters) => (lat: p.lat + meters / _mPerDeg, lon: p
 MapPoint riskPoint(LatLon at, String code, {PointKind kind = PointKind.landslide, int stt = 1}) =>
     MapPoint(kind: kind, id: stt, lat: at.lat, lon: at.lon, props: {'muc_do_nguy_co': code, 'stt': stt});
 
+/// Khu vực của vị trí [me] khi chưa có `khu_vuc_cua_thon`: điểm đo gần nhất (test/data/thoi_tiet_diem.json).
+const myArea = 'Khu vực 2';
+
+/// Bản tin dạng máy chủ (`/api/canh-bao`). [kind]: `sat_lo`, `ngap` hoặc `chung`. [areas] rỗng là toàn xã.
 Json warningJson({
   int id = 1,
   int cap = 2,
-  String? layer = 'sat_lo',
-  String status = 'dang-hieu-luc',
-  List<int> areas = const [2],
-  bool wholeCommune = false,
+  String kind = 'sat_lo',
+  String status = 'dang_hieu_luc',
+  List<String> areas = const [myArea],
 }) => {
   'id': id,
-  'loai': layer == 'lu' ? 'Lũ lụt' : 'Nguy cơ sạt lở đất',
-  'lop_du_bao': layer,
+  'loai': kind,
+  'loai_nhan': 'nhãn của máy chủ, app bỏ qua',
   'cap': cap,
+  'cap_nhan': 'nhãn của máy chủ',
+  'mau': '#000000',
   'tieu_de': 'Cảnh báo',
   'noi_dung': 'Mưa lớn kéo dài.',
   'khuyen_cao': 'Rời khỏi nhà sát taluy\nKhông đi qua ngầm, tràn\nTheo dõi loa xã\nChuẩn bị đèn pin',
-  'khu_vuc': [
-    for (final a in areas) {'id': a, 'ten': 'Xóm $a'},
-  ],
-  'toan_xa': wholeCommune,
+  'khu_vuc': areas,
   'hieu_luc_tu': '2026-12-10T06:00:00+07:00',
   'hieu_luc_den': '2026-12-12T18:00:00+07:00',
   'phat_luc': '2026-12-10T05:30:00+07:00',
   'thu_hoi_luc': null,
-  'nguon': 'Ban Chỉ huy PCTT xã',
+  'nguon': 'UBND xã Cường Lợi',
   'trang_thai': status,
+  'trang_thai_nhan': 'nhãn của máy chủ',
 };
 
 Warning warning({
   int id = 1,
   int cap = 2,
-  String? layer = 'sat_lo',
-  String status = 'dang-hieu-luc',
-  List<int> areas = const [2],
-  bool wholeCommune = false,
-}) => Warning.fromJson(
-  warningJson(id: id, cap: cap, layer: layer, status: status, areas: areas, wholeCommune: wholeCommune),
-);
+  String kind = 'sat_lo',
+  String status = 'dang_hieu_luc',
+  List<String> areas = const [myArea],
+}) => Warning.fromJson(warningJson(id: id, cap: cap, kind: kind, status: status, areas: areas));
 
 /// Điểm sạt lở #121 mức Cao trong dữ liệu ghi lại (test/data/diem-sat-lo.geojson); máy đứng cách 150 m về phía bắc.
 const p121 = (lat: 22.331415, lon: 106.141712);
@@ -84,18 +84,18 @@ TestEnv dangerEnv({Map<String, Object?> overrides = const {}, LatLon? at}) => Te
   location: FakeLocation(state: LocationAccess.granted, position: at ?? me),
 );
 
-/// Bản tin cấp 3 sạt lở đang hiệu lực ở xóm 2, chứa điểm #121 và vị trí máy: bật màn khẩn.
+/// Bản tin cấp 3 sạt lở đang hiệu lực ở khu vực của máy (gần điểm #121): bật màn khẩn.
 Map<String, Object?> level3() => {
   '/api/ban-do/lop/xom.geojson': xomAroundMe,
   '/api/canh-bao': {
-    'data': [warningJson(id: 30, cap: 3)],
+    'items': [warningJson(id: 30, cap: 3)],
   },
 };
 
-/// Ở xóm 2: bản tin cấp 2 sạt lở (id 31, bật hộp báo) và bản tin cấp 2 rét hại toàn xã (id 32, chỉ hiện dải cảnh báo).
+/// Ở khu vực của máy: bản tin cấp 2 sạt lở (id 31, bật hộp báo) và bản tin cấp 2 chung toàn xã (id 32, chỉ hiện dải).
 Map<String, Object?> level2() => {
   '/api/ban-do/lop/xom.geojson': xomAroundMe,
   '/api/canh-bao': {
-    'data': [warningJson(id: 32, layer: 'ret', areas: const [], wholeCommune: true), warningJson(id: 31)],
+    'items': [warningJson(id: 31), warningJson(id: 32, kind: 'chung', areas: const [])],
   },
 };

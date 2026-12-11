@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../../../core/utils/json.dart';
+import '../../catalog/domain/catalog.dart' show defaultMaxReportPhotos;
 
+/// Mã của máy chủ (`trang_thai`); chữ hiện là của app, bỏ qua `trang_thai_nhan`.
 enum ReportStatus {
-  received('da-tiep-nhan', 'Đã tiếp nhận'),
+  received('moi', 'Đã tiếp nhận'),
   processing('dang-xu-ly', 'Đang xử lý'),
   done('da-xu-ly', 'Đã xử lý'),
-  declined('khong-xu-ly', 'Không xử lý');
+  declined('tu-choi', 'Không xử lý');
 
   const ReportStatus(this.code, this.label);
 
@@ -16,14 +18,15 @@ enum ReportStatus {
   static ReportStatus parse(Object? code) => values.firstWhere((s) => s.code == code);
 }
 
-/// `GET /api/phan-anh/{ma}`. Không có ảnh, họ tên, số điện thoại, nội dung (giống trang tra cứu trên web).
+/// `GET /api/phan-anh/{ma}`, cũng là phản hồi khi gửi thành công. Không có ảnh, họ tên, số điện thoại, nội dung.
 class ReportLookup {
   ReportLookup.fromJson(Json j)
     : code = j['ma']! as String,
-      type = CodeName.fromJson(j['loai']! as Json),
+      // Tên loại là chữ của danh mục (`loai_phan_anh[].nhan`), máy chủ gửi kèm sẵn ở `loai_nhan`.
+      type = CodeName(j['loai']! as String, (j['loai_nhan'] ?? j['loai'])! as String),
       status = ReportStatus.parse(j['trang_thai']),
-      sentAt = parseTime(j['created_at']),
-      updatedAt = parseTimeOrNull(j['xu_ly_luc']),
+      sentAt = parseTime(j['gui_luc']),
+      updatedAt = parseTimeOrNull(j['cap_nhat_luc']),
       reply = j['tra_loi'] as String?,
       place = j['vi_tri_mo_ta'] as String?;
 
@@ -32,7 +35,7 @@ class ReportLookup {
   final ReportStatus status;
   final DateTime sentAt;
 
-  /// Giờ cập nhật cuối; mốc của trạng thái hiện tại lấy giờ này.
+  /// Lần đổi trạng thái gần nhất (`cap_nhat_luc`); mốc của trạng thái hiện tại lấy giờ này.
   final DateTime? updatedAt;
   final String? reply;
   final String? place;
@@ -45,7 +48,6 @@ class ReportForm {
     required this.key,
     this.type,
     this.text = '',
-    this.hamletId,
     this.hamletName,
     this.position,
     this.locatedAt,
@@ -65,7 +67,6 @@ class ReportForm {
       key: j['key']! as String,
       type: j['loai'] == null ? null : CodeName.fromJson(j['loai']! as Json),
       text: j['mo_ta'] as String? ?? '',
-      hamletId: j['xom_id'] as int?,
       hamletName: j['xom_ten'] as String?,
       position: pos == null
           ? null
@@ -88,7 +89,8 @@ class ReportForm {
   final String key;
   CodeName? type;
   String text;
-  int? hamletId;
+
+  /// Tên thôn, gửi ở trường `thon`.
   String? hamletName;
   ({double lat, double lon, double accuracy})? position;
   DateTime? locatedAt;
@@ -119,11 +121,12 @@ class ReportForm {
   /// Câu lỗi hiện trên thẻ "Chưa gửi được": lỗi của từng trường rõ hơn câu chung.
   String? get errorText => fieldErrors.values.firstOrNull ?? error;
 
-  /// Các trường chữ của `POST /api/phan-anh` (ảnh gửi riêng ở `anh[]`).
+  /// Các trường chữ của `POST /api/phan-anh` (ảnh gửi riêng ở `anh[]`). Không bao giờ có `website`:
+  /// đó là ô bẫy chặn bot của form web, có trường này thì máy chủ từ chối.
   Map<String, String> fields() => {
     'loai': type!.key,
-    'mo_ta': text.trim(),
-    if (hamletId != null) 'xom_id': '$hamletId',
+    'noi_dung': text.trim(),
+    'thon': ?hamletName,
     if (position != null) ...{'lat': '${position!.lat}', 'lon': '${position!.lon}'},
     if (place.trim().isNotEmpty) 'vi_tri_mo_ta': place.trim(),
     if (name.trim().isNotEmpty) 'ho_ten': name.trim(),
@@ -134,7 +137,6 @@ class ReportForm {
     'key': key,
     'loai': type == null ? null : {'khoa': type!.key, 'ten': type!.name},
     'mo_ta': text,
-    'xom_id': hamletId,
     'xom_ten': hamletName,
     'vi_tri': position == null ? null : {'lat': position!.lat, 'lon': position!.lon, 'sai_so': position!.accuracy},
     'lay_vi_tri_luc': locatedAt?.toIso8601String(),
@@ -175,7 +177,7 @@ class SentReport {
 
   final String code;
 
-  /// Giờ máy chủ nhận phản ánh (`created_at`), không phải giờ thêm vào danh sách. Null khi chưa biết.
+  /// Giờ máy chủ nhận phản ánh (`gui_luc`), không phải giờ thêm vào danh sách. Null khi chưa biết.
   final DateTime? sentAt;
 
   /// Idempotency-Key đã dùng: mở lại app thấy khoá này thì không gửi lại.
@@ -198,7 +200,6 @@ class SentReport {
   };
 }
 
-const maxReportPhotos = 4;
 const reportTextMin = 10;
 const reportTextMax = 3000;
 
@@ -215,19 +216,20 @@ String? normalizeReportCode(String s) {
 }
 
 /// Kiểm tra khi bấm "Gửi phản ánh" (mục Lỗi trong form phản ánh). Khoá theo thứ tự trên form.
-Map<String, String> validateReport(ReportForm f) => {
+/// [maxPhotos]: `anh_toi_da` của danh mục.
+Map<String, String> validateReport(ReportForm f, {int maxPhotos = defaultMaxReportPhotos}) => {
   if (f.position == null && f.place.trim().isEmpty) 'vi_tri': 'Bật vị trí hoặc ghi địa điểm cụ thể.',
   if (f.type == null) 'loai': 'Chọn loại sự việc.',
   if (f.text.trim().characters.length < reportTextMin) 'mo_ta': 'Mô tả thêm một chút, ít nhất 10 ký tự.',
-  if (f.photos.length > maxReportPhotos) 'anh': 'Chỉ gửi được tối đa 4 ảnh.',
+  if (f.photos.length > maxPhotos) 'anh': 'Chỉ gửi được tối đa $maxPhotos ảnh.',
   if (f.phone.trim().isNotEmpty && !validPhone(f.phone)) 'so_dien_thoai': 'Số điện thoại chưa đúng, ví dụ 0912345678.',
 };
 
 /// Lỗi 422 của máy chủ đổi về ô trên form. Khoá lạ (ví dụ thiết bị chưa xác thực) không có ô: hiện ở cuối form.
 String formFieldOf(String serverField) => switch (serverField) {
   'loai' => 'loai',
-  'mo_ta' => 'mo_ta',
-  'lat' || 'lon' || 'xom_id' || 'vi_tri_mo_ta' => 'vi_tri',
+  'noi_dung' => 'mo_ta',
+  'lat' || 'lon' || 'thon' || 'vi_tri_mo_ta' => 'vi_tri',
   'so_dien_thoai' => 'so_dien_thoai',
   'ho_ten' => 'ho_ten',
   _ when serverField == 'anh' || serverField.startsWith('anh.') => 'anh',

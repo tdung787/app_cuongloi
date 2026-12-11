@@ -212,13 +212,14 @@ void main() {
       await shot('article_09_pdf');
     });
 
-    golden('10 Bản tin đang hiệu lực, thôn của bạn', (tester) async {
+    golden('10 Bản tin đang hiệu lực, khu vực của bạn', (tester) async {
       phone(tester, dpr: 1);
       final env = TestEnv();
-      await env.user.write(UserKey.hamlet, 2);
+      // Khuổi Củng: điểm đo gần tâm xóm nhất là Khu vực 5, có trong bản tin mưa lớn (Khu vực 4, 5, 6).
+      await env.user.write(UserKey.hamlet, '[MẪU] Xóm Mẫu Khuổi Củng');
       await pumpApp(tester, env);
       await openTab(tester, 'Tin');
-      await tapWarning(tester, 12);
+      await tapWarning(tester, 11);
       await growToContent(tester);
       await shot('warning_10_hieu_luc');
     });
@@ -359,8 +360,7 @@ void main() {
       final env = TestEnv();
       env.user.values[UserKey.draft] = ReportForm(
         key: 'k-14',
-        hamletId: 2,
-        hamletName: 'Khu vực 2',
+        hamletName: '[MẪU] Xóm Mẫu Nà Pài',
         position: (lat: nearKv2.lat, lon: nearKv2.lon, accuracy: 12),
         locatedAt: DateTime(2026, 12, 10, 16, 48),
         text: 'Cây đổ',
@@ -494,7 +494,7 @@ void main() {
       }
     }
 
-    TestEnv withHamlet() => TestEnv()..user.values[UserKey.hamlet] = 2;
+    TestEnv withHamlet() => TestEnv()..user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Nà Pài';
 
     golden('20 Thêm', (tester) async {
       phone(tester, dpr: 1);
@@ -509,7 +509,7 @@ void main() {
           },
         ),
       );
-      env.user.values[UserKey.hamlet] = 2;
+      env.user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Nà Pài';
       env.api.postError = const ApiException(ApiErrorKind.offline); // phản ánh chờ gửi vẫn chờ
       env.user.values[UserKey.outbox] = [
         ReportForm(
@@ -528,7 +528,7 @@ void main() {
       phone(tester, dpr: 1);
       final env = TestEnv()..firstRun = true;
       await pumpApp(tester, env);
-      await tester.tap(find.text('Khu vực 2'));
+      await tester.tap(find.text('[MẪU] Xóm Mẫu Nà Pài'));
       await tester.pumpAndSettle();
       await shot('onboarding_21_chon_thon');
     });
@@ -584,7 +584,7 @@ void main() {
       env.api.serverNow = env.now;
       await pumpApp(tester, env);
       await goTo(tester, '/them/tro-ly');
-      await tester.tap(find.text('Đêm nay ở Khu vực 2 có rét hại không?'));
+      await tester.tap(find.text('Đêm nay ở [MẪU] Xóm Mẫu Nà Pài có rét hại không?'));
       await tester.pumpAndSettle();
       env
         ..now = DateTime(2026, 12, 8, 16, 54)

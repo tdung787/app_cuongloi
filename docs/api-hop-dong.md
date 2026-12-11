@@ -1,5 +1,7 @@
 # Hợp đồng API cho app PCTT Cường Lợi
 
+> **Đã thay bằng `docs/api-may-chu.md`** (API thật của máy chủ). Chỗ khác nhau và cách app xử lý ở `docs/doi-chieu-api.md`. Tệp này chỉ giữ lại để tham khảo, không còn đúng với app.
+
 Tài liệu này mô tả các API JSON mà app điện thoại cần, ở mục “Cần thêm” của `docs/dac-ta.md`. Phía máy chủ làm theo đúng tên trường ở đây. App hiện chạy bằng dữ liệu giả trong `assets/fixtures/`, cùng tên trường và cùng dạng dữ liệu với tài liệu này, nên khi máy chủ có API thì app chỉ việc đổi sang gọi thật.
 
 Các API đã có (bản đồ, thời tiết) giữ nguyên, không nằm trong tài liệu này.

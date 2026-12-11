@@ -19,9 +19,13 @@ class WarningCard extends StatelessWidget {
     final w = warning;
     final active = w.status == WarningStatus.active;
     final validity = switch (w.status) {
-      WarningStatus.active => 'Hiệu lực đến ${hhmm(w.validTo)} ${ddmm(w.validTo)}',
+      WarningStatus.active when w.validTo != null => 'Hiệu lực đến ${hhmm(w.validTo!)} ${ddmm(w.validTo!)}',
+      WarningStatus.active => 'Đang hiệu lực',
+      // Chưa tới giờ hiệu lực: nhãn trung tính (mục 3.2 của docs/doi-chieu-api.md).
+      WarningStatus.upcoming when w.validFrom != null => 'Hiệu lực từ ${hhmm(w.validFrom!)} ${ddmm(w.validFrom!)}',
+      WarningStatus.upcoming => 'Chưa hiệu lực',
       WarningStatus.expired => 'Hết hiệu lực',
-      WarningStatus.revoked => 'Đã thu hồi lúc ${hhmmDdmm(w.revokedAt ?? w.validTo)}',
+      WarningStatus.revoked => w.revokedAt == null ? 'Đã thu hồi' : 'Đã thu hồi lúc ${hhmmDdmm(w.revokedAt!)}',
     };
     final issued = 'Phát ${hhmmDdmm(w.issuedAt)}';
     return Pressable(

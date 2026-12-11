@@ -157,20 +157,18 @@ Future<void> growToContent(WidgetTester tester) async {
 }
 
 /// Trang chủ khi không có bản tin, tình hình cấp 0 (ảnh thiết kế 02).
+/// Trang chủ khi xã bình thường: không có bản tin, cấp 0, không khu vực nào có cấp (`risk` null).
 Map<String, Object?> calmHome() => {
+  'bay_gio': '2026-12-10T15:02:10+07:00',
   'canh_bao': <Object>[],
+  'danh_gia_luc': '2026-12-10T15:00:00+07:00',
   'tinh_hinh': {
-    'cap': 0,
-    'tieu_de': 'Trời khô, chưa có cảnh báo nào',
-    'mua_lon_nhat_24h': {'gia_tri': 0, 'khu_vuc': 'Khu vực 1'},
-    'gio_giat_manh_nhat': {'gia_tri': 18, 'khu_vuc': 'Khu vực 6'},
-    'so_diem_nguy_co': 131,
-    'cap_nhat_luc': '2026-12-10T15:00:00+07:00',
+    'cap': {'sat_lo': 0, 'ngap': 0},
+    'rain': {'ten': 'Khu vực 1', 'mm': 0},
+    'gust': {'ten': 'Khu vực 6', 'kmh': 18},
+    'risk': null,
   },
-  'lien_ket_nhanh': [
-    {'ten': 'VRAIN', 'mo_ta': 'Lượng mưa theo thời gian thực', 'url': 'https://vrain.vn'},
-    {'ten': 'Windy', 'mo_ta': 'Bản đồ gió và mưa dự báo', 'url': 'https://www.windy.com'},
-  ],
+  'so_lieu': {'sat_lo': 131, 'lu_quet': 4, 'ngap': 9, 'so_tan': 6},
 };
 
 /// Danh sách dọc đang hiện trên màn hình (các tab khác vẫn dựng nhưng ẩn).
@@ -208,6 +206,10 @@ Future<void> saveArticle(TestEnv env, String slug) async =>
 
 /// "Phản ánh của tôi" như đã gửi 4 phản ánh trong dữ liệu giả: mã, giờ máy chủ nhận, loại.
 List<Map<String, Object?>> fixtureSentReports() => [
-  for (final j in (jsonDecode(File('assets/fixtures/phan_anh.json').readAsStringSync()) as Map)['data'] as List)
-    {'ma': j['ma'], 'gui_luc': j['created_at'], 'loai': j['loai']},
+  for (final j in (jsonDecode(File('assets/fixtures/phan_anh.json').readAsStringSync()) as Map)['items'] as List)
+    {
+      'ma': j['ma'],
+      'gui_luc': j['gui_luc'],
+      'loai': {'khoa': j['loai'], 'ten': j['loai_nhan']},
+    },
 ];

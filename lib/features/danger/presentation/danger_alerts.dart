@@ -6,7 +6,6 @@ import '../../../core/data/providers.dart';
 import '../../../core/data/user_store.dart';
 import '../../../core/platform/alarm.dart';
 import '../../../core/theme/tokens.dart';
-import '../../../core/utils/format.dart';
 import '../../permissions/permission_page.dart' show rootNavigatorKey;
 import '../../warnings/domain/warning.dart';
 import '../data/danger_repository.dart';
@@ -73,7 +72,7 @@ class WarningAlertDialog extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.cardGap),
           Text('${warning.type} · ${warning.areaText}', style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
-          Text('Hiệu lực đến ${hhmmDdmm(warning.validTo)}', style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+          Text(validityText(warning), style: AppText.bodySm.copyWith(color: AppColors.ink2)),
         ],
       ),
       actions: [

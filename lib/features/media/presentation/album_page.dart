@@ -160,8 +160,15 @@ class _PhotoViewerState extends State<PhotoViewer> {
                     widget.photos[i].full,
                     fit: BoxFit.contain,
                     semanticLabel: 'Ảnh ${i + 1} trên $n',
-                    loadingBuilder: (_, child, progress) =>
-                        progress == null ? child : const CircularProgressIndicator(color: AppColors.cham200),
+                    // Biết cỡ ảnh (`rong`, `cao`) thì giữ đúng khung trong lúc tải, ảnh hiện ra không làm nhảy bố cục.
+                    loadingBuilder: (_, child, progress) => progress == null
+                        ? child
+                        : widget.photos[i].aspectRatio == null
+                        ? const CircularProgressIndicator(color: AppColors.cham200)
+                        : AspectRatio(
+                            aspectRatio: widget.photos[i].aspectRatio!,
+                            child: const Center(child: CircularProgressIndicator(color: AppColors.cham200)),
+                          ),
                     errorBuilder: (_, _, _) => Text(
                       'Chưa tải được ảnh. Kiểm tra kết nối mạng.',
                       textAlign: TextAlign.center,

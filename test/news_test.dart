@@ -2,16 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/utils/format.dart';
+import 'package:pcttcuongloi/core/utils/json.dart';
+import 'package:pcttcuongloi/features/news/domain/news.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
-import 'package:pcttcuongloi/features/news/presentation/article_html.dart';
 import 'package:pcttcuongloi/features/news/presentation/news_card.dart';
 import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
 
 import 'support/fakes.dart';
 import 'support/harness.dart';
 
-const emptyNews = {'data': <Object>[], 'trang': 1, 'so_trang': 1, 'tong': 0};
+const emptyNews = {'items': <Object>[], 'trang': 1, 'so_trang': 1, 'tong': 0};
 
 Future<void> openArticle(WidgetTester tester, String title) async {
   await scrollTo(tester, find.text(title).first);
@@ -35,41 +36,58 @@ void main() {
       expect(ddmmyyyy(DateTime(2026, 12, 8)), '08/12/2026');
     });
 
-    test('văn bản để nghe: mỗi khối một đoạn, bỏ thẻ', () {
-      expect(htmlParagraphs('<p>Một <b>hai</b></p>\n<ul><li>Ba</li><li>Bốn</li></ul><h3>Năm</h3>'), [
-        'Một hai',
-        'Ba',
-        'Bốn',
-        'Năm',
-      ]);
+    test('kiểu MIME của tệp đính kèm ra nhãn ngắn; kiểu lạ lấy đuôi tệp', () {
+      expect(fileTypeLabel('application/pdf', 'https://x/a.pdf'), 'PDF');
+      expect(
+        fileTypeLabel('application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'https://x/a'),
+        'DOCX',
+      );
+      expect(fileTypeLabel('application/x-la', 'https://x/b.odt?tai=1'), 'ODT');
+      expect(fileTypeLabel(null, 'https://x/khong-duoi'), 'Tệp');
     });
 
-    testWidgets('HTML: đoạn, danh sách có số, liên kết bấm được', (tester) async {
-      Uri? opened;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ArticleHtml(
-              html: '<p>Đầu <a href="https://vrain.vn">VRAIN</a></p><ol><li>Một</li><li>Hai</li></ol>',
-              style: const TextStyle(fontSize: 16),
-              onLink: (u) => opened = u,
-            ),
-          ),
-        ),
-      );
-      expect(find.text('1.'), findsOneWidget);
-      expect(find.text('Hai'), findsOneWidget);
-      await tester.tapOnText(find.textRange.ofSubstring('VRAIN'));
-      expect(opened, Uri.parse('https://vrain.vn'));
+    test('nhãn "Mới": đăng trong 48 giờ so với giờ máy chủ (header Date), không theo đồng hồ máy', () {
+      final server = DateTime.utc(2026, 12, 10, 7, 16); // 14:16 giờ Việt Nam
+      expect(isNewAt(DateTime.utc(2026, 12, 8, 7, 30), server), isTrue); // 47 giờ 46 phút
+      expect(isNewAt(DateTime.utc(2026, 12, 8, 7, 0), server), isFalse); // 48 giờ 16 phút
+      expect(isNewAt(DateTime.utc(2026, 12, 11), server), isFalse); // giờ đăng sau giờ máy chủ
+      final page = NewsPage.fromJson({
+        'items': [
+          {
+            'slug': 'a',
+            'tieu_de': 'A',
+            'chuyen_muc': 'du-bao',
+            'chuyen_muc_nhan': 'Dự báo',
+            'xuat_ban_luc': '2026-12-09T08:00:00+07:00',
+            'anh': 'https://x/a.jpg',
+            'anh_nho': null,
+          },
+        ],
+        'trang': 1,
+        'so_trang': 1,
+        'tong': 1,
+        serverDateKey: server.toIso8601String(),
+      });
+      expect(page.items.single.isNew, isTrue);
+      expect(page.items.single.thumb, 'https://x/a.jpg'); // không có ảnh nhỏ thì dùng ảnh lớn
+      // Không biết giờ máy chủ (không có header Date) thì không gắn nhãn.
+      final item = {
+        'slug': 'a',
+        'tieu_de': 'A',
+        'chuyen_muc': 'du-bao',
+        'xuat_ban_luc': '2026-12-09T08:00:00+07:00',
+        'anh': 'https://x/a.jpg',
+      };
+      expect(NewsItem.fromJson(item).isNew, isFalse);
     });
   });
 
-  testWidgets('Tin, Tất cả: bản tin đang hiệu lực đứng đầu (cấp cao trước), rồi thẻ tin', (tester) async {
+  testWidgets('Tin, Tất cả: bản tin đang hiệu lực đứng đầu (thứ tự máy chủ), rồi thẻ tin', (tester) async {
     phone(tester);
     await pumpApp(tester, TestEnv());
     await openTab(tester, 'Tin');
     final cards = tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id);
-    expect(cards, [12, 11]); // bản đã thu hồi không có ở Tất cả
+    expect(cards, [12, 11]); // bản đã thu hồi, bản chưa hiệu lực không có ở Tất cả
     expect(find.text('Toàn xã · Hiệu lực đến 18:00 18/12'), findsOneWidget);
     expect(find.byType(NewsCard), findsWidgets);
   });
@@ -91,21 +109,23 @@ void main() {
     await openTab(tester, 'Tin');
     await tester.tap(find.widgetWithText(AppChip, 'Cảnh báo'));
     await tester.pumpAndSettle();
-    expect(tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id), contains(10));
+    // Mọi bản tin theo thứ tự máy chủ, cả bản chưa tới giờ hiệu lực (nhãn trung tính "Hiệu lực từ").
+    expect(tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id), [12, 11, 13, 10, 9]);
+    expect(find.text('Khu vực 5, Khu vực 6 · Hiệu lực từ 18:00 11/12'), findsOneWidget);
     await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo'));
     await tester.pumpAndSettle();
     expect(find.text('Văn bản chỉ đạo sẽ được đăng tại đây.'), findsOneWidget);
   });
 
-  testWidgets('Tìm tin: lọc theo chữ, không dấu cũng tìm được; không có kết quả thì nói rõ', (tester) async {
+  testWidgets('Tìm tin: lọc theo chữ (máy chủ tìm phân biệt dấu); không có kết quả thì nói rõ', (tester) async {
     phone(tester);
     final env = TestEnv();
     await pumpApp(tester, env);
     await openTab(tester, 'Tin');
-    await tester.enterText(find.byType(TextField), 'sat lo');
+    await tester.enterText(find.byType(TextField), 'sạt lở');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(env.api.calls.last, contains('q=sat lo'));
+    expect(env.api.calls.last, contains('q=sạt lở'));
     expect(find.textContaining('sạt lở'), findsWidgets);
     expect(find.textContaining('rét hại', findRichText: true), findsNothing);
     await tester.enterText(find.byType(TextField), 'xyzxyz');
@@ -120,7 +140,8 @@ void main() {
     await pumpApp(tester, env);
     await openTab(tester, 'Tin');
     await openArticle(tester, 'Bản tin dự báo thời tiết 3 ngày tới cho xã Cường Lợi');
-    expect(find.text('Đăng 14:30, 08/12/2026 · 156 lượt xem'), findsOneWidget);
+    expect(find.text('Đăng 14:30, 08/12/2026'), findsOneWidget); // máy chủ không có lượt xem
+    expect(find.textContaining('Ngày 09/12: nhiều mây'), findsOneWidget); // đoạn văn thuần (doan_van)
     await scrollTo(tester, find.text('PDF · 245 KB · mở bằng trình xem của máy'));
 
     await tester.tap(find.text('Chia sẻ'));
@@ -147,21 +168,18 @@ void main() {
     expect(find.byType(WarningCard), findsWidgets);
   });
 
-  testWidgets('Chi tiết bản tin cảnh báo: cấp, hiệu lực, thôn của bạn đứng đầu, khuyến cáo đánh số', (tester) async {
+  testWidgets('Chi tiết bản tin cảnh báo: cấp, hiệu lực, toàn xã, khuyến cáo đánh số', (tester) async {
     phone(tester);
     final env = TestEnv();
-    await env.user.write(UserKey.hamlet, 3);
     await pumpApp(tester, env);
     await openTab(tester, 'Tin');
-    await tester.tap(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi'));
+    await tester.tap(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi').first);
     await tester.pumpAndSettle();
     expect(find.text('Cấp 2 - Nguy cơ cao'), findsOneWidget);
     expect(find.text('Đang hiệu lực'), findsOneWidget);
     expect(find.text('Từ 18:00 08/12 đến 18:00 18/12'), findsOneWidget);
     expect(find.text('Phát lúc 11:30, 08/12 · UBND xã Cường Lợi'), findsOneWidget);
-    final mine = tester.getTopLeft(find.text('Khu vực 3 - thôn của bạn'));
-    final first = tester.getTopLeft(find.text('Khu vực 1'));
-    expect(mine.dy < first.dy || (mine.dy == first.dy && mine.dx < first.dx), isTrue);
+    expect(find.text('Toàn xã'), findsOneWidget); // khu_vuc rỗng
     await scrollTo(tester, find.text('4'));
     expect(find.text('Theo dõi bản tin trên app và loa truyền thanh của xã.'), findsOneWidget);
 
@@ -171,6 +189,20 @@ void main() {
     await tester.tap(find.text('Xem trên bản đồ'));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(AppHeader)).height, 48 + 24); // đã sang tab Bản đồ
+  });
+
+  testWidgets('Chi tiết bản tin: khu vực (tên điểm đo) của thôn người dùng đứng đầu', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    // Khuổi Củng: điểm đo gần tâm xóm nhất là Khu vực 5 (chưa có khu_vuc_cua_thon).
+    await env.user.write(UserKey.hamlet, '[MẪU] Xóm Mẫu Khuổi Củng');
+    await pumpApp(tester, env);
+    await openTab(tester, 'Tin');
+    await tester.tap(find.text('Cảnh báo mưa lớn cục bộ ở Khu vực 4, 5, 6').first);
+    await tester.pumpAndSettle();
+    final mine = tester.getTopLeft(find.text('Khu vực 5 - khu vực của bạn'));
+    final first = tester.getTopLeft(find.text('Khu vực 4'));
+    expect(mine.dy < first.dy || (mine.dy == first.dy && mine.dx < first.dx), isTrue);
   });
 
   testWidgets('Bản tin đã thu hồi: ghi giờ thu hồi, nội dung vẫn đọc được', (tester) async {
@@ -194,10 +226,10 @@ void main() {
     await pumpApp(tester, TestEnv());
     await tester.tap(find.text('Xem'));
     await tester.pumpAndSettle();
-    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi'), findsOneWidget);
+    expect(find.text('Phát lúc 11:30, 08/12 · UBND xã Cường Lợi'), findsOneWidget); // chi tiết bản tin rét hại
     await openTab(tester, 'Trang chủ');
     await openArticle(tester, 'UBND xã chỉ đạo phòng, chống rét cho người và gia súc');
-    expect(find.textContaining('lượt xem'), findsOneWidget);
+    expect(find.textContaining('Đăng 11:20'), findsOneWidget);
   });
 
   testWidgets('Cẩm nang: bài đã mở được lưu, gom vào "Đọc được khi mất mạng", mở được khi mất mạng', (tester) async {
@@ -217,7 +249,7 @@ void main() {
 
     env.api.offline = true;
     await openArticle(tester, 'Cách chăm sóc trâu bò trong những ngày rét đậm, rét hại');
-    expect(find.textContaining('lượt xem'), findsOneWidget);
+    expect(find.textContaining('Đăng '), findsOneWidget);
   });
 
   for (final (name, open) in <(String, Future<void> Function(WidgetTester))>[

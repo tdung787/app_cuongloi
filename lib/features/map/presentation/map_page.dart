@@ -15,7 +15,6 @@ import '../../../core/widgets/app_chip.dart';
 import '../../danger/data/danger_repository.dart';
 import '../../danger/presentation/danger_strip.dart';
 import '../../../core/widgets/app_snackbar.dart';
-import '../../catalog/data/catalog_repository.dart';
 import '../data/forecast_repository.dart';
 import '../data/map_prefs.dart';
 import '../data/map_repository.dart';
@@ -213,7 +212,6 @@ class _MapPageState extends ConsumerState<MapPage> {
     final pointsAsync = ref.watch(mapPointsProvider);
     final borderLayer = ref.watch(layerGeojsonProvider('ranh-gioi'));
     final xom = prefs.shows(FeatureLayer.hamlets) ? ref.watch(layerGeojsonProvider('xom')).value?.data : null;
-    final catalog = ref.watch(catalogProvider).value?.data;
     final location = ref.watch(userLocationProvider).value;
     final user = location is LocationFound ? location.position : null;
     final danger = ref.watch(dangerProvider);
@@ -252,7 +250,6 @@ class _MapPageState extends ConsumerState<MapPage> {
       _shownGrid = null;
     }
 
-    final hamletNames = {for (final h in catalog?.hamlets ?? const []) h.id: h.name};
     final scene = MapScene(
       extent: _keep('extent', mapIndex.value?.data, () {
         final e = mapIndex.value?.data.extent;
@@ -265,14 +262,12 @@ class _MapPageState extends ConsumerState<MapPage> {
             ...ringsOf((f as Map)['geometry'] as Map<String, Object?>?),
         ];
       }),
-      hamlets: _keep('hamlets', (xom, catalog), () {
+      hamlets: _keep('hamlets', xom, () {
         return [
           for (final f in (xom?['features'] as List?) ?? const [])
             if (ringsOf((f as Map)['geometry'] as Map<String, Object?>?) case final rings when rings.isNotEmpty)
-              HamletShape(
-                hamletNames[(f['properties'] as Map?)?['id']] ?? ((f['properties'] as Map?)?['ten'] as String? ?? ''),
-                rings,
-              ),
+              // Tên thôn: thuộc tính `ten` của lớp xom, trùng tên thôn trong danh mục.
+              HamletShape((f['properties'] as Map?)?['ten'] as String? ?? '', rings),
         ];
       }),
       points: _keep('points', (pointsAsync.value, prefs.hidden), () {

@@ -1,4 +1,8 @@
+import 'dart:io' show HttpDate, HttpException;
+
 import 'package:dio/dio.dart';
+
+import '../utils/json.dart';
 
 import 'error_log.dart';
 import 'json_api.dart';
@@ -27,11 +31,11 @@ class HttpJsonApi implements JsonApi {
       _send(() => dio.get<Object?>(path, queryParameters: query), waitOnLimit: !interactive);
 
   @override
-  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) => _send(
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers, Duration? timeout}) => _send(
     () => dio.post<Object?>(
       path,
       data: data,
-      options: Options(headers: headers),
+      options: Options(headers: headers, receiveTimeout: timeout),
     ),
     waitOnLimit: false,
   );
@@ -39,7 +43,8 @@ class HttpJsonApi implements JsonApi {
   Future<Object?> _send(Future<Response<Object?>> Function() call, {required bool waitOnLimit}) async {
     for (var attempt = 0; ; attempt++) {
       try {
-        return (await call()).data;
+        final res = await call();
+        return withServerDate(res.data, _date(res.headers.value('date')));
       } on DioException catch (e) {
         final res = e.response;
         if (waitOnLimit && res?.statusCode == 429 && attempt < _maxRetries) {
@@ -52,6 +57,16 @@ class HttpJsonApi implements JsonApi {
         }
         throw error;
       }
+    }
+  }
+
+  static DateTime? _date(String? header) {
+    try {
+      return header == null ? null : HttpDate.parse(header);
+    } on FormatException catch (_) {
+      return null;
+    } on HttpException catch (_) {
+      return null;
     }
   }
 

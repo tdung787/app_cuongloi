@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/data/cached_loader.dart';
+import '../../../core/data/providers.dart';
+import '../../../core/network/json_api.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_segmented.dart';
@@ -20,7 +22,10 @@ import 'media_widgets.dart';
 Future<bool> openYoutube(String id) =>
     launchUrl(Uri.https('www.youtube.com', '/watch', {'v': id}), mode: LaunchMode.externalApplication);
 
-/// Ảnh và video (mục 14, ảnh 33 và 35): hai thẻ Ảnh, Video.
+/// Còn chừng này điểm ảnh tới cuối danh sách thì tải trang kế.
+const _loadAhead = 600.0;
+
+/// Ảnh và video (mục 14, ảnh 33 và 35): hai thẻ Ảnh, Video. Có phân trang: tải tiếp khi `trang < so_trang`.
 class MediaPage extends ConsumerStatefulWidget {
   const MediaPage({super.key, this.videos = false});
 
@@ -33,34 +38,77 @@ class MediaPage extends ConsumerStatefulWidget {
 
 class _MediaPageState extends ConsumerState<MediaPage> {
   late int _tab = widget.videos ? 1 : 0;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Trang sau đã tải của từng thẻ, theo trang đầu đang hiện (tải lại trang đầu thì bỏ).
+  final _more = <int, ({Object first, List<Object> items, Paged<Object> last})>{};
+  bool _loading = false;
+  bool _failed = false;
+
+  /// Gần cuối danh sách: tải trang kế khi `trang < so_trang`.
+  Future<void> _loadMore(int tab, Paged<Object> first) async {
+    final last = _more[tab]?.first == first ? _more[tab]!.last : first;
+    if (_loading || !last.hasMore) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final loader = ref.read(cachedLoaderProvider);
+      final Paged<Object> page = tab == 0
+          ? await fetchMediaPage(loader, '/api/thu-vien-anh', last.page + 1, Album.fromJson)
+          : await fetchMediaPage(loader, '/api/video', last.page + 1, Video.fromJson);
+      if (!mounted) return;
+      final had = _more[tab]?.first == first ? _more[tab]!.items : const <Object>[];
+      _more[tab] = (first: first, items: [...had, ...page.items], last: page);
+    } on ApiException {
+      _failed = true;
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final albums = _tab == 0 ? ref.watch(albumsProvider) : null;
-    final videos = _tab == 1 ? ref.watch(videosProvider) : null;
-    final AsyncValue<Cached<List<Object>>> current = albums ?? videos!;
+    final AsyncValue<Cached<Paged<Object>>> current = _tab == 0 ? ref.watch(albumsProvider) : ref.watch(videosProvider);
     final data = current.value;
+    final first = data?.data;
+    final more = first != null && _more[_tab]?.first == first ? _more[_tab]! : null;
+    final items = [...?first?.items, ...?more?.items];
+    final hasMore = (more?.last ?? first)?.hasMore ?? false;
 
     Future<void> refresh() =>
         _tab == 0 ? ref.read(albumsProvider.notifier).refresh() : ref.read(videosProvider.notifier).refresh();
 
     Widget body;
     if (data != null) {
-      if (data.data.isEmpty) {
+      if (items.isEmpty) {
         body = EmptyState(
           _tab == 0 ? 'Chưa có album ảnh nào.' : 'Chưa có video nào.',
           icon: _tab == 0 ? LucideIcons.images : LucideIcons.video,
         );
-      } else if (_tab == 0) {
-        body = _AlbumGrid(albums: albums!.value!.data);
       } else {
         body = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final v in videos!.value!.data)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.cardGap),
-                child: _VideoCard(video: v),
-              ),
+            if (_tab == 0)
+              _AlbumGrid(albums: items.cast<Album>())
+            else
+              for (final v in items.cast<Video>())
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.cardGap),
+                  child: _VideoCard(video: v),
+                ),
+            if (_failed)
+              ErrorRetry(message: 'Chưa tải thêm được. Kiểm tra kết nối mạng.', onRetry: () => _loadMore(_tab, first!))
+            else if (hasMore)
+              _tab == 0 ? const _AlbumGridSkeleton() : const _VideoSkeleton(),
           ],
         );
       }
@@ -70,36 +118,53 @@ class _MediaPageState extends ConsumerState<MediaPage> {
       body = _tab == 0 ? const _AlbumGridSkeleton() : const _VideoSkeleton();
     }
 
-    return RefreshIndicator(
-      onRefresh: refresh,
-      color: AppColors.primary,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpace.section),
-        children: [
-          if (data?.offline ?? false)
+    // Danh sách vừa dựng còn ngắn (chưa cuộn tới được ngưỡng): xét sau khung hình đầu, không chờ người dùng cuộn.
+    if (first != null && hasMore && !_loading && !_failed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients && _scroll.position.extentAfter < _loadAhead) _loadMore(_tab, first);
+      });
+    }
+
+    // Cuộn gần cuối: tải trang kế.
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.axis == Axis.vertical && n.metrics.extentAfter < _loadAhead) {
+          if (first != null && hasMore && !_failed) _loadMore(_tab, first);
+        }
+        return false;
+      },
+      child: RefreshIndicator(
+        onRefresh: refresh,
+        color: AppColors.primary,
+        child: ListView(
+          controller: _scroll,
+          padding: const EdgeInsets.only(bottom: AppSpace.section),
+          children: [
+            if (data?.offline ?? false)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, 0),
+                child: OfflineBanner(dataTime: data!.savedAt),
+              ),
+            const BackLink(label: 'Thêm', fallback: '/them'),
             Padding(
               padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, 0),
-              child: OfflineBanner(dataTime: data!.savedAt),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(header: true, child: Text('Ảnh và video', style: AppText.h1)),
+                  const SizedBox(height: AppSpace.cardGap),
+                  AppSegmented(
+                    options: const ['Ảnh', 'Video'],
+                    selected: _tab,
+                    onChanged: (i) => setState(() => _tab = i),
+                  ),
+                  const SizedBox(height: AppSpace.cardGap),
+                  body,
+                ],
+              ),
             ),
-          const BackLink(label: 'Thêm', fallback: '/them'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(header: true, child: Text('Ảnh và video', style: AppText.h1)),
-                const SizedBox(height: AppSpace.cardGap),
-                AppSegmented(
-                  options: const ['Ảnh', 'Video'],
-                  selected: _tab,
-                  onChanged: (i) => setState(() => _tab = i),
-                ),
-                const SizedBox(height: AppSpace.cardGap),
-                body,
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

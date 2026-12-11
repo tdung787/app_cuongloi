@@ -1,7 +1,7 @@
 # PCTT Cường Lợi
 
 App điện thoại cho người dân xã Cường Lợi: cảnh báo thiên tai, thời tiết, bản đồ nguy cơ, tin tức, phản ánh.
-Đặc tả ở `docs/dac-ta.md`, hợp đồng API ở `docs/api-hop-dong.md`.
+Đặc tả ở `docs/dac-ta.md`. API của máy chủ ở `docs/api-may-chu.md`, đối chiếu với app ở `docs/doi-chieu-api.md` (`docs/api-hop-dong.md` chỉ còn để tham khảo).
 
 ## Khoá Google Maps
 

@@ -12,6 +12,7 @@ import '../../../core/widgets/app_snackbar.dart';
 import '../../emergency/emergency_sheet.dart' show dialNumber;
 import '../../home/presentation/situation_card.dart' show openDirections;
 import '../../map/data/shelter_repository.dart';
+import '../../warnings/domain/warning.dart';
 import '../domain/danger.dart';
 import 'danger_strip.dart' show pointPhrase;
 
@@ -125,7 +126,7 @@ class _EmergencyAlertPageState extends ConsumerState<EmergencyAlertPage> {
                       ),
                       const SizedBox(height: AppSpace.xs),
                       Text(
-                        'Hiệu lực từ ${hhmmDdmm(w.validFrom)} đến ${hhmmDdmm(w.validTo)}',
+                        'Hiệu lực: ${validityText(w).replaceRange(0, 1, validityText(w)[0].toLowerCase())}',
                         style: AppText.body.copyWith(color: fg),
                       ),
                       if (steps.isNotEmpty) ...[

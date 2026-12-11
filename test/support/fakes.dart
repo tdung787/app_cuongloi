@@ -36,6 +36,7 @@ class FakeApi implements JsonApi {
   ApiException? error;
   int calls = 0;
   Map<String, String>? lastHeaders;
+  Duration? lastTimeout;
 
   @override
   Future<Object?> get(String path, {Map<String, String>? query, bool interactive = false}) async {
@@ -45,8 +46,9 @@ class FakeApi implements JsonApi {
   }
 
   @override
-  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) {
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers, Duration? timeout}) {
     lastHeaders = headers;
+    lastTimeout = timeout;
     return get(path);
   }
 }
@@ -190,6 +192,11 @@ class RecordedApi implements JsonApi {
     );
     if (hang) return (_pending..add(Completer<Object?>())).last.future;
     if (offline) throw const ApiException(ApiErrorKind.offline);
+    // Khoá có tham số (`/api/video?trang=2`) đứng trước khoá chỉ có đường dẫn.
+    final withQuery = query == null || query.isEmpty
+        ? null
+        : '$path?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}';
+    if (withQuery != null && overrides.containsKey(withQuery)) return overrides[withQuery];
     if (overrides.containsKey(path)) return overrides[path];
     final layer = RegExp(r'^/api/ban-do/lop/(.+)\.geojson$').firstMatch(path);
     final values = RegExp(r'^/api/ban-do/du-bao/(gio|ngay|tuan)/(\d+)\.json$').firstMatch(path);
@@ -209,7 +216,7 @@ class RecordedApi implements JsonApi {
   }
 
   @override
-  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) async {
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers, Duration? timeout}) async {
     postKeys.add(headers?['Idempotency-Key']);
     postBodies.add(data);
     if (offline) throw const ApiException(ApiErrorKind.offline);

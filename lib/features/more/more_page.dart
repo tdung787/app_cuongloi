@@ -92,9 +92,7 @@ class MyHamletRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = ref.watch(myHamletProvider).value;
-    final hamlets = ref.watch(catalogProvider).value?.data.hamlets ?? const [];
-    final name = hamlets.where((h) => h.id == id).firstOrNull?.name;
+    final name = ref.watch(myHamletProvider).value;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.card, AppSpace.gap, AppSpace.cardGap, AppSpace.gap),
       child: Row(

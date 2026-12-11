@@ -1,52 +1,48 @@
 {
- "data": [
+ "items": [
   {
    "ma": "B9NF3VDA",
-   "loai": {
-    "khoa": "duong-chia-cat",
-    "ten": "Đường bị chia cắt"
-   },
-   "trang_thai": "da-tiep-nhan",
-   "created_at": "2026-12-08T07:40:00+07:00",
-   "xu_ly_luc": null,
-   "tra_loi": null,
-   "vi_tri_mo_ta": "Ngầm tràn đầu Khu vực 5"
+   "loai": "duong-chia-cat",
+   "loai_nhan": "Đường bị chia cắt",
+   "trang_thai": "moi",
+   "trang_thai_nhan": "Đã tiếp nhận",
+   "vi_tri_mo_ta": "Ngầm tràn đầu Khu vực 5",
+   "gui_luc": "2026-12-08T07:40:00+07:00",
+   "cap_nhat_luc": null,
+   "tra_loi": null
   },
   {
    "ma": "H4TR8WZC",
-   "loai": {
-    "khoa": "cay-do-dien-dut",
-    "ten": "Cây đổ điện đứt"
-   },
+   "loai": "cay-do-dien-dut",
+   "loai_nhan": "Cây đổ điện đứt",
    "trang_thai": "dang-xu-ly",
-   "created_at": "2026-12-07T18:05:00+07:00",
-   "xu_ly_luc": "2026-12-08T08:15:00+07:00",
-   "tra_loi": "Xã đã báo điện lực, đội sửa chữa sẽ tới trong ngày.",
-   "vi_tri_mo_ta": "Khu vực 1, gần nhà văn hoá"
+   "trang_thai_nhan": "Đang xử lý",
+   "vi_tri_mo_ta": "Khu vực 1, gần nhà văn hoá",
+   "gui_luc": "2026-12-07T18:05:00+07:00",
+   "cap_nhat_luc": "2026-12-08T08:15:00+07:00",
+   "tra_loi": "Xã đã báo điện lực, đội sửa chữa sẽ tới trong ngày."
   },
   {
    "ma": "K7P2QX9M",
-   "loai": {
-    "khoa": "cay-do-dien-dut",
-    "ten": "Cây đổ điện đứt"
-   },
+   "loai": "cay-do-dien-dut",
+   "loai_nhan": "Cây đổ điện đứt",
    "trang_thai": "da-xu-ly",
-   "created_at": "2026-12-05T09:12:00+07:00",
-   "xu_ly_luc": "2026-12-07T16:40:00+07:00",
-   "tra_loi": "Điện lực đã nối lại đường dây. Tổ công tác xã đã dọn cây đổ, đường liên xóm đi lại bình thường.",
-   "vi_tri_mo_ta": "Khu vực 2 · đường liên xóm, gần cầu tràn"
+   "trang_thai_nhan": "Đã xử lý",
+   "vi_tri_mo_ta": "Khu vực 2 · đường liên xóm, gần cầu tràn",
+   "gui_luc": "2026-12-05T09:12:00+07:00",
+   "cap_nhat_luc": "2026-12-07T16:40:00+07:00",
+   "tra_loi": "Điện lực đã nối lại đường dây. Tổ công tác xã đã dọn cây đổ, đường liên xóm đi lại bình thường."
   },
   {
    "ma": "M2XK7RQE",
-   "loai": {
-    "khoa": "khac",
-    "ten": "Khác"
-   },
-   "trang_thai": "khong-xu-ly",
-   "created_at": "2026-11-20T10:30:00+07:00",
-   "xu_ly_luc": "2026-11-21T09:00:00+07:00",
-   "tra_loi": "Sự việc không thuộc phạm vi phòng chống thiên tai. Đề nghị liên hệ trưởng xóm.",
-   "vi_tri_mo_ta": null
+   "loai": "khac",
+   "loai_nhan": "Khác",
+   "trang_thai": "tu-choi",
+   "trang_thai_nhan": "Không xử lý",
+   "vi_tri_mo_ta": null,
+   "gui_luc": "2026-11-20T10:30:00+07:00",
+   "cap_nhat_luc": "2026-11-21T09:00:00+07:00",
+   "tra_loi": "Sự việc không thuộc phạm vi phòng chống thiên tai. Đề nghị liên hệ trưởng xóm."
   }
  ]
 }

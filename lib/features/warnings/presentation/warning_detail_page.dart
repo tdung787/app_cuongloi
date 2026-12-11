@@ -15,10 +15,6 @@ import '../../catalog/data/catalog_repository.dart';
 import '../data/warning_repository.dart';
 import '../domain/warning.dart';
 
-/// "Từ 18:00 08/12 đến 18:00 18/12".
-String validityText(Warning w) =>
-    'Từ ${hhmm(w.validFrom)} ${ddmm(w.validFrom)} đến ${hhmm(w.validTo)} ${ddmm(w.validTo)}';
-
 /// Chữ gửi qua bảng chia sẻ: đủ để đọc trong tin nhắn mà không cần mở app.
 String warningShareText(Warning w) => [
   '${w.level.label}: ${w.title}',
@@ -39,8 +35,8 @@ class WarningDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warnings = ref.watch(warningsProvider);
-    final myHamlet = ref.watch(myHamletProvider).value;
-    final list = warnings.value?.data;
+    final myArea = ref.watch(myAreaProvider).value;
+    final list = warnings.value?.data.items;
     final w = list?.where((w) => w.id == id).firstOrNull;
     const back = BackLink(label: 'Tin và cảnh báo', fallback: '/tin-tuc');
 
@@ -71,7 +67,7 @@ class WarningDetailPage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppSpace.section),
               children: [
-                if (offline) OfflineBanner(dataTime: warnings.value!.savedAt),
+                if (offline) OfflineBanner(dataTime: warnings.value!.data.serverNow ?? warnings.value!.savedAt),
                 back,
                 _LevelBand(w),
                 Padding(
@@ -85,7 +81,7 @@ class WarningDetailPage extends ConsumerWidget {
                       const SizedBox(height: AppSpace.card),
                       Text('Khu vực', style: AppText.fieldLabel.copyWith(color: AppColors.ink2)),
                       const SizedBox(height: AppSpace.gap),
-                      _Areas(w, myHamlet: myHamlet),
+                      _Areas(w, myArea: myArea),
                       const SizedBox(height: AppSpace.card),
                       _Advice(w),
                       const SizedBox(height: AppSpace.section),
@@ -241,17 +237,18 @@ class _Validity extends StatelessWidget {
   );
 }
 
-/// Chip tên thôn; thôn của người dùng đứng đầu, tô nền cap-N-soft.
+/// Chip tên khu vực (điểm đo thời tiết); khu vực của thôn người dùng đứng đầu, tô nền cap-N-soft.
+/// Bản tin toàn xã: một chip "Toàn xã".
 class _Areas extends StatelessWidget {
-  const _Areas(this.w, {required this.myHamlet});
+  const _Areas(this.w, {required this.myArea});
 
   final Warning w;
-  final int? myHamlet;
+  final String? myArea;
 
   @override
   Widget build(BuildContext context) {
-    final mine = w.areas.where((a) => a.id == myHamlet);
-    final others = w.areas.where((a) => a.id != myHamlet);
+    final mine = w.areas.where((a) => a == myArea);
+    final others = w.wholeCommune ? const ['Toàn xã'] : w.areas.where((a) => a != myArea);
     final active = w.status == WarningStatus.active;
     Widget chip(String text, {bool highlight = false}) => Container(
       constraints: const BoxConstraints(minHeight: AppSize.controlSm),
@@ -278,8 +275,8 @@ class _Areas extends StatelessWidget {
       spacing: AppSpace.gap,
       runSpacing: AppSpace.gap,
       children: [
-        for (final a in mine) chip('${a.name} - thôn của bạn', highlight: active),
-        for (final a in others) chip(a.name),
+        for (final a in mine) chip('$a - khu vực của bạn', highlight: active),
+        for (final a in others) chip(a),
       ],
     );
   }

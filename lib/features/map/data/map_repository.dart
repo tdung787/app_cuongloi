@@ -5,8 +5,7 @@ import '../../../core/data/cached_loader.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/network/json_api.dart';
 import '../../../core/utils/json.dart';
-import '../../catalog/data/catalog_repository.dart';
-import '../../catalog/domain/hamlet_area.dart';
+import '../../catalog/domain/areas.dart';
 import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import '../domain/risk.dart';
@@ -69,14 +68,13 @@ final mapPointsProvider = FutureProvider<List<MapPoint>>((ref) async {
   return out;
 });
 
-/// Tên thôn chứa từng điểm (khoá [MapPoint.key]), theo ranh giới lớp `xom` và tên trong danh mục.
+/// Tên thôn chứa từng điểm (khoá [MapPoint.key]), theo ranh giới và thuộc tính `ten` của lớp `xom`.
 /// Lớp `xom` còn vùng mẫu nên phần lớn điểm chưa có thôn; khi đó dòng phụ chỉ có mô tả vị trí.
 final pointHamletsProvider = Provider<Map<String, String>>((ref) {
   final xom = ref.watch(layerGeojsonProvider('xom')).value?.data;
-  final names = {for (final h in ref.watch(catalogProvider).value?.data.hamlets ?? const []) h.id: h.name};
   final points = ref.watch(mapPointsProvider).value;
-  if (xom == null || points == null || names.isEmpty) return const {};
-  return {for (final p in points) p.key: ?names[hamletIdAt(xom, p.position)]};
+  if (xom == null || points == null) return const {};
+  return {for (final p in points) p.key: ?hamletNameAt(xom, p.position)};
 });
 
 /// Tải các lớp [offlineLayers] còn thiếu hoặc đã đổi version vào bộ nhớ đệm. Chỉ ghi đĩa, không giữ trong RAM.

@@ -9,7 +9,7 @@ import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/about/about_page.dart';
-import 'package:pcttcuongloi/features/catalog/domain/hamlet_area.dart';
+import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
 import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 
@@ -19,6 +19,10 @@ import 'support/harness.dart';
 
 /// Trong vùng thôn 2 của lớp `xom` ghi từ máy chủ (test/data/xom.geojson).
 const inHamlet2 = (lat: 22.32, lon: 106.18);
+
+/// Thôn trong danh mục giả, trùng tên vùng (id 2) của lớp xom.geojson; Khuổi Củng là vùng id 3.
+const naPai = '[MẪU] Xóm Mẫu Nà Pài';
+const khuoiCung = '[MẪU] Xóm Mẫu Khuổi Củng';
 
 Map<Object?, Object?> settingsOf(TestEnv env) => env.user.values[UserKey.settings]! as Map;
 
@@ -30,7 +34,7 @@ void main() {
 
   group('thôn chứa vị trí', () {
     Map<String, Object?> square(int id, double x, double y, {List<List<double>>? hole}) => {
-      'properties': {'id': id},
+      'properties': {'id': id, 'ten': 'Xóm $id'},
       'geometry': {
         'type': 'Polygon',
         'coordinates': [
@@ -62,7 +66,7 @@ void main() {
             ],
           ),
           {
-            'properties': {'id': 2},
+            'properties': {'id': 2, 'ten': 'Xóm 2'},
             'geometry': {
               'type': 'MultiPolygon',
               'coordinates': [
@@ -73,10 +77,11 @@ void main() {
           },
         ],
       };
-      expect(hamletIdAt(g, (lat: 0.2, lon: 0.2)), 1);
-      expect(hamletIdAt(g, (lat: 0.5, lon: 0.5)), isNull, reason: 'trong lỗ');
-      expect(hamletIdAt(g, (lat: 8.5, lon: 8.5)), 2);
-      expect(hamletIdAt(g, (lat: 3, lon: 3)), isNull);
+      // Xóm theo tên (`ten`), không theo id.
+      expect(hamletNameAt(g, (lat: 0.2, lon: 0.2)), 'Xóm 1');
+      expect(hamletNameAt(g, (lat: 0.5, lon: 0.5)), isNull, reason: 'trong lỗ');
+      expect(hamletNameAt(g, (lat: 8.5, lon: 8.5)), 'Xóm 2');
+      expect(hamletNameAt(g, (lat: 3, lon: 3)), isNull);
     });
   });
 
@@ -95,7 +100,7 @@ void main() {
       expect(find.byType(AppTabBar), findsNothing);
       expect(button('Tiếp tục').onPressed, isNull, reason: 'chưa chọn thôn');
 
-      await tester.tap(find.text('Khu vực 2'));
+      await tester.tap(find.text(naPai));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tiếp tục'));
       await tester.pumpAndSettle();
@@ -107,9 +112,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(env.location.requests, 1);
       expect(find.byType(AppTabBar), findsOneWidget, reason: 'xong thì vào Trang chủ');
-      expect(env.user.values[UserKey.hamlet], 2);
+      expect(env.user.values[UserKey.hamlet], naPai, reason: 'lưu thôn theo tên');
       expect(settingsOf(env)['da_mo_lan_dau'], isTrue);
-      expect(settingsOf(env)['diem_thoi_tiet'], 10, reason: 'thôn là điểm thời tiết mặc định');
+      // Chưa có khu_vuc_cua_thon: điểm đo gần tâm xóm nhất (Khu vực 3, id 11) là điểm thời tiết mặc định.
+      expect(settingsOf(env)['diem_thoi_tiet'], 11, reason: 'thôn là điểm thời tiết mặc định');
       expect(await isFirstRun(env.user), isFalse);
     });
 
@@ -126,7 +132,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bước 2/2'), findsNothing);
       expect(find.byType(AppTabBar), findsOneWidget);
-      expect(env.user.values[UserKey.hamlet], 2);
+      expect(env.user.values[UserKey.hamlet], naPai);
     });
 
     testWidgets('ở ngoài xã: báo và để người dùng chọn tay', (tester) async {
@@ -251,7 +257,7 @@ void main() {
     testWidgets('đủ mục, ẩn Cài đặt thông báo; đổi thôn', (tester) async {
       phone(tester);
       final env = TestEnv();
-      env.user.values[UserKey.hamlet] = 2;
+      env.user.values[UserKey.hamlet] = naPai;
       await pumpApp(tester, env);
       await openTab(tester, 'Thêm');
       for (final label in [
@@ -267,17 +273,17 @@ void main() {
       }
       expect(find.text('Cài đặt thông báo'), findsNothing);
       expect(find.text('Gọi trực ban xã'), findsNothing, reason: 'danh mục chưa có số trực ban');
-      expect(find.text('Khu vực 2'), findsOneWidget);
+      expect(find.text(naPai), findsOneWidget);
 
       await tester.tap(find.text('Đổi'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Khu vực 3'));
+      await tester.tap(find.text(khuoiCung));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Thôn của bạn'), findsOneWidget);
-      expect(find.text('Khu vực 3'), findsOneWidget);
-      expect(env.user.values[UserKey.hamlet], 3);
+      expect(find.text(khuoiCung), findsOneWidget);
+      expect(env.user.values[UserKey.hamlet], khuoiCung);
     });
 
     testWidgets('có số trực ban thì hiện nút Gọi trực ban xã', (tester) async {
@@ -325,20 +331,22 @@ void main() {
     testWidgets('câu gợi ý theo thôn; trả lời ghi rõ Trợ lý AI; lượt sau gửi kèm lịch sử', (tester) async {
       phone(tester);
       final env = TestEnv();
-      env.user.values[UserKey.hamlet] = 2;
+      env.user.values[UserKey.hamlet] = naPai;
       await pumpApp(tester, env);
       await goTo(tester, '/them/tro-ly');
       expect(find.text('Trợ lý AI có thể trả lời sai. Khi nguy hiểm, gọi 112.', findRichText: true), findsOneWidget);
 
-      await tester.tap(find.text('Đêm nay ở Khu vực 2 có rét hại không?'));
+      await tester.tap(find.text('Đêm nay ở $naPai có rét hại không?'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Có. Theo bản tin cảnh báo'), findsOneWidget);
-      expect(find.text('Trợ lý AI · 14:16'), findsOneWidget);
+      expect(find.text('Trợ lý AI · 14:15'), findsOneWidget); // máy chủ không gửi giờ: giờ app nhận câu trả lời
       // Danh sách đảo chiều: lượt mới nhất sát ô nhập, kéo xuống mới thấy dòng ngày ở đầu.
       await tester.drag(find.byType(ListView).hitTestable(), const Offset(0, 600));
       await tester.pumpAndSettle();
       expect(find.text('Hôm nay, 10/12'), findsOneWidget);
-      expect(env.api.postBodies.last, {'cau_hoi': 'Đêm nay ở Khu vực 2 có rét hại không?', 'lich_su': <Object>[]});
+      expect(env.api.postBodies.last, {'cau_hoi': 'Đêm nay ở $naPai có rét hại không?', 'lich_su': <Object>[]});
+      // Nguồn đánh số ở cuối câu trả lời.
+      expect(find.text('[1] Bản tin cảnh báo rét hại, phát 11:30 08/12 · thời tiết cập nhật 16:45'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).hitTestable(), 'Có được đốt than sưởi trong phòng không?');
       await tester.pump(); // nút gửi bật lên khi ô có chữ
@@ -346,8 +354,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Không nên.'), findsOneWidget);
       final body = env.api.postBodies.last! as Map;
-      expect((body['lich_su']! as List).single, containsPair('hoi', 'Đêm nay ở Khu vực 2 có rét hại không?'));
-      expect(find.text('Trợ lý AI · 14:16'), findsWidgets, reason: 'câu trả lời mới cũng ghi rõ Trợ lý AI');
+      // Lịch sử dạng {role, content}: mỗi lượt cũ là một câu hỏi và một câu trả lời.
+      expect(body['lich_su'], [
+        {'role': 'user', 'content': 'Đêm nay ở $naPai có rét hại không?'},
+        {'role': 'assistant', 'content': startsWith('Có. Theo bản tin cảnh báo')},
+      ]);
+      expect(find.text('Trợ lý AI · 14:15'), findsWidgets, reason: 'câu trả lời mới cũng ghi rõ Trợ lý AI');
     });
 
     testWidgets('hội thoại ngắn: dòng Thêm sát thanh tiêu đề, kể cả khi ô nhập được chọn và bàn phím mở', (
@@ -467,6 +479,52 @@ void main() {
       expect(find.text('Phòng chống rét cho trâu bò'), findsOneWidget);
     });
 
+    testWidgets('video có phân trang: tải tiếp khi trang < so_trang, hết trang thì thôi', (tester) async {
+      phone(tester);
+      Map<String, Object?> video(int i) => {
+        'id': i,
+        'tieu_de': 'Video số $i',
+        'mo_ta': null,
+        'ngay': '2026-12-0${1 + i % 8}',
+        'youtube_id': 'vid$i',
+        'anh': 'https://i.ytimg.com/vi/vid$i/hqdefault.jpg',
+      };
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/video': {
+              'items': [video(1)],
+              'trang': 1,
+              'so_trang': 3,
+              'tong': 4,
+            },
+            '/api/video?trang=2': {
+              'items': [video(2), video(3)],
+              'trang': 2,
+              'so_trang': 3,
+              'tong': 4,
+            },
+            '/api/video?trang=3': {
+              'items': [video(4)],
+              'trang': 3,
+              'so_trang': 3,
+              'tong': 4,
+            },
+          },
+        ),
+      );
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/anh-video?tab=video');
+      // Chưa cuộn: trang đầu ngắn (còn dưới 600 điểm ảnh tới cuối) nên tải trang 2 ngay.
+      expect(env.api.calls, contains('/api/video?trang=2'));
+      expect(env.api.calls, isNot(contains('/api/video?trang=3')), reason: 'trang 2 đủ dài, chờ cuộn');
+      await scrollTo(tester, find.text('Video số 4'));
+      expect(env.api.calls.where((c) => c == '/api/video?trang=2'), hasLength(1));
+      expect(env.api.calls.where((c) => c == '/api/video?trang=3'), hasLength(1));
+      expect(env.api.calls.where((c) => c.contains('trang=4')), isEmpty); // hết trang thì thôi
+      expect(find.text('02/12/2026 · YouTube'), findsOneWidget); // ngày YYYY-MM-DD, không có giờ
+    });
+
     testWidgets('mất mạng, chưa lưu gì: báo lỗi và Thử lại', (tester) async {
       phone(tester);
       final env = TestEnv();
@@ -509,7 +567,7 @@ void main() {
     testWidgets('cỡ chữ 200%: $path không vỡ bố cục', (tester) async {
       phone(tester, scale: 2);
       final env = TestEnv();
-      env.user.values[UserKey.hamlet] = 2;
+      env.user.values[UserKey.hamlet] = naPai;
       await pumpApp(tester, env);
       await goTo(tester, path);
       await scrollThrough(tester, times: 8);

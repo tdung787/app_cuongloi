@@ -8,8 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/json.dart';
 import '../../../core/widgets/pressable.dart';
-import '../../catalog/data/catalog_repository.dart';
-import '../../catalog/domain/catalog.dart';
 import '../../map/data/map_repository.dart';
 import '../../map/data/shelter_repository.dart';
 import '../../map/domain/risk.dart';
@@ -34,8 +32,6 @@ class MiniMap extends ConsumerWidget {
       ...?ref.watch(riskPointsProvider('diem-ngap')).value,
       ...?ref.watch(riskPointsProvider('diem-sat-lo')).value,
     ];
-    // Tên xóm theo danh mục (lớp bản đồ hiện còn tên mẫu).
-    final names = {for (final h in ref.watch(catalogProvider).value?.data.hamlets ?? const <Hamlet>[]) h.id: h.name};
     final location = ref.watch(userLocationProvider).value;
     final me = location is LocationFound ? location.position : null;
     final nearest = me == null ? null : ref.watch(nearestShelterProvider).value?.shelter;
@@ -56,9 +52,7 @@ class MiniMap extends ConsumerWidget {
           child: Stack(
             children: [
               if (border != null)
-                Positioned.fill(
-                  child: CustomPaint(painter: _MiniMapPainter(border, hamlets, points, names, me, nearest)),
-                ),
+                Positioned.fill(child: CustomPaint(painter: _MiniMapPainter(border, hamlets, points, me, nearest))),
               Positioned(
                 left: AppSpace.cardGap,
                 bottom: AppSpace.cardGap,
@@ -107,12 +101,11 @@ List<_Ring> _rings(Json? geometry) {
 }
 
 class _MiniMapPainter extends CustomPainter {
-  _MiniMapPainter(this.border, this.hamlets, this.points, this.names, this.me, this.nearest);
+  _MiniMapPainter(this.border, this.hamlets, this.points, this.me, this.nearest);
 
   final Json border;
   final Json? hamlets;
   final List<RiskPoint> points;
-  final Map<int, String> names;
   final LatLon? me;
   final Shelter? nearest;
 
@@ -154,7 +147,7 @@ class _MiniMapPainter extends CustomPainter {
       final rings = _rings(f['geometry'] as Json?);
       if (rings.isEmpty) continue;
       final props = f['properties']! as Json;
-      final label = _label(names[props['id']] ?? props['ten'] as String? ?? '');
+      final label = _label(props['ten'] as String? ?? ''); // trùng tên thôn của danh mục
       final main = rings.reduce((a, b) => a.length >= b.length ? a : b);
       final box = path(main).getBounds();
       // Vòng nhỏ hơn nhãn chỉ thành khung quanh chữ (lớp xóm còn vùng mẫu tí hon): không vẽ.
@@ -197,7 +190,6 @@ class _MiniMapPainter extends CustomPainter {
       old.border != border ||
       old.hamlets != hamlets ||
       !listEquals(old.points, points) ||
-      old.names != names ||
       old.me != me ||
       old.nearest != nearest;
 }

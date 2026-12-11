@@ -14,6 +14,7 @@ import '../../news/data/news_repository.dart';
 import '../../news/presentation/news_card.dart';
 import '../../weather/data/weather_repository.dart';
 import '../data/home_repository.dart';
+import '../domain/home_data.dart';
 import 'home_weather_card.dart';
 import 'mini_map.dart';
 import 'quick_links.dart';
@@ -45,7 +46,7 @@ class HomePage extends ConsumerWidget {
     // Chưa có dữ liệu nào và tải lỗi: một khối báo lỗi cho cả màn, không lặp ở từng thẻ.
     final failed = data == null && home.hasError && weather.value == null && weather.hasError;
     void openNews() => context.go('/tin-tuc');
-    final warnings = [...?data?.warnings]..sort((a, b) => b.level.number.compareTo(a.level.number));
+    final warnings = data?.warnings ?? const [];
 
     return RefreshIndicator(
       onRefresh: refresh,
@@ -54,7 +55,11 @@ class HomePage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: AppSpace.section),
         children: [
           if (offline.isNotEmpty)
-            OfflineBanner(dataTime: offline.map((c) => c.savedAt).reduce((a, b) => a.isBefore(b) ? a : b)),
+            OfflineBanner(
+              dataTime: offline
+                  .map((c) => c.data is HomeData ? (c.data as HomeData).serverNow ?? c.savedAt : c.savedAt)
+                  .reduce((a, b) => a.isBefore(b) ? a : b),
+            ),
           if (warnings.isNotEmpty)
             WarningBanner(
               warnings: warnings,
@@ -119,14 +124,14 @@ class HomePage extends ConsumerWidget {
                     ],
             ),
           ),
-          if (data != null && data.links.isNotEmpty) ...[
+          if (data != null) ...[
             const SizedBox(height: AppSpace.section),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpace.screen),
               child: SectionTitle('Liên kết nhanh'),
             ),
             const SizedBox(height: AppSpace.cardGap),
-            QuickLinks(links: data.links),
+            const QuickLinks(links: quickLinks),
           ],
         ],
       ),
