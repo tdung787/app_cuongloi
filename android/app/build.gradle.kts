@@ -39,6 +39,12 @@ android {
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
+    lint {
+        // Lint của Android Gradle Plugin tự lỗi (NoSuchMethodError) khi phân tích plugin image_picker_android,
+        // làm hỏng bản build release. Không phải lỗi mã của app; bật lại khi AGP hoặc plugin sửa.
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
