@@ -20,9 +20,13 @@ enum DangerAlert {
   emergency,
 }
 
-/// Mã loại bản tin (`lop_du_bao`) gắn với địa điểm, và loại điểm cùng loại thiên tai (mục 19).
-/// Bảng ở docs/api-hop-dong.md, chờ máy chủ xác nhận; `lu_quet` chưa có trên máy chủ, đề xuất ứng với điểm ngập.
-const warningPointKinds = {'sat_lo': PointKind.landslide, 'lu': PointKind.flood, 'lu_quet': PointKind.flood};
+/// Mã loại bản tin (`lop_du_bao`) gắn với địa điểm, và các loại điểm cùng loại thiên tai (mục 19).
+/// Bảng ở docs/api-hop-dong.md, chờ máy chủ xác nhận; `lu_quet` chưa có trên máy chủ, ghép với cả điểm ngập và điểm sạt lở.
+const warningPointKinds = {
+  'sat_lo': {PointKind.landslide},
+  'lu': {PointKind.flood},
+  'lu_quet': {PointKind.flood, PointKind.landslide},
+};
 
 /// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); còn lại (rét, nắng nóng…) chỉ hiện dải cảnh báo.
 bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.mapLayer);
@@ -46,7 +50,8 @@ class DangerState {
   CapLevel? get level {
     final point = near == null ? null : Pending.pointRiskCap[near!.point.level];
     final w = warning;
-    final sameHazard = w != null && near != null && warningPointKinds[w.mapLayer] == near!.point.kind;
+    final sameHazard =
+        w != null && near != null && (warningPointKinds[w.mapLayer]?.contains(near!.point.kind) ?? false);
     final candidates = [?point, if (sameHazard || near == null) ?w?.level];
     if (candidates.isEmpty) return null;
     return candidates.reduce((a, b) => a.number >= b.number ? a : b);
@@ -81,9 +86,9 @@ DangerState assessDanger({
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
 
   for (final w in area.where((w) => w.level == CapLevel.c3)) {
-    final kind = warningPointKinds[w.mapLayer];
+    final kinds = warningPointKinds[w.mapLayer]!;
     for (final n in near) {
-      if (n.point.kind == kind) return DangerState(near: n, warning: w, alert: DangerAlert.emergency);
+      if (kinds.contains(n.point.kind)) return DangerState(near: n, warning: w, alert: DangerAlert.emergency);
     }
   }
   if (area.isNotEmpty) return DangerState(near: near.firstOrNull, warning: area.first, alert: DangerAlert.warning);

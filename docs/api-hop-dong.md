@@ -379,13 +379,13 @@ Ví dụ (một bản tin đang hiệu lực và một bản đã thu hồi):
 
 ### Mã loại bản tin và loại điểm (cảnh báo vùng nguy hiểm, mục 19 của đặc tả)
 
-**Chờ máy chủ xác nhận.** App dùng `lop_du_bao` để biết bản tin thuộc loại thiên tai nào. Bản tin gắn với địa điểm (bảng dưới) bật hộp báo trong app khi máy ở trong khu vực của bản tin (cấp 2 trở lên, mỗi bản tin một lần trên mỗi máy). Bản tin cấp 3 bật màn khẩn khi máy còn ở trong 300 m của điểm Cao, Rất cao cùng loại. Các mã khác (`ret`, `nang_nong`, `han_han`, `mua24`…) hoặc `null` chỉ hiện dải cảnh báo, không bật hộp báo hay màn khẩn.
+**Chờ máy chủ xác nhận.** App dùng `lop_du_bao` để biết bản tin thuộc loại thiên tai nào. Bản tin gắn với địa điểm (bảng dưới) bật hộp báo trong app khi máy ở trong khu vực của bản tin (cấp 2 trở lên, mỗi bản tin một lần trên mỗi máy). Bản tin cấp 3 bật màn khẩn khi máy còn ở trong 300 m của điểm Cao, Rất cao cùng loại (một mã có thể ứng với nhiều loại điểm). Các mã khác (`ret`, `nang_nong`, `han_han`, `mua24`…) hoặc `null` chỉ hiện dải cảnh báo, không bật hộp báo hay màn khẩn.
 
 | `lop_du_bao` | Thiên tai | Loại điểm cùng loại (lớp bản đồ) | Trạng thái |
 | --- | --- | --- | --- |
 | `sat_lo` | Sạt lở đất | Điểm sạt lở (`diem-sat-lo`) | **Chờ máy chủ xác nhận** |
 | `lu` | Lũ, ngập | Điểm ngập (`diem-ngap`) | **Chờ máy chủ xác nhận** |
-| `lu_quet` | Lũ quét, lũ ống | Điểm ngập (`diem-ngap`), đề xuất | **Chờ máy chủ xác nhận** mã này: `/api/ban-do/du-bao` chưa có lớp lũ quét. Nếu máy chủ dùng mã khác, hoặc muốn ghép với điểm sạt lở, báo để app đổi |
+| `lu_quet` | Lũ quét, lũ ống | Điểm ngập (`diem-ngap`) và điểm sạt lở (`diem-sat-lo`) | **Chờ máy chủ xác nhận** mã này: `/api/ban-do/du-bao` chưa có lớp lũ quét. Nếu máy chủ dùng mã khác thì báo để app đổi |
 
 Máy chủ thêm loại thiên tai gắn với địa điểm thì báo để app thêm vào bảng (`warningPointKinds` trong `lib/features/danger/domain/danger.dart`).
 

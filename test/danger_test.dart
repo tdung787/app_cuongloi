@@ -93,6 +93,9 @@ void main() {
       expect(assess(me, [flood], [warning(cap: 3)]).alert, DangerAlert.warning);
       expect(assess(me, [flood], [warning(cap: 3, layer: 'lu')]).alert, DangerAlert.emergency);
       expect(assess(me, [flood], [warning(cap: 3, layer: 'lu_quet')]).alert, DangerAlert.emergency);
+      // Lũ quét ghép với cả điểm ngập và điểm sạt lở (chờ máy chủ xác nhận).
+      expect(assess(me, [cao], [warning(cap: 3, layer: 'lu_quet')]).alert, DangerAlert.emergency);
+      expect(assess(me, [cao], [warning(cap: 3, layer: 'lu')]).alert, DangerAlert.warning);
       expect(assess(me, [], [warning(cap: 3)]).alert, DangerAlert.warning);
       expect(assess(me, [], [warning(cap: 3)]).pointKey, isNull);
     });
