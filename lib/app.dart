@@ -6,6 +6,7 @@ import 'core/data/providers.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_snackbar.dart';
+import 'core/widgets/demo_banner.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/home/data/home_repository.dart';
 import 'features/map/data/forecast_repository.dart';
@@ -84,6 +85,7 @@ class _AppState extends ConsumerState<App> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _router,
       scaffoldMessengerKey: _messenger,
+      builder: ref.watch(demoBuildProvider) ? (context, child) => DemoBanner(child: child!) : null,
     );
   }
 }

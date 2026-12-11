@@ -7,7 +7,7 @@ import '../utils/text.dart';
 import 'fixtures.g.dart';
 import 'json_api.dart';
 
-/// Dữ liệu giả trong `assets/fixtures/` cho các API "Cần thêm" của đặc tả (chỉ bản debug, xem [buildJsonApi]).
+/// Dữ liệu giả trong `assets/fixtures/` cho các API "Cần thêm" của đặc tả (chỉ bản thử nghiệm DU_LIEU_GIA=true, xem [buildJsonApi]).
 /// Làm như máy chủ: lọc, tìm, chia trang, 404, Idempotency-Key.
 /// Máy chủ có API nào thì xoá đường dẫn đó khỏi [handles].
 class FixtureJsonApi implements JsonApi {

@@ -85,6 +85,9 @@ class TestEnv {
   bool mapsKey = true;
   DateTime now = testNow;
 
+  /// Bản thử nghiệm (DU_LIEU_GIA=true): có dải vàng trên đầu.
+  bool demo = false;
+
   Widget app({Key? key}) => ProviderScope(
     key: key,
     overrides: [
@@ -96,6 +99,7 @@ class TestEnv {
       clockProvider.overrideWithValue(() => now),
       shareTextProvider.overrideWithValue((text, {subject}) async => shared.add(text)),
       firstRunProvider.overrideWithValue(firstRun),
+      demoBuildProvider.overrideWithValue(demo),
       if (!realPermissionPage)
         permissionPromptProvider.overrideWithValue((permission, {required blocked}) async {
           prompts.add((permission: permission, blocked: blocked));

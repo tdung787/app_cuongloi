@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show StreamNotifierProviderFamily;
 
-import 'package:flutter/foundation.dart';
-
 import '../cache/json_cache.dart';
 import '../network/error_log.dart';
 import '../network/fixture_json_api.dart';
@@ -23,10 +21,15 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final errorLogProvider = Provider((ref) => ErrorLog(File('${ref.watch(appDirProvider).path}/errors.log')));
 
-/// Bản debug: API "Cần thêm" dùng dữ liệu giả. Bản release (và profile) luôn gọi máy chủ;
-/// vì [kDebugMode] là hằng số, trình biên dịch bỏ hẳn [FixtureJsonApi] và dữ liệu giả khỏi bản release.
-JsonApi buildJsonApi(HttpJsonApi http, {bool debug = kDebugMode}) =>
-    debug ? RoutedJsonApi(http, FixtureJsonApi()) : http;
+/// Bản thử nghiệm: build kèm `--dart-define=DU_LIEU_GIA=true` (xem README.md).
+/// Chỉ bản này dùng dữ liệu giả cho các API "Cần thêm"; bản không cờ (cả debug) luôn gọi máy chủ.
+/// Vì [demoBuild] là hằng số, trình biên dịch bỏ hẳn [FixtureJsonApi] và dữ liệu giả khỏi bản không cờ.
+const demoBuild = bool.fromEnvironment('DU_LIEU_GIA');
+
+JsonApi buildJsonApi(HttpJsonApi http, {bool demo = demoBuild}) => demo ? RoutedJsonApi(http, FixtureJsonApi()) : http;
+
+/// Bản thử nghiệm hiện dải "Bản thử - dữ liệu giả" trên đầu mọi màn. Thay được trong test.
+final demoBuildProvider = Provider<bool>((ref) => demoBuild);
 
 final jsonApiProvider = Provider<JsonApi>((ref) => buildJsonApi(HttpJsonApi(log: ref.watch(errorLogProvider))));
 

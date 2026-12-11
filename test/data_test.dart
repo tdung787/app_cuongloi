@@ -184,11 +184,12 @@ void main() {
     expect(ids.every(re.hasMatch), isTrue);
   });
 
-  group('Dữ liệu giả chỉ ở bản debug', () {
-    test('bản release gọi thẳng máy chủ, bản debug mới dùng dữ liệu giả', () {
+  group('Dữ liệu giả chỉ ở bản thử nghiệm (DU_LIEU_GIA)', () {
+    test('bản không cờ gọi thẳng máy chủ, bản thử nghiệm mới dùng dữ liệu giả', () {
       final http = HttpJsonApi();
-      expect(buildJsonApi(http, debug: false), same(http));
-      expect(buildJsonApi(http, debug: true), isA<RoutedJsonApi>());
+      expect(buildJsonApi(http, demo: false), same(http));
+      expect(buildJsonApi(http, demo: true), isA<RoutedJsonApi>());
+      expect(buildJsonApi(http), same(http), reason: 'test chạy không kèm --dart-define=DU_LIEU_GIA');
     });
 
     test('assets/fixtures/ không khai báo là asset (không vào bản build)', () {
@@ -196,7 +197,7 @@ void main() {
       expect(pubspec, isNot(contains('assets/fixtures')));
     });
 
-    test('dữ liệu giả chỉ được dùng qua buildJsonApi, sau kDebugMode', () {
+    test('dữ liệu giả chỉ được dùng qua buildJsonApi, sau hằng số DU_LIEU_GIA', () {
       final users = <String>[];
       for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
         final text = f.readAsStringSync();
@@ -204,7 +205,8 @@ void main() {
       }
       expect(users.toSet(), {'lib/core/data/providers.dart', 'lib/core/network/fixture_json_api.dart'});
       final providers = File('lib/core/data/providers.dart').readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
-      expect(providers, contains('bool debug = kDebugMode}) => debug ? RoutedJsonApi(http, FixtureJsonApi()) : http;'));
+      expect(providers, contains("const demoBuild = bool.fromEnvironment('DU_LIEU_GIA');"));
+      expect(providers, contains('bool demo = demoBuild}) => demo ? RoutedJsonApi(http, FixtureJsonApi()) : http;'));
     });
 
     test('fixtures.g.dart khớp assets/fixtures/ (chạy dart run tool/gen_fixtures.dart nếu lệch)', () {

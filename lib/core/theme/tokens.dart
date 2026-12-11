@@ -233,12 +233,14 @@ abstract final class Pending {
     'Rất cao': CapLevel.c3,
   };
 
-  /// Màu mức của lớp dự báo lưới. Mức trùng tên thang điểm (Thấp, Trung bình, Cao, Rất cao) dùng đúng màu của
-  /// [pointRisk]; mức không có ở thang điểm lấy ở [gridLevelExtra]; còn lại (mức mưa, nhiệt độ…) dùng màu máy chủ.
-  static Color? gridLevel(String label) => pointRisk[label]?.color ?? gridLevelExtra[label];
+  /// Màu mức của lớp dự báo lưới: [gridLevelExtra] trước, rồi màu của mức cùng tên ở [pointRisk] (Trung bình, Cao,
+  /// Rất cao); còn lại (mức mưa, nhiệt độ…) dùng màu máy chủ.
+  static Color? gridLevel(String label) => gridLevelExtra[label] ?? pointRisk[label]?.color;
 
-  /// "Rất thấp" (lớp sạt lở, lũ): giữ màu xanh rất nhạt của web. Đoán, chờ duyệt cùng quyết định 2.
-  static const gridLevelExtra = <String, Color>{'Rất thấp': Color(0xFFDCFCE7)};
+  /// Mức lưới không vẽ được như thang điểm. "Rất thấp" không có ở thang điểm: xanh rất nhạt của web.
+  /// "Thấp" ở thang điểm là chấm rỗng viền #EAB308, ô lưới không vẽ rỗng được (gạch chéo thì nhoè ở ô nhỏ, độ đục 0,7)
+  /// nên dùng vàng nhạt để khác "Trung bình" #EAB308.
+  static const gridLevelExtra = <String, Color>{'Rất thấp': Color(0xFFDCFCE7), 'Thấp': Color(0xFFFDE68A)};
 
   // Quyết định 3: bố cục màn Bản đồ (đặc tả mục "Bố cục màn Bản đồ").
   /// Thanh tiêu đề trên màn Bản đồ: thu còn 48, bỏ dòng phụ, nút tìm kiếm lên thanh tiêu đề.

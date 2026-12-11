@@ -573,7 +573,7 @@ void main() {
       );
     });
 
-    test('màu mức lưới: trùng tên thang điểm thì dùng đúng màu điểm; Rất thấp màu riêng; mức mưa giữ màu máy chủ', () {
+    test('màu mức lưới: Trung bình, Cao, Rất cao dùng màu điểm; Thấp vàng nhạt, Rất thấp màu riêng; mức mưa giữ màu máy chủ', () {
       final index = ForecastIndex.fromJson(
         jsonDecode(File('test/data/du-bao.json').readAsStringSync()) as Map<String, Object?>,
       );
@@ -581,12 +581,16 @@ void main() {
         for (final level in index.layer(key)!.levels) {
           expect(
             level.color,
-            Pending.pointRisk[level.label]?.color ?? Pending.gridLevelExtra[level.label],
+            Pending.gridLevelExtra[level.label] ?? Pending.pointRisk[level.label]?.color,
             reason: '$key ${level.label}',
           );
         }
       }
       expect(index.layer('mua')!.levels.first.color, const Color(0xFFBAE6FD));
+      final satLo = index.layer('sat_lo')!;
+      expect(satLo.levelOf(3.5)!.color, const Color(0xFFFDE68A)); // Thấp
+      expect(satLo.levelOf(5)!.color, Pending.pointRisk['Trung bình']!.color);
+      expect(satLo.levelOf(2)!.color, const Color(0xFFDCFCE7)); // Rất thấp
     });
 
     test('mức của lớp: cận dưới thuộc mức, cận trên sang mức sau; dưới mức thấp nhất thì không tô', () {

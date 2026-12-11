@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
+import 'package:pcttcuongloi/core/widgets/demo_banner.dart';
 import 'package:pcttcuongloi/features/home/presentation/mini_map.dart';
 import 'package:pcttcuongloi/features/home/presentation/situation_card.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
@@ -24,6 +25,29 @@ void main() {
     expect(find.text('+1 bản tin khác'), findsOneWidget);
     expect(find.text('Tình hình hôm nay'), findsOneWidget);
     expect(find.text('Cập nhật 15:00'), findsOneWidget); // giờ cập nhật nằm dòng dưới tiêu đề
+  });
+
+  testWidgets('Bản thử nghiệm: dải "Bản thử - dữ liệu giả" trên đầu mọi màn, thanh tiêu đề nằm ngay dưới', (
+    tester,
+  ) async {
+    phone(tester);
+    await pumpApp(tester, TestEnv()..demo = true);
+    for (final tab in ['Trang chủ', 'Bản đồ', 'Tin']) {
+      await openTab(tester, tab);
+      expect(find.text(demoBannerText), findsOneWidget, reason: tab);
+      final banner = tester.getRect(
+        find.ancestor(of: find.text(demoBannerText), matching: find.byType(Material)).first,
+      );
+      final header = tester.getRect(find.byType(AppHeader));
+      expect(banner.top, tester.view.viewPadding.top / tester.view.devicePixelRatio, reason: tab);
+      expect(header.top, banner.bottom, reason: tab); // không chừa lề thanh trạng thái lần nữa
+    }
+  });
+
+  testWidgets('Bản thường: không có dải bản thử', (tester) async {
+    phone(tester);
+    await pumpApp(tester, TestEnv());
+    expect(find.text(demoBannerText), findsNothing);
   });
 
   testWidgets('Không có bản tin: không có dải cảnh báo', (tester) async {

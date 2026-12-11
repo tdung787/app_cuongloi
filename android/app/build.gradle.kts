@@ -13,6 +13,12 @@ val localProperties = Properties().apply {
 }
 val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
 
+// Bản thử nghiệm: build kèm --dart-define=DU_LIEU_GIA=true (xem README.md). Flutter chuyển các dart-define sang
+// Gradle trong thuộc tính "dart-defines": mỗi mục KEY=VALUE mã base64, cách nhau dấu phẩy.
+val demoBuild: Boolean = (findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.any { String(java.util.Base64.getDecoder().decode(it)) == "DU_LIEU_GIA=true" } == true
+
 android {
     namespace = "vn.edu.girc.pcttcuongloi"
     compileSdk = flutter.compileSdkVersion
@@ -37,12 +43,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
-    }
-
-    lint {
-        // Lint của Android Gradle Plugin tự lỗi (NoSuchMethodError) khi phân tích plugin image_picker_android,
-        // làm hỏng bản build release. Không phải lỗi mã của app; bật lại khi AGP hoặc plugin sửa.
-        checkReleaseBuilds = false
+        // Bản thử cài song song với bản thật: mã gói thêm đuôi .demo, tên có chữ "(thử)".
+        if (demoBuild) applicationIdSuffix = ".demo"
+        manifestPlaceholders["appName"] = if (demoBuild) "PCTT Cường Lợi (thử)" else "PCTT Cường Lợi"
     }
 
     buildTypes {
