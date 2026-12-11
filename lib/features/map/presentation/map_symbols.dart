@@ -71,10 +71,29 @@ void paintShelter(Canvas canvas, Offset at, {double size = AppSize.mapPin}) {
 }
 
 /// Điểm vị trí của tôi: quầng nhạt, chấm xanh viền trắng.
-void paintUser(Canvas canvas, Offset at) {
+/// Chấm vị trí của tôi; [ring]: đang trong vùng nguy hiểm, thêm vòng màu cấp (mục 19).
+void paintUser(Canvas canvas, Offset at, {Color? ring}) {
   canvas.drawCircle(at, AppSize.mapUserHalo, Paint()..color = AppColors.mapUser.withValues(alpha: 0.15));
+  if (ring != null) paintUserRing(canvas, at, ring);
   canvas.drawCircle(at, AppSize.mapUserDot + 2, Paint()..color = AppColors.base100);
   canvas.drawCircle(at, AppSize.mapUserDot, Paint()..color = AppColors.mapUser);
+}
+
+/// Vòng màu cấp quanh chấm vị trí (dùng riêng làm ghim trên Google Maps, chấm xanh do Google vẽ).
+void paintUserRing(Canvas canvas, Offset at, Color color) => canvas.drawCircle(
+  at,
+  AppSize.mapUserDot + AppSize.mapUserRing,
+  Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = AppSize.mapUserRingWidth,
+);
+
+/// Vòng nguy hiểm quanh điểm (mục 19): nét đứt màu theo mức, nền cùng màu độ mờ 10%.
+void paintDangerZone(Canvas canvas, Offset center, double radius, String level) {
+  final color = Pending.pointRisk[level]!.color;
+  canvas.drawCircle(center, radius, Paint()..color = color.withValues(alpha: AppColors.mapDangerFill));
+  paintDashed(canvas, Path()..addOval(Rect.fromCircle(center: center, radius: radius)), color, 1.5, 6, 4);
 }
 
 /// Vẽ [path] bằng nét đứt.

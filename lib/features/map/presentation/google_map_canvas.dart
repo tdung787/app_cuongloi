@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
+import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/map_point.dart';
 import 'map_canvas.dart';
@@ -49,7 +51,9 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
   Set<Marker> _markers = const {};
   Set<Polyline> _lines = const {};
   Set<GroundOverlay> _overlays = const {};
-  Object? _markersFor, _linesFor, _gridFor;
+  Set<Circle> _zones = const {};
+  Set<Polyline> _zoneLines = const {};
+  Object? _markersFor, _linesFor, _gridFor, _zonesFor;
 
   MapScene get _scene => widget.args.scene;
 
@@ -81,9 +85,11 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
 
   static String _riskKey(String level, bool triangle, bool selected) => 'r/$level/$triangle/$selected';
   static String _shelterKey(bool selected) => 's/$selected';
+  static String _ringKey(CapLevel cap) => 'u/${cap.name}';
 
   static const _riskBox = Size.square(AppSize.mapPoint * 2);
   static const _shelterBox = Size.square(AppSize.mapPin * 1.8);
+  static const _ringBox = Size.square((AppSize.mapUserDot + AppSize.mapUserRing + AppSize.mapUserRingWidth) * 2);
 
   Future<void> _buildIcons() async {
     final dpr = _dpr;
@@ -104,6 +110,9 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
           );
         }
       }
+    }
+    for (final cap in CapLevel.values) {
+      jobs.add(add(_ringKey(cap), _ringBox, (c, at) => paintUserRing(c, at, cap.solid)));
     }
     for (final selected in [false, true]) {
       jobs.add(
@@ -141,6 +150,11 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       _linesFor = linesFor;
       _lines = _buildLines(s);
     }
+    final zonesFor = (s.points, s.dangerRadius);
+    if (zonesFor != _zonesFor) {
+      _zonesFor = zonesFor;
+      _buildZones(s);
+    }
     final grid = s.grid;
     final gridFor = (grid?.values, grid?.layer.key);
     if (gridFor != _gridFor) {
@@ -174,6 +188,65 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       );
     }
     return out;
+  }
+
+  /// Vòng màu cấp quanh chấm xanh của Google khi đang trong vùng nguy hiểm. Tách khỏi [_markers] để mỗi lần
+  /// vị trí đổi không phải dựng lại cả trăm ghim.
+  Marker? _userRing(MapScene s) {
+    final (u, cap) = (s.user, s.userLevel);
+    final icon = cap == null ? null : _icons[_ringKey(cap)];
+    if (u == null || icon == null) return null;
+    return Marker(
+      markerId: const MarkerId('toi/vong'),
+      position: LatLng(u.lat, u.lon),
+      icon: icon,
+      anchor: const Offset(0.5, 0.5),
+      consumeTapEvents: true,
+      zIndexInt: 30,
+    );
+  }
+
+  /// Vòng nguy hiểm quanh điểm Cao, Rất cao (mục 19): nền mờ là Circle, viền nét đứt là đường gấp khúc
+  /// (Circle của Google Maps không có nét đứt).
+  void _buildZones(MapScene s) {
+    final zones = <Circle>{}, lines = <Polyline>{};
+    if (s.dangerRadius > 0) {
+      for (final p in s.points.where(isDangerPoint)) {
+        final color = Pending.pointRisk[p.level]!.color;
+        zones.add(
+          Circle(
+            circleId: CircleId(p.key),
+            center: LatLng(p.lat, p.lon),
+            radius: s.dangerRadius,
+            fillColor: color.withValues(alpha: AppColors.mapDangerFill),
+            strokeWidth: 0,
+            zIndex: 3,
+          ),
+        );
+        lines.add(
+          Polyline(
+            polylineId: PolylineId('vung/${p.key}'),
+            points: _ring(p.lat, p.lon, s.dangerRadius),
+            color: color,
+            width: 2,
+            patterns: [PatternItem.dash(12), PatternItem.gap(8)],
+            zIndex: 3,
+          ),
+        );
+      }
+    }
+    _zones = zones;
+    _zoneLines = lines;
+  }
+
+  /// 48 điểm trên vòng bán kính [meters] quanh (lat, lon).
+  static List<LatLng> _ring(double lat, double lon, double meters) {
+    const n = 48, perDegree = 111320.0;
+    final dLat = meters / perDegree, dLon = meters / (perDegree * math.cos(lat * math.pi / 180));
+    return [
+      for (var i = 0; i <= n; i++)
+        LatLng(lat + dLat * math.sin(2 * math.pi * i / n), lon + dLon * math.cos(2 * math.pi * i / n)),
+    ];
   }
 
   /// Tên thôn là ghim chữ không chạm được; ảnh chữ dựng bất đồng bộ nên thêm sau.
@@ -304,8 +377,9 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
             },
       style: s.base == MapBase.road ? _lightStyle : null,
       padding: widget.args.padding,
-      markers: _markers,
-      polylines: _lines,
+      markers: {..._markers, ?_userRing(s)},
+      polylines: {..._lines, ..._zoneLines},
+      circles: _zones,
       groundOverlays: _overlays,
       myLocationEnabled: s.user != null,
       myLocationButtonEnabled: false,

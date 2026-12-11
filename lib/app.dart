@@ -3,11 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/data/providers.dart';
+import 'core/location/location_service.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_snackbar.dart';
 import 'core/widgets/demo_banner.dart';
 import 'features/catalog/data/catalog_repository.dart';
+import 'features/danger/presentation/danger_alerts.dart';
 import 'features/home/data/home_repository.dart';
 import 'features/map/data/forecast_repository.dart';
 import 'features/map/data/map_repository.dart';
@@ -34,7 +36,12 @@ class _AppState extends ConsumerState<App> {
   void initState() {
     super.initState();
     // Chưa có thông báo đẩy: tải dữ liệu mới khi mở app và khi quay lại app.
-    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    // Vị trí chỉ theo dõi khi app đang hiện (cảnh báo vùng nguy hiểm, mục 19): chạy nền thì dừng.
+    _lifecycle = AppLifecycleListener(
+      onResume: _refresh,
+      onHide: () => ref.read(userLocationProvider.notifier).pauseWatch(),
+      onShow: () => ref.read(userLocationProvider.notifier).resumeWatch(),
+    );
     _prefetch();
     // Sau khung hình đầu: dọn ảnh tạm của phản ánh còn sót, không làm chậm lúc mở app.
     WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(reportPhotosProvider).sweepTemp().catchError((_) {}));
@@ -51,6 +58,7 @@ class _AppState extends ConsumerState<App> {
       if (code != null) _messenger.currentState?.showSnackBar(appSnackBar('Đã gửi phản ánh, mã $code.'));
     });
     syncOfflineLayers(ref.read(cachedLoaderProvider));
+    listenDangerAlerts(ref, _router);
   }
 
   void _refresh() {

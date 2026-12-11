@@ -21,6 +21,7 @@ import 'package:pcttcuongloi/features/reports/domain/report.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
 
+import 'support/danger_fakes.dart';
 import 'support/fakes.dart';
 import 'support/harness.dart';
 
@@ -734,6 +735,10 @@ void main() {
       await tap(tester, chip('Sạt lở'));
       await tap(tester, find.bySemanticsLabel('Chú giải').hitTestable());
       await shot('ban_do_04_chu_giai');
+      // Cuối bảng: dòng vòng nguy hiểm 300 m (giai đoạn 8).
+      await tester.drag(find.text('Đường và vùng'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await shot('ban_do_04_chu_giai_cuoi');
     });
 
     golden('05 tìm kiếm', (tester) async {
@@ -800,6 +805,70 @@ void main() {
       await openMap(tester, TestEnv(), scale: 2);
       await openPoint(tester, 122);
       await shot('ban_do_200_chi_tiet');
+    });
+  });
+
+  // Giai đoạn 8: cảnh báo vùng nguy hiểm khi app đang mở (mục 19). Máy đứng cách điểm sạt lở #121 (Cao) 150 m.
+  group('Vùng nguy hiểm', () {
+    Future<void> zoomToMe(WidgetTester tester) async {
+      await tester.state<PaintedMapCanvasState>(find.byType(PaintedMapCanvas)).moveTo(me, 15);
+      await tester.pumpAndSettle();
+    }
+
+    golden('01 Trang chủ: dải nhắc', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, dangerEnv());
+      await shot('vung_01_trang_chu');
+    });
+
+    golden('02 Bản đồ: vòng 300 m, dải cảnh báo, chấm vị trí có vòng màu cấp', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, dangerEnv());
+      await openTab(tester, 'Bản đồ');
+      await zoomToMe(tester);
+      await shot('vung_02_ban_do');
+    });
+
+    golden('03 báo bản tin cấp 2', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, dangerEnv(overrides: level2()));
+      await shot('vung_03_bao_cap_2');
+    });
+
+    golden('04 màn khẩn', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, dangerEnv(overrides: level3()));
+      await shot('vung_04_man_khan');
+      await tester.tap(find.text('Tôi đã an toàn')); // tắt hẹn giờ 60 giây
+      await tester.pumpAndSettle();
+    });
+
+    golden('05 màn khẩn đã tắt âm báo', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, dangerEnv(overrides: level3()));
+      await tester.tap(find.text('Tắt âm báo'));
+      await tester.pumpAndSettle();
+      await shot('vung_05_man_khan_tat_am');
+    });
+
+    golden('cỡ chữ 200%: màn khẩn', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, dangerEnv(overrides: level3()));
+      await shot('vung_200_man_khan');
+      // Kéo phần chữ lên: nút vẫn ghim ở đáy.
+      await tester.drag(find.text('Nguy cơ sạt lở đất'), const Offset(0, -600));
+      await tester.pumpAndSettle();
+      await shot('vung_200_man_khan_cuoi');
+      await tester.tap(find.text('Tôi đã an toàn'));
+      await tester.pumpAndSettle();
+    });
+
+    golden('cỡ chữ 200%: dải cảnh báo trên Bản đồ', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, dangerEnv());
+      await openTab(tester, 'Bản đồ');
+      await zoomToMe(tester);
+      await shot('vung_200_ban_do');
     });
   });
 }

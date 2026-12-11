@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/location_service.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/json.dart';
 import '../data/map_prefs.dart';
 import '../domain/forecast.dart';
@@ -68,6 +69,8 @@ class MapScene {
     this.selected,
     this.grid,
     this.user,
+    this.userLevel,
+    this.dangerRadius = 0,
     this.base = MapBase.road,
     this.offline = false,
   });
@@ -82,6 +85,12 @@ class MapScene {
   final MapPoint? selected;
   final GridLayer? grid;
   final LatLon? user;
+
+  /// Vị trí của tôi đang trong vùng nguy hiểm: chấm vị trí có thêm vòng màu cấp này (mục 19).
+  final CapLevel? userLevel;
+
+  /// Bán kính vòng nguy hiểm (mét) quanh điểm Cao, Rất cao trong [points]; 0 thì không vẽ.
+  final double dangerRadius;
   final MapBase base;
 
   /// Mất mạng: không tải bản đồ nền, chỉ vẽ lớp đã lưu trên nền trống.

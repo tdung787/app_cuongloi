@@ -6,8 +6,8 @@ import 'package:pcttcuongloi/core/widgets/app_header.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/widgets/demo_banner.dart';
 import 'package:pcttcuongloi/features/home/presentation/mini_map.dart';
-import 'package:pcttcuongloi/features/home/presentation/situation_card.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
+import 'package:pcttcuongloi/core/utils/format.dart';
 import 'package:pcttcuongloi/features/map/domain/risk.dart';
 import 'package:pcttcuongloi/features/map/domain/shelters.dart';
 

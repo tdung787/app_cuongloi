@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../features/about/about_page.dart';
 import '../features/assistant/presentation/assistant_page.dart';
 import '../features/components/thanh_phan_page.dart';
+import '../features/danger/domain/danger.dart';
+import '../features/danger/presentation/danger_alerts.dart';
+import '../features/danger/presentation/emergency_alert_page.dart';
 import '../features/home/presentation/home_page.dart';
 import '../features/map/presentation/map_page.dart';
 import '../features/media/presentation/album_page.dart';
@@ -115,6 +118,12 @@ GoRouter buildRouter({bool firstRun = false}) => GoRouter(
             routes: [GoRoute(path: appTabs[i].path, builder: (_, s) => _tabPage(i, s), routes: _subRoutes(i))],
           ),
       ],
+    ),
+    // Màn khẩn chỉ mở từ cảnh báo vùng nguy hiểm (kèm trạng thái); mở thẳng đường dẫn thì về Trang chủ.
+    GoRoute(
+      path: emergencyAlertPath,
+      redirect: (_, s) => s.extra is DangerState ? null : '/',
+      builder: (_, s) => EmergencyAlertPage(danger: s.extra! as DangerState),
     ),
     // Trang ẩn để so với ảnh docs/design/1-he-thong-thiet-ke.
     GoRoute(path: '/thanh-phan', builder: (_, _) => const ThanhPhanPage()),

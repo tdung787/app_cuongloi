@@ -37,3 +37,6 @@ String fmtCount(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?
 /// Dung lượng tệp: "245 KB", "1,2 MB".
 String fmtBytes(int bytes) =>
     bytes < 1024 * 1024 ? '${(bytes / 1024).round()} KB' : '${fmtNum(bytes / 1024 / 1024)} MB';
+
+/// Khoảng cách làm tròn 10 m, từ 1 km thì ghi km: "350 m", "1,2 km".
+String fmtDistance(double meters) => meters < 1000 ? '${(meters / 10).round() * 10} m' : '${fmtNum(meters / 1000)} km';

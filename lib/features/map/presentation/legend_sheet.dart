@@ -49,6 +49,14 @@ class LegendSheet extends StatelessWidget {
                 if (prefs.shows(FeatureLayer.shelters)) const _Item(PointSymbol(kind: PointKind.shelter), 'Khu sơ tán'),
                 if (showsUser) const _Item(_UserDot(), 'Vị trí của bạn'),
               ]),
+              // Vòng nguy hiểm (mục 19), hàng riêng vì nhãn dài; con số và các mức lấy từ Pending.
+              if (points) ...[
+                const SizedBox(height: AppSpace.gap),
+                _Item(
+                  const _Zone(),
+                  'Vòng ${Pending.dangerRadius.round()} m quanh điểm nguy cơ ${Pending.dangerLevels.join(', ')}',
+                ),
+              ],
             ],
           ),
         ),
@@ -185,4 +193,24 @@ class _UserDot extends StatelessWidget {
       border: Border.all(color: AppColors.base100, width: 2),
     ),
   );
+}
+
+/// Mẫu vòng nguy hiểm: nét đứt màu mức Cao, nền cùng màu mờ, như trên bản đồ.
+class _Zone extends StatelessWidget {
+  const _Zone();
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size.square(AppSize.mapPin), painter: const _ZonePainter());
+}
+
+class _ZonePainter extends CustomPainter {
+  const _ZonePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintDangerZone(canvas, size.center(Offset.zero), size.shortestSide / 2 - 1, Pending.dangerLevels.first);
+
+  @override
+  bool shouldRepaint(_ZonePainter old) => false;
 }

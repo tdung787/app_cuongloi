@@ -12,6 +12,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_chip.dart';
+import '../../danger/data/danger_repository.dart';
+import '../../danger/presentation/danger_strip.dart';
 import '../../../core/widgets/app_snackbar.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../data/forecast_repository.dart';
@@ -76,6 +78,14 @@ class _MapPageState extends ConsumerState<MapPage> {
     super.initState();
     _lifecycle;
     if (widget.layer case final l?) WidgetsBinding.instance.addPostFrameCallback((_) => _openLayer(l));
+    // Điểm được chọn trước khi màn Bản đồ dựng lần đầu (nút "Xem" trên dải vùng nguy hiểm của Trang chủ).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(mapFocusProvider) case final hit?) {
+        ref.read(mapFocusProvider.notifier).set(null);
+        _focus(hit);
+      }
+    });
   }
 
   @override
@@ -206,6 +216,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     final catalog = ref.watch(catalogProvider).value?.data;
     final location = ref.watch(userLocationProvider).value;
     final user = location is LocationFound ? location.position : null;
+    final danger = ref.watch(dangerProvider);
     final noKey = ref.watch(mapsKeyProvider).value == false;
     final offline = _isOffline(mapIndex) || _isOffline(forecast);
 
@@ -276,6 +287,8 @@ class _MapPageState extends ConsumerState<MapPage> {
       selected: _selected,
       grid: _shownGrid,
       user: user,
+      userLevel: danger?.level,
+      dangerRadius: Pending.dangerRadius,
       base: prefs.base,
       offline: offline,
     );
@@ -372,6 +385,16 @@ class _MapPageState extends ConsumerState<MapPage> {
                     ),
                   ),
                 ),
+                // Vị trí của tôi trong vùng 300 m của điểm Cao, Rất cao (mục 19).
+                if (danger?.near != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, 0),
+                    // Nổi trên bản đồ: chữ to giới hạn 1,3 lần như thanh thời gian, không che hết cột nút.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: AppSize.barTextScaleMax,
+                      child: DangerStrip(floating: true, onView: (p) => _focus(PointHit(p))),
+                    ),
+                  ),
                 if (banner != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, 0),

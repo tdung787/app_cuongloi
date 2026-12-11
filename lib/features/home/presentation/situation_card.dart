@@ -85,8 +85,6 @@ class _Fact extends StatelessWidget {
   }
 }
 
-String fmtDistance(double meters) => meters < 1000 ? '${(meters / 10).round() * 10} m' : '${fmtNum(meters / 1000)} km';
-
 /// Mở ứng dụng bản đồ của máy để chỉ đường.
 Future<bool> openDirections(double lat, double lon) => launchUrl(
   Uri.parse('https://www.google.com/maps/dir/?api=1&destination=$lat,$lon'),

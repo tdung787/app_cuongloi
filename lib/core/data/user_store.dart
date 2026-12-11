@@ -17,6 +17,12 @@ enum UserKey {
 
   /// Cài đặt: điểm thời tiết đã chọn, cài đặt thông báo…
   settings,
+
+  /// Lần bật màn khẩn gần nhất của từng điểm (giới hạn 6 giờ).
+  dangerAlerts,
+
+  /// Id các bản tin đã bật hộp báo vùng nguy hiểm trên máy này (mỗi bản tin một lần).
+  warnedWarnings,
 }
 
 /// Kho dữ liệu người dùng, thư mục `user/`, tách khỏi bộ nhớ đệm có thời hạn (`cache/`).

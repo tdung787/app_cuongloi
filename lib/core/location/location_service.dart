@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -64,6 +66,14 @@ class LocationService {
     }
   }
 
+  /// Theo dõi vị trí khi app đang mở: chỉ báo khi máy dời quá [watchDistance] để đỡ tốn pin.
+  Stream<LatLon> watch() => Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: watchDistance),
+  ).map((p) => (lat: p.latitude, lon: p.longitude));
+
+  /// Bộ lọc khoảng cách của [watch], mét.
+  static const watchDistance = 50;
+
   Future<void> openSettings() => Geolocator.openAppSettings();
 
   static LocationAccess _map(LocationPermission p) => switch (p) {
@@ -101,9 +111,39 @@ class UserLocationNotifier extends AsyncNotifier<UserLocation> {
   /// Đã có quyền thì lấy vị trí ngay; chưa có thì chờ người dùng bấm (không tự bật hộp thoại).
   @override
   Future<UserLocation> build() async {
+    ref.onDispose(_stopWatch);
     final access = await _service.access();
     if (access != LocationAccess.granted) return LocationNeedsAccess(access);
     return _locate();
+  }
+
+  StreamSubscription<LatLon>? _watch;
+  bool _paused = false;
+
+  /// App chạy nền: dừng theo dõi vị trí (không chạy nền, mục 19).
+  void pauseWatch() {
+    _paused = true;
+    _stopWatch();
+  }
+
+  void _stopWatch() {
+    _watch?.cancel();
+    _watch = null;
+  }
+
+  /// App mở lại: theo dõi tiếp nếu đã có vị trí (tức là đã có quyền).
+  void resumeWatch() {
+    _paused = false;
+    if (state.value is LocationFound) _startWatch();
+  }
+
+  void _startWatch() {
+    if (!ref.mounted || _paused || _watch != null) return;
+    _watch = _service.watch().listen(
+      (p) => state = AsyncData(LocationFound(p)),
+      // Thu hồi quyền hoặc tắt định vị giữa chừng: dừng, giữ vị trí cuối.
+      onError: (Object _) => _stopWatch(),
+    );
   }
 
   /// Người dùng bấm "Dùng vị trí của tôi".
@@ -119,7 +159,10 @@ class UserLocationNotifier extends AsyncNotifier<UserLocation> {
 
   Future<UserLocation> _locate() async {
     final p = await _service.current();
-    return p == null ? const LocationUnavailable() : LocationFound(p);
+    if (p == null) return const LocationUnavailable();
+    // Có vị trí tức là có quyền "khi dùng app": theo dõi tiếp để báo vùng nguy hiểm (mục 19).
+    Future.microtask(_startWatch);
+    return LocationFound(p);
   }
 }
 

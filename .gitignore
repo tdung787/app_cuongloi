@@ -60,3 +60,6 @@ key.properties
 
 # Công cụ Serena (MCP) của máy lập trình
 .serena/
+
+# APK đã build để cài thử
+/dist/

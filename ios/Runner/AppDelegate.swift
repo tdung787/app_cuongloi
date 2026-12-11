@@ -1,3 +1,4 @@
+import AudioToolbox
 import Flutter
 import GoogleMaps
 import UIKit
@@ -31,5 +32,40 @@ import UIKit
         result(FlutterMethodNotImplemented)
       }
     }
+    // Âm báo và rung của cảnh báo vùng nguy hiểm (chỉ khi app đang mở). Dart giới hạn 60 giây rồi gọi "stop".
+    let alarm = FlutterMethodChannel(name: "pcttcuongloi/bao-dong", binaryMessenger: registrar.messenger())
+    alarm.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "start":
+        let loop = (call.arguments as? [String: Any])?["lap"] as? Bool ?? false
+        self?.startAlarm(loop: loop)
+        result(nil)
+      case "stop":
+        self?.stopAlarm()
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private var alarmTimer: Timer?
+
+  /// loop: tiếng báo và rung lặp mỗi 2 giây (màn khẩn); không thì một lần.
+  private func startAlarm(loop: Bool) {
+    stopAlarm()
+    let ring = {
+      AudioServicesPlayAlertSound(SystemSoundID(1005))
+      AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+    }
+    ring()
+    if loop {
+      alarmTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in ring() }
+    }
+  }
+
+  private func stopAlarm() {
+    alarmTimer?.invalidate()
+    alarmTimer = nil
   }
 }

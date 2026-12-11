@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:pcttcuongloi/core/cache/json_cache.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/platform/alarm.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
@@ -96,6 +97,54 @@ class FakeLocation extends LocationService {
 
   @override
   Future<void> openSettings() async {}
+
+  final _moves = StreamController<LatLon>.broadcast();
+
+  /// Số người đang theo dõi vị trí (0 khi app chạy nền).
+  int get watchers => _watchers;
+  int _watchers = 0;
+
+  @override
+  Stream<LatLon> watch() {
+    late final StreamController<LatLon> c;
+    c = StreamController<LatLon>(
+      onListen: () {
+        _watchers++;
+        final sub = _moves.stream.listen(c.add);
+        c.onCancel = () {
+          _watchers--;
+          return sub.cancel();
+        };
+      },
+    );
+    return c.stream;
+  }
+
+  /// Máy dời tới [p] (như bộ lọc khoảng cách của GPS báo một vị trí mới).
+  void moveTo(LatLon p) {
+    position = p;
+    _moves.add(p);
+  }
+}
+
+/// Âm báo giả: ghi lại lần bật, tắt.
+class FakeAlarm extends Alarm {
+  final starts = <bool>[];
+  int stops = 0;
+  bool get sounding => _sounding;
+  bool _sounding = false;
+
+  @override
+  Future<void> start({required bool loop}) async {
+    starts.add(loop);
+    _sounding = loop;
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    _sounding = false;
+  }
 }
 
 /// API ghi lại từ máy chủ thật (test/data/) cho thời tiết và bản đồ; API "Cần thêm" dùng dữ liệu giả.

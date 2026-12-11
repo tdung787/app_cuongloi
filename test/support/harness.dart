@@ -12,6 +12,7 @@ import 'package:pcttcuongloi/core/data/providers.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/platform/alarm.dart';
 import 'package:pcttcuongloi/core/platform/share.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
@@ -66,6 +67,7 @@ class TestEnv {
   final cache = MemoryCache();
   final user = MemoryUserStore();
   final speaker = FakeSpeaker();
+  final alarm = FakeAlarm();
   final photos = FakePhotos();
 
   /// Chữ đã gửi qua bảng chia sẻ.
@@ -95,6 +97,7 @@ class TestEnv {
       userStoreProvider.overrideWithValue(user),
       locationServiceProvider.overrideWithValue(location),
       speakerProvider.overrideWithValue(speaker),
+      alarmProvider.overrideWithValue(alarm),
       reportPhotosProvider.overrideWithValue(photos),
       clockProvider.overrideWithValue(() => now),
       shareTextProvider.overrideWithValue((text, {subject}) async => shared.add(text)),

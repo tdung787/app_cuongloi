@@ -7,6 +7,9 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/section_title.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../danger/presentation/danger_strip.dart';
+import '../../map/data/map_prefs.dart';
+import '../../map/domain/map_point.dart';
 import '../../news/data/news_repository.dart';
 import '../../news/presentation/news_card.dart';
 import '../../weather/data/weather_repository.dart';
@@ -58,6 +61,13 @@ class HomePage extends ConsumerWidget {
               // "Xem" mở bản tin cấp cao nhất đang hiện trên dải.
               onView: () => context.go('/tin-tuc/canh-bao/${warnings.first.id}'),
             ),
+          // Trong vùng 300 m của điểm Cao, Rất cao (mục 19).
+          DangerStrip(
+            onView: (p) {
+              ref.read(mapFocusProvider.notifier).set(PointHit(p));
+              context.go('/ban-do');
+            },
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.card, AppSpace.screen, 0),
             child: Column(

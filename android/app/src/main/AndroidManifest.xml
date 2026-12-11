@@ -2,6 +2,8 @@
     <!-- Vị trí khi đang dùng app: khu sơ tán gần nhất, vị trí của phản ánh. Không xin vị trí nền. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Rung của cảnh báo vùng nguy hiểm (quyền thường, không hỏi người dùng). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="${appName}"
         android:name="${applicationName}"

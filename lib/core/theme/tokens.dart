@@ -51,6 +51,9 @@ abstract final class AppColors {
 
   /// Độ đục lớp lưới dự báo trên bản đồ nền (web: 0,6 đến 0,8). Đoán, không có trong đặc tả.
   static const mapGridOpacity = 0.7;
+
+  /// Độ mờ nền vòng nguy hiểm 300 m quanh điểm (mục 19).
+  static const mapDangerFill = 0.1;
 }
 
 /// Cấp cảnh báo thiên tai theo QĐ 18/2021/QĐ-TTg.
@@ -178,6 +181,8 @@ abstract final class AppSize {
   static const mapPointHollow = 3.0; // viền màu của chấm rỗng (mức Thấp)
   static const mapUserDot = 6.0; // bán kính chấm vị trí của tôi
   static const mapUserHalo = 20.0; // bán kính quầng quanh vị trí của tôi
+  static const mapUserRing = 5.0; // vòng màu cấp cách chấm vị trí, khi ở trong vùng nguy hiểm
+  static const mapUserRingWidth = 3.0;
   static const mapFocusRadiusM = 1500.0; // bán kính tối thiểu (mét) khi phóng quanh vị trí
   static const chart = 160.0; // biểu đồ mưa và nhiệt độ
   static const hourCell = 60.0; // ô một giờ trong dải giờ
@@ -241,6 +246,19 @@ abstract final class Pending {
   /// "Thấp" ở thang điểm là chấm rỗng viền #EAB308, ô lưới không vẽ rỗng được (gạch chéo thì nhoè ở ô nhỏ, độ đục 0,7)
   /// nên dùng vàng nhạt để khác "Trung bình" #EAB308.
   static const gridLevelExtra = <String, Color>{'Rất thấp': Color(0xFFDCFCE7), 'Thấp': Color(0xFFFDE68A)};
+
+  // Quyết định 7: cảnh báo vùng nguy hiểm khi app đang mở (đặc tả mục 19).
+  /// Bán kính vùng nguy hiểm quanh điểm sạt lở, điểm ngập, mét.
+  static const dangerRadius = 300.0;
+
+  /// Mức nguy cơ của điểm được tính là vùng nguy hiểm (khoá của [pointRisk]).
+  static const dangerLevels = {'Cao', 'Rất cao'};
+
+  /// Mỗi điểm (hoặc bản tin) báo tối đa một lần trong khoảng này.
+  static const dangerRepeat = Duration(hours: 6);
+
+  /// Âm báo và rung của màn khẩn lặp tới khi người dùng bấm một nút, tối đa chừng này.
+  static const dangerAlarmMax = Duration(seconds: 60);
 
   // Quyết định 3: bố cục màn Bản đồ (đặc tả mục "Bố cục màn Bản đồ").
   /// Thanh tiêu đề trên màn Bản đồ: thu còn 48, bỏ dòng phụ, nút tìm kiếm lên thanh tiêu đề.
