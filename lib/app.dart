@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'core/data/providers.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_snackbar.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/home/data/home_repository.dart';
 import 'features/map/data/map_repository.dart';
 import 'features/news/data/news_repository.dart';
+import 'features/reports/data/report_repository.dart';
 import 'features/warnings/data/warning_repository.dart';
 import 'features/weather/data/weather_repository.dart';
 
@@ -22,6 +24,7 @@ class App extends ConsumerStatefulWidget {
 class _AppState extends ConsumerState<App> {
   final GoRouter _router = buildRouter();
   late final AppLifecycleListener _lifecycle;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   @override
   void initState() {
@@ -36,6 +39,11 @@ class _AppState extends ConsumerState<App> {
   void _prefetch() {
     ref.listenManual(warningsProvider, (_, _) {});
     ref.listenManual(catalogProvider, (_, _) {});
+    // Hàng chờ phản ánh: mở app là gửi tiếp những phản ánh còn chờ.
+    ref.listenManual(reportsProvider, (_, _) {});
+    ref.listenManual(autoSentProvider, (_, code) {
+      if (code != null) _messenger.currentState?.showSnackBar(appSnackBar('Đã gửi phản ánh, mã $code.'));
+    });
     syncOfflineLayers(ref.read(cachedLoaderProvider));
   }
 
@@ -47,6 +55,7 @@ class _AppState extends ConsumerState<App> {
     ref.invalidate(newsFirstPageProvider);
     ref.invalidate(weatherProvider);
     ref.invalidate(pointsNowProvider);
+    ref.read(reportsProvider.notifier).sendPending();
     syncOfflineLayers(ref.read(cachedLoaderProvider));
   }
 
@@ -69,6 +78,7 @@ class _AppState extends ConsumerState<App> {
       // material_ui đã gồm GlobalWidgetsLocalizations và GlobalCupertinoLocalizations; khỏi thêm flutter_localizations.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _router,
+      scaffoldMessengerKey: _messenger,
     );
   }
 }

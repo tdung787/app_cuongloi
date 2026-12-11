@@ -14,6 +14,8 @@ import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/platform/share.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
+import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
+import 'package:pcttcuongloi/features/reports/presentation/report_form_page.dart';
 
 import 'fakes.dart';
 
@@ -60,6 +62,7 @@ class TestEnv {
   final cache = MemoryCache();
   final user = MemoryUserStore();
   final speaker = FakeSpeaker();
+  final photos = FakePhotos();
 
   /// Chữ đã gửi qua bảng chia sẻ.
   final shared = <String>[];
@@ -72,7 +75,10 @@ class TestEnv {
       userStoreProvider.overrideWithValue(user),
       locationServiceProvider.overrideWithValue(location),
       speakerProvider.overrideWithValue(speaker),
+      reportPhotosProvider.overrideWithValue(photos),
+      reportClockProvider.overrideWithValue(() => now),
       shareTextProvider.overrideWithValue((text, {subject}) async => shared.add(text)),
+      jsonApiProvider.overrideWithValue(api),
       cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
     ],
     retry: (_, _) => null,
@@ -166,3 +172,9 @@ Future<void> openTab(WidgetTester tester, String label) async {
 /// Ghi sẵn bài [slug] vào bộ nhớ đệm như đã mở (bài cẩm nang đọc được khi mất mạng).
 Future<void> saveArticle(TestEnv env, String slug) async =>
     env.cache.write('/api/tin-tuc/$slug', await FixtureJsonApi().get('/api/tin-tuc/$slug'), savedAt: env.now);
+
+/// "Phản ánh của tôi" như đã gửi 4 phản ánh trong dữ liệu giả: mã, giờ máy chủ nhận, loại.
+List<Map<String, Object?>> fixtureSentReports() => [
+  for (final j in (jsonDecode(File('assets/fixtures/phan_anh.json').readAsStringSync()) as Map)['data'] as List)
+    {'ma': j['ma'], 'gui_luc': j['created_at'], 'loai': j['loai']},
+];

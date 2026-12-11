@@ -22,7 +22,7 @@ Các API đã có (bản đồ, thời tiết) giữ nguyên, không nằm trong
 | Mã | Khi nào | Thân phản hồi |
 | --- | --- | --- |
 | `200` | Thành công | Dữ liệu như từng mục dưới |
-| `201` | Tạo phản ánh mới | `{"ma": "..."}` |
+| `201` | Tạo phản ánh mới | `{"ma": "...", "created_at": "..."}` |
 | `404` | Không có slug hoặc mã | `{"message": "Không tìm thấy."}` |
 | `409` | Hai yêu cầu cùng `Idempotency-Key` đến cùng lúc | `{"message": "..."}`. App thử lại sau |
 | `422` | Dữ liệu gửi lên không hợp lệ | Kiểu Laravel: `{"message": "...", "errors": {"truong": ["lý do"]}}` |
@@ -620,17 +620,19 @@ Nhận form phản ánh (dùng lại `PublicReportController::store`), trả v�
 | Trường | Kiểu | Bắt buộc | Ý nghĩa |
 | --- | --- | --- | --- |
 | `ma` | chuỗi | có | Mã phản ánh 8 ký tự (`PhanAnh::newCode()`) |
+| `created_at` | thời gian | có | Giờ máy chủ nhận phản ánh, giống `created_at` của `GET /api/phan-anh/{ma}`. App lưu giờ này làm ngày gửi trong “Phản ánh của tôi”, không dùng giờ của máy (máy rẻ hay sai giờ) |
 
 ```json
 {
-  "ma": "K7P2QX9M"
+  "ma": "K7P2QX9M",
+  "created_at": "2026-12-05T09:12:00+07:00"
 }
 ```
 
 **Chống gửi trùng bằng `Idempotency-Key`.** Mạng 3G hay đứt đúng lúc chờ trả lời, nên app có thể gửi lại một phản ánh mà máy chủ đã nhận. App tạo khoá một lần, lưu cùng bản nháp và gửi y nguyên ở mọi lần thử, kể cả lần tự gửi từ hàng chờ khi có mạng lại.
 
 - Lần đầu gặp khoá: tạo phản ánh, lưu khoá cùng phản ánh, trả `201` và `ma`.
-- Gặp lại khoá cũ: **trả về mã phản ánh đã tạo** với `200`, không tạo bản mới, không kiểm tra lại dữ liệu và ảnh.
+- Gặp lại khoá cũ: **trả về mã và `created_at` của phản ánh đã tạo** với `200`, không tạo bản mới, không kiểm tra lại dữ liệu và ảnh.
 - Hai yêu cầu cùng khoá đến cùng lúc: chỉ tạo một phản ánh (ràng buộc unique trên cột khoá). Yêu cầu còn lại trả `409`; app thử lại sau và nhận mã ở lần đó.
 - Giữ khoá ít nhất 30 ngày.
 - Thiếu khoá hoặc khoá sai dạng: `422`.

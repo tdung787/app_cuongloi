@@ -8,6 +8,7 @@ import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
+import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
 
 /// Bộ nhớ đệm trong RAM: widget test không chạy được đọc ghi tệp thật trong fake async.
 class MemoryCache extends JsonCache {
@@ -82,8 +83,14 @@ class FakeLocation extends LocationService {
     return state;
   }
 
+  /// Sai số của vị trí giả, mét.
+  double accuracy = 12;
+
   @override
   Future<LatLon?> current() async => position;
+
+  @override
+  Future<GpsFix?> fix() async => position == null ? null : (lat: position!.lat, lon: position!.lon, accuracy: accuracy);
 
   @override
   Future<void> openSettings() async {}
@@ -98,8 +105,20 @@ class RecordedApi implements JsonApi {
   bool offline;
   bool hang;
   final calls = <String>[];
-  final _fixture = FixtureJsonApi();
+  /// Giờ của máy chủ giả khi nhận phản ánh: lệch một phút so với giờ máy trong test, để phân biệt.
+  DateTime serverNow = DateTime(2026, 12, 10, 14, 16);
+  late final _fixture = FixtureJsonApi(now: () => serverNow);
   final _pending = <Completer<Object?>>[];
+
+  /// Gửi phản ánh: [postError] ném lỗi này; [loseResponse] máy chủ nhận và tạo phản ánh rồi mạng đứt
+  /// trước khi app nhận mã (treo tới khi [release]). [postKeys]: Idempotency-Key của từng lần gửi.
+  ApiException? postError;
+  bool loseResponse = false;
+  final postKeys = <String?>[];
+  final postBodies = <Object?>[];
+
+  /// Số phản ánh máy chủ đã tạo.
+  int get created => _fixture.createdCount;
 
   /// Cho các lần gọi đang treo kết thúc bằng lỗi mất mạng, để gỡ app không để lại Future dở dang.
   void release() {
@@ -134,8 +153,55 @@ class RecordedApi implements JsonApi {
   }
 
   @override
-  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) =>
-      _fixture.post(path, data: data, headers: headers);
+  Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) async {
+    postKeys.add(headers?['Idempotency-Key']);
+    postBodies.add(data);
+    if (offline) throw const ApiException(ApiErrorKind.offline);
+    if (postError != null) throw postError!;
+    final result = await _fixture.post(path, data: data, headers: headers);
+    if (loseResponse) return (_pending..add(Completer<Object?>())).last.future;
+    return result;
+  }
+}
+
+/// Ảnh giả: không đọc ghi tệp thật. [nextPick]: đường dẫn ảnh gốc mà máy ảnh hoặc thư viện "trả về".
+class FakePhotos extends ReportPhotos {
+  FakePhotos() : super(Directory('unused'));
+
+  List<String> nextPick = ['goc-1.jpg'];
+
+  /// Tệp đang có trên "máy".
+  final files = <String>{};
+  int _n = 0;
+
+  @override
+  Future<List<String>> pick({required bool camera, required int limit}) async => nextPick;
+
+  @override
+  Future<List<String>> lost() async => const [];
+
+  @override
+  Future<String> store(String reportKey, String rawPath) async {
+    final name = '$reportKey/anh${_n++}.jpg';
+    files.add(name);
+    return name;
+  }
+
+  @override
+  Future<String> thumbnail(String name) async {
+    final thumb = name.replaceFirst('.jpg', '_t.jpg');
+    files.add(thumb);
+    return thumb;
+  }
+
+  @override
+  Future<void> delete(Iterable<String> names) async => files.removeAll(names);
+
+  @override
+  Future<Object> payload(Map<String, String> fields, List<String> photos) async {
+    if (!photos.every(files.contains)) throw const FileSystemException('mất ảnh');
+    return {'fields': fields, 'anh': photos};
+  }
 }
 
 /// Giọng đọc giả: ghi lại các đoạn được đọc; [available] false như máy không có giọng tiếng Việt.

@@ -63,7 +63,7 @@ class WarningCard extends StatelessWidget {
                               background: AppColors.base200,
                               foreground: AppColors.muted,
                               large: true,
-                              cap: true,
+                              strong: true,
                             ),
                           Text(issued, style: AppText.caption.copyWith(color: AppColors.muted)),
                         ],

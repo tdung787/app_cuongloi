@@ -108,8 +108,12 @@ abstract final class AppText {
   static final fieldLabel = _s(14, 20, FontWeight.w500);
   static final badge = _s(14, 20, FontWeight.w500);
   static final capBadge = _s(14, 20, FontWeight.w600); // nhãn cấp: chữ đậm (ảnh 03, 07, 10)
+  static final reportCode = _s(32, 40, FontWeight.w700).copyWith(letterSpacing: 2); // mã phản ánh, ảnh 15 và 18
+  static final reportCodeMd = _s(28, 34, FontWeight.w700).copyWith(letterSpacing: 1); // mã ở đầu chi tiết phản ánh
+  static final reportCodeSm = _s(18, 26, FontWeight.w700).copyWith(letterSpacing: 1); // mã trên thẻ "Đã gửi"
   static final tag = _s(12, 16, FontWeight.w500);
   static final tab = _s(12, 16, FontWeight.w500);
+  static final tileLabel = _s(12, 16, FontWeight.w600); // nhãn ô "Chụp ảnh", "Thư viện"
 }
 
 abstract final class AppSpace {
@@ -175,6 +179,13 @@ abstract final class AppSize {
   static const dayLabel = 84.0; // cột tên ngày "T4 09/12"
   static const rainCell = 56.0; // cột lượng mưa
   static const tempBar = 6.0; // độ dày thanh nhiệt độ
+  static const resultIcon = 96.0; // ô icon trên màn gửi xong, đã lưu, xin quyền
+  static const resultIconGlyph = 32.0; // icon trong ô đó
+  static const timelineDot = 24.0; // vòng mốc thời gian của phản ánh
+  static const timelineLine = 2.0; // đường nối các mốc
+  static const timelineGap = 20.0; // khoảng giữa hai mốc liền nhau
+  static const dashOn = 3.0; // nét đứt: đoạn vẽ
+  static const dashOff = 3.0; // nét đứt: đoạn trống
 }
 
 abstract final class AppShadow {

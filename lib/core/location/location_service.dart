@@ -16,6 +16,9 @@ enum LocationAccess {
 
 typedef LatLon = ({double lat, double lon});
 
+/// Vị trí kèm sai số (mét).
+typedef GpsFix = ({double lat, double lon, double accuracy});
+
 /// Vị trí khi đang dùng app (không xin vị trí nền). Tách lớp để test thay bằng bản giả.
 class LocationService {
   const LocationService();
@@ -31,14 +34,20 @@ class LocationService {
 
   /// Vị trí hiện tại; chờ quá lâu (máy rẻ, trong nhà) thì dùng vị trí biết gần nhất.
   Future<LatLon?> current() async {
+    final f = await fix();
+    return f == null ? null : (lat: f.lat, lon: f.lon);
+  }
+
+  /// Như [current], kèm sai số để ghi vào phản ánh.
+  Future<GpsFix?> fix() async {
     try {
       final p = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 15)),
       );
-      return (lat: p.latitude, lon: p.longitude);
+      return (lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
     } catch (_) {
       final p = await Geolocator.getLastKnownPosition();
-      return p == null ? null : (lat: p.latitude, lon: p.longitude);
+      return p == null ? null : (lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
     }
   }
 

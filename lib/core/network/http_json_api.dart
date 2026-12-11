@@ -78,6 +78,16 @@ class HttpJsonApi implements JsonApi {
     if (status != null && status >= 500) return ApiException(ApiErrorKind.server, status: status);
     final body = e.response?.data;
     final message = body is Map ? body['message']?.toString() : null; // lỗi kiểm tra dữ liệu kiểu Laravel
-    return ApiException(ApiErrorKind.rejected, status: status, message: message);
+    final errors = body is Map ? body['errors'] : null;
+    return ApiException(
+      ApiErrorKind.rejected,
+      status: status,
+      message: message,
+      errors: {
+        if (errors is Map)
+          for (final e in errors.entries)
+            if (e.value is List && (e.value as List).isNotEmpty) '${e.key}': '${(e.value as List).first}',
+      },
+    );
   }
 }

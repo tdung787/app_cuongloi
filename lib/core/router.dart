@@ -7,6 +7,10 @@ import '../features/home/presentation/home_page.dart';
 import '../features/news/presentation/article_page.dart';
 import '../features/news/presentation/guide_page.dart';
 import '../features/news/presentation/news_list_page.dart';
+import '../features/reports/presentation/my_reports_page.dart';
+import '../features/reports/presentation/report_detail_page.dart';
+import '../features/reports/presentation/report_form_page.dart';
+import '../features/reports/presentation/report_result_page.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/tab_placeholder.dart';
 import '../features/warnings/presentation/warning_detail_page.dart';
@@ -44,6 +48,26 @@ List<RouteBase> _subRoutes(int i) => switch (i) {
           builder: (_, s) =>
               ArticlePage(slug: s.pathParameters['slug']!, backLabel: 'Cẩm nang ứng phó', backPath: '/them/cam-nang'),
         ),
+      ],
+    ),
+    GoRoute(path: 'phan-anh', builder: (_, _) => const ReportFormPage()),
+    // Màn kết quả là anh em của form, không phải con: bấm quay lại thì về Thêm, không về form đã gửi.
+    GoRoute(
+      path: 'phan-anh-xong',
+      builder: (_, s) => ReportResultPage.sent(code: s.uri.queryParameters['ma'] ?? ''),
+    ),
+    GoRoute(
+      path: 'phan-anh-da-luu',
+      builder: (_, s) => ReportResultPage.saved(
+        savedAt: DateTime.tryParse(s.uri.queryParameters['luc'] ?? '') ?? DateTime.now(),
+        photos: int.tryParse(s.uri.queryParameters['anh'] ?? '') ?? 0,
+      ),
+    ),
+    GoRoute(
+      path: 'phan-anh-cua-toi',
+      builder: (_, _) => const MyReportsPage(),
+      routes: [
+        GoRoute(path: ':ma', builder: (_, s) => ReportDetailPage(code: s.pathParameters['ma']!.toUpperCase())),
       ],
     ),
   ],

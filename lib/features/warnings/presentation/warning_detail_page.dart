@@ -185,7 +185,7 @@ class _LevelBand extends StatelessWidget {
                     foreground: AppColors.ink2,
                     border: true,
                     large: true,
-                    cap: true,
+                    strong: true,
                   ),
                 AppTag(
                   w.status.label,

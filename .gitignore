@@ -57,3 +57,6 @@ key.properties
 
 # Tệp tải về
 *.zip
+
+# Công cụ Serena (MCP) của máy lập trình
+.serena/

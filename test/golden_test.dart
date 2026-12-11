@@ -9,7 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/app.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pcttcuongloi/core/network/json_api.dart';
+import 'package:pcttcuongloi/core/utils/json.dart';
+import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
+import 'package:pcttcuongloi/features/reports/domain/report.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
 
@@ -294,6 +299,184 @@ void main() {
       await openTab(tester, 'Tin');
       await tapWarning(tester, 12);
       await shot('warning_chu200');
+    });
+  });
+
+  group('Phản ánh', () {
+    /// Đi thẳng tới một đường dẫn của app.
+    Future<void> goTo(WidgetTester tester, String path, {bool settle = true}) async {
+      GoRouter.of(tester.element(find.byType(Navigator).first)).go(path);
+      if (settle) {
+        await tester.pumpAndSettle();
+      } else {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    /// Hàng chờ và danh sách như ảnh 17: 1 chờ gửi, 1 bị từ chối, 4 đã gửi.
+    TestEnv listEnv() {
+      final env = TestEnv();
+      env.api.postError = const ApiException(ApiErrorKind.offline); // phản ánh chờ gửi vẫn chờ
+      env.user.values[UserKey.outbox] = [
+        ReportForm(
+          key: 'k-1',
+          type: const CodeName('sat-lo', 'Sạt lở đất đá'),
+          text: 'Đất đá sạt xuống lấp nửa mặt đường.',
+          place: 'Gần cầu tràn',
+          photos: ['k-1/anh0.jpg', 'k-1/anh1.jpg'],
+          savedAt: DateTime(2026, 12, 8, 16, 52),
+        ).toJson(),
+        ReportForm(
+          key: 'k-2',
+          type: const CodeName('nha-hu-hai', 'Nhà cửa hư hại'),
+          text: 'Mái nhà bị tốc một nửa.',
+          place: 'Xóm Nà Mạ',
+          photos: ['k-2/anh0.jpg', 'k-2/anh1.jpg'],
+          savedAt: DateTime(2026, 12, 8, 10, 5),
+          error: 'Máy chủ không nhận ảnh thứ 2.',
+          fieldErrors: {'anh.1': 'Máy chủ không nhận ảnh thứ 2. Chọn ảnh khác rồi gửi lại.'},
+        ).toJson(),
+      ];
+      env.photos.files.addAll(['k-1/anh0.jpg', 'k-1/anh1.jpg', 'k-2/anh0.jpg', 'k-2/anh1.jpg']);
+      env.user.values[UserKey.myReports] = fixtureSentReports();
+      return env;
+    }
+
+    golden('13 form trống', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh');
+      await growToContent(tester);
+      await shot('report_13_form_trong');
+    });
+
+    golden('14 có 2 ảnh, lỗi loại sự việc và mô tả', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      env.user.values[UserKey.draft] = ReportForm(
+        key: 'k-14',
+        hamletId: 2,
+        hamletName: 'Khu vực 2',
+        position: (lat: nearKv2.lat, lon: nearKv2.lon, accuracy: 12),
+        locatedAt: DateTime(2026, 12, 10, 16, 48),
+        text: 'Cây đổ',
+        name: 'Nông Thị Hoa',
+        phone: '0986214357',
+        photos: ['k-14/anh0.jpg', 'k-14/anh1.jpg'],
+      ).toJson();
+      env.photos.files.addAll(['k-14/anh0.jpg', 'k-14/anh1.jpg']);
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh');
+      final send = find.widgetWithText(AppButton, 'Gửi phản ánh');
+      await scrollTo(tester, send);
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      await growToContent(tester);
+      await shot('report_14_loi_2_anh');
+    });
+
+    golden('15 gửi xong, mã phản ánh', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh-xong?ma=R8MQ4TZH');
+      await shot('report_15_da_gui');
+    });
+
+    golden('16 gửi lúc mất mạng, đã lưu', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh-da-luu?luc=2026-12-08T16:52:00&anh=2');
+      await shot('report_16_da_luu');
+    });
+
+    golden('17 Phản ánh của tôi', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, listEnv());
+      await goTo(tester, '/them/phan-anh-cua-toi');
+      await growToContent(tester);
+      await shot('report_17_danh_sach');
+    });
+
+    golden('18 chi tiết, đã xử lý, có ảnh', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      env.user.values[UserKey.myReports] = [
+        SentReport(
+          code: 'K7P2QX9M',
+          sentAt: DateTime(2026, 12, 5, 9, 12),
+          type: const CodeName('cay-do-dien-dut', 'Cây đổ điện đứt'),
+          text: 'Cây keo đổ chắn ngang đường liên xóm, kéo đứt dây điện hạ thế. Đã báo trưởng xóm.',
+          place: 'Khu vực 2 · đường liên xóm, gần cầu tràn',
+          thumbs: ['k/anh0_t.jpg', 'k/anh1_t.jpg'],
+        ).toJson(),
+      ];
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh-cua-toi/K7P2QX9M');
+      await growToContent(tester);
+      await shot('report_18_chi_tiet');
+    });
+
+    golden('19 chưa gửi phản ánh nào', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh-cua-toi');
+      await shot('report_19_trong');
+    });
+
+    golden('danh sách đang tải trạng thái', (tester) async {
+      phone(tester, dpr: 1);
+      final env = listEnv();
+      env.user.values.remove(UserKey.outbox);
+      await pumpApp(tester, env);
+      env.api.hang = true;
+      await goTo(tester, '/them/phan-anh-cua-toi', settle: false);
+      await shot('report_dang_tai');
+      env.api.release();
+    });
+
+    golden('chi tiết lỗi, chưa có dữ liệu', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      env.api.offline = true;
+      await goTo(tester, '/them/phan-anh-cua-toi/K7P2QX9M');
+      await shot('report_loi');
+    });
+
+    golden('danh sách mất mạng, trạng thái cũ', (tester) async {
+      phone(tester, dpr: 1);
+      final env = listEnv()..now = DateTime(2026, 12, 10, 13, 7);
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh-cua-toi');
+      env
+        ..api.offline = true
+        ..now = testNow;
+      await pumpApp(tester, env, key: UniqueKey());
+      await goTo(tester, '/them/phan-anh-cua-toi');
+      await shot('report_offline');
+    });
+
+    golden('cỡ chữ 200%: form', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh');
+      await scrollTo(tester, find.text('Ảnh hiện trường'));
+      await shot('report_form_chu200');
+    });
+
+    golden('cỡ chữ 200%: danh sách', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, listEnv());
+      await goTo(tester, '/them/phan-anh-cua-toi');
+      await scrollTo(tester, find.text('Chưa gửi được (1)'));
+      await shot('report_list_chu200');
+    });
+
+    golden('cỡ chữ 200%: chi tiết', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh-cua-toi/K7P2QX9M');
+      await shot('report_detail_chu200');
     });
   });
 }

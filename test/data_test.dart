@@ -246,7 +246,7 @@ void main() {
 
     test('gửi kèm header Idempotency-Key', () async {
       adapter.replies = [(201, '{"ma":"K7P2QX9M"}')];
-      expect(await submitReport(api, idempotencyKey: 'k-1', data: {}), 'K7P2QX9M');
+      expect((await submitReport(api, idempotencyKey: 'k-1', data: {})).code, 'K7P2QX9M');
       expect(adapter.lastHeaders['idempotency-key'], 'k-1');
     });
 
@@ -362,9 +362,9 @@ void main() {
     });
 
     test('gửi phản ánh: mã 8 ký tự; gửi lại cùng Idempotency-Key thì trả mã cũ', () async {
-      final code = await submitReport(api, idempotencyKey: 'k-1', data: {});
+      final code = (await submitReport(api, idempotencyKey: 'k-1', data: {})).code;
       expect(code, matches(RegExp(r'^[A-HJKMNP-Z2-9]{8}$')));
-      expect(await submitReport(api, idempotencyKey: 'k-1', data: {}), code);
+      expect((await submitReport(api, idempotencyKey: 'k-1', data: {})).code, code);
       expect(api.post('/api/phan-anh'), throwsA(isA<ApiException>())); // thiếu khoá
     });
   });

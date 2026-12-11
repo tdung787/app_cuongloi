@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 void showAppSnackBar(BuildContext context, String message, {String? actionLabel, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
-        duration: const Duration(seconds: 4),
-        action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
-      ),
-    );
+    ..showSnackBar(appSnackBar(message, actionLabel: actionLabel, onAction: onAction));
 }
+
+/// Dùng khi không có context dưới Scaffold (ví dụ báo từ hàng chờ phản ánh qua scaffoldMessengerKey).
+SnackBar appSnackBar(String message, {String? actionLabel, VoidCallback? onAction}) => SnackBar(
+  content: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis),
+  duration: const Duration(seconds: 4),
+  action: actionLabel == null ? null : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+);

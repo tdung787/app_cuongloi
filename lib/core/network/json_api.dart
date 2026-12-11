@@ -22,11 +22,14 @@ enum ApiErrorKind {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.status, this.message});
+  const ApiException(this.kind, {this.status, this.message, this.errors = const {}});
 
   final ApiErrorKind kind;
   final int? status;
   final String? message;
+
+  /// Lỗi 422 theo từng trường (kiểu Laravel), lấy câu đầu của mỗi trường: `{"mo_ta": "...", "anh.1": "..."}`.
+  final Map<String, String> errors;
 
   @override
   String toString() =>

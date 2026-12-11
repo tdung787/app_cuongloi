@@ -22,6 +22,7 @@ class AppTextField extends StatefulWidget {
     this.onTap,
     this.suffixIcon,
     this.focusNode,
+    this.required = false,
   });
 
   final String label;
@@ -43,6 +44,9 @@ class AppTextField extends StatefulWidget {
   final VoidCallback? onTap;
   final IconData? suffixIcon;
   final FocusNode? focusNode;
+
+  /// Ô bắt buộc: nhãn có dấu * màu error.
+  final bool required;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -77,7 +81,7 @@ class _AppTextFieldState extends State<AppTextField> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.label, style: AppText.fieldLabel.copyWith(color: AppColors.ink2)),
+              fieldLabel(widget.label, required: widget.required),
               const SizedBox(height: 6),
               TextField(
                 controller: _controller,
@@ -146,3 +150,14 @@ class _AppTextFieldState extends State<AppTextField> {
     child: Text(text, style: AppText.caption.copyWith(color: AppColors.muted)),
   );
 }
+
+/// Nhãn phía trên ô: 14/500 ink-2; ô bắt buộc có dấu * màu error.
+Widget fieldLabel(String text, {bool required = false}) => Text.rich(
+  TextSpan(
+    text: text,
+    children: [
+      if (required) TextSpan(text: ' *', style: AppText.fieldLabel.copyWith(color: AppColors.error)),
+    ],
+  ),
+  style: AppText.fieldLabel.copyWith(color: AppColors.ink2),
+);

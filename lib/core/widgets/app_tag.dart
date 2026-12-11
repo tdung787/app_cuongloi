@@ -12,7 +12,7 @@ class AppTag extends StatelessWidget {
     this.dot,
     this.border = false,
     this.large = false,
-    this.cap = false,
+    this.strong = false,
   });
 
   /// Nhãn cấp nền nhạt có chấm màu đặc; [solid] = nhãn đặc.
@@ -23,7 +23,7 @@ class AppTag extends StatelessWidget {
     foreground: solid ? cap.onSolid : cap.ink,
     dot: solid ? null : cap.solid,
     large: true,
-    cap: true,
+    strong: true,
   );
 
   /// Nhãn phụ: ngày, tên thôn, chuyên mục.
@@ -33,7 +33,7 @@ class AppTag extends StatelessWidget {
       dot = null,
       border = false,
       large = false,
-      cap = false;
+      strong = false;
 
   /// Tin đăng trong 24 giờ. Không dùng đỏ vì trùng cấp 3.
   const AppTag.isNew({super.key})
@@ -43,7 +43,7 @@ class AppTag extends StatelessWidget {
       dot = null,
       border = false,
       large = false,
-      cap = false;
+      strong = false;
 
   /// Bài đã lưu để đọc khi mất mạng.
   const AppTag.saved({super.key})
@@ -53,7 +53,7 @@ class AppTag extends StatelessWidget {
       dot = null,
       border = false,
       large = false,
-      cap = false;
+      strong = false;
 
   final String text;
   final Color background;
@@ -64,8 +64,8 @@ class AppTag extends StatelessWidget {
   /// Cỡ 14 (nhãn cấp, trạng thái) thay vì 12 (nhãn phụ).
   final bool large;
 
-  /// Nhãn cấp (kể cả bản xám khi hết hiệu lực): chữ 600.
-  final bool cap;
+  /// Chữ 600: nhãn cấp (kể cả bản xám khi hết hiệu lực) và nhãn trạng thái phản ánh.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,7 @@ class AppTag extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           Flexible(
-            child: Text(text, style: (cap ? AppText.capBadge : (large ? AppText.badge : AppText.tag)).copyWith(color: foreground)),
+            child: Text(text, style: (strong ? AppText.capBadge : (large ? AppText.badge : AppText.tag)).copyWith(color: foreground)),
           ),
         ],
       ),

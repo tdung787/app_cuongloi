@@ -8,6 +8,10 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>App dùng vị trí để chỉ khu sơ tán gần nhất và ghi chỗ xảy ra sự việc khi bạn gửi phản ánh. Vị trí chỉ được gửi đi khi bạn gửi phản ánh.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Ảnh giúp cán bộ xã thấy rõ sự việc và xử lý nhanh hơn.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chọn ảnh hiện trường để gửi kèm phản ánh.</string>
 	<key>CFBundleDisplayName</key>
 	<string>PCTT Cường Lợi</string>
 	<key>CFBundleExecutable</key>

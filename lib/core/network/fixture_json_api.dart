@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dio/dio.dart' show FormData;
+
 import '../utils/text.dart';
 import 'fixtures.g.dart';
 import 'json_api.dart';
@@ -9,11 +11,16 @@ import 'json_api.dart';
 /// Làm như máy chủ: lọc, tìm, chia trang, 404, Idempotency-Key.
 /// Máy chủ có API nào thì xoá đường dẫn đó khỏi [handles].
 class FixtureJsonApi implements JsonApi {
-  FixtureJsonApi({Random? random}) : _random = random ?? Random();
+  FixtureJsonApi({Random? random, DateTime Function()? now}) : _random = random ?? Random(), _now = now ?? DateTime.now;
 
   final Random _random;
+  final DateTime Function() _now; // giờ của "máy chủ"
   final _files = <String, Object?>{};
   final _submitted = <String, String>{}; // Idempotency-Key → mã phản ánh
+  final _created = <String, Map<String, Object?>>{}; // mã → bản tra cứu của phản ánh vừa gửi
+
+  /// Số phản ánh đã tạo (mỗi Idempotency-Key một phản ánh).
+  int get createdCount => _submitted.length;
 
   static const _prefixes = ['/api/trang-chu', '/api/canh-bao', '/api/tin-tuc', '/api/thu-vien-anh', '/api/video'];
   static const _exact = ['/api/danh-muc', '/api/phan-anh'];
@@ -55,7 +62,7 @@ class FixtureJsonApi implements JsonApi {
         if (slug != null) return _find(news, 'slug', slug);
         return _newsPage(news, query ?? const {});
       case 'phan-anh' when slug != null:
-        return _find(await _list('phan_anh'), 'ma', slug.toUpperCase());
+        return _created[slug.toUpperCase()] ?? _find(await _list('phan_anh'), 'ma', slug.toUpperCase());
     }
     throw const ApiException(ApiErrorKind.notFound, status: 404);
   }
@@ -66,8 +73,26 @@ class FixtureJsonApi implements JsonApi {
     final key = headers?['Idempotency-Key'];
     if (key == null) throw const ApiException(ApiErrorKind.rejected, status: 422, message: 'Thiếu Idempotency-Key.');
     // Gặp lại khoá cũ: trả mã đã tạo, không tạo phản ánh mới.
-    final code = _submitted[key] ??= List.generate(8, (_) => _codeChars[_random.nextInt(_codeChars.length)]).join();
-    return {'ma': code};
+    final old = _submitted[key];
+    if (old != null) return {'ma': old, 'created_at': _created[old]!['created_at']};
+    final code = _submitted[key] = List.generate(8, (_) => _codeChars[_random.nextInt(_codeChars.length)]).join();
+    final fields = switch (data) {
+      final FormData d => {for (final e in d.fields) e.key: e.value},
+      final Map<Object?, Object?> m => m['fields'] is Map ? m['fields']! as Map : m,
+      _ => const <Object?, Object?>{},
+    };
+    final types = (((await _load('danh_muc'))! as Map)['loai_phan_anh'] as List).cast<Map<String, Object?>>();
+    final type = types.where((t) => t['khoa'] == fields['loai']).firstOrNull ?? types.last;
+    _created[code] = {
+      'ma': code,
+      'loai': type,
+      'trang_thai': 'da-tiep-nhan',
+      'created_at': _now().toIso8601String(),
+      'xu_ly_luc': null,
+      'tra_loi': null,
+      'vi_tri_mo_ta': fields['vi_tri_mo_ta'],
+    };
+    return {'ma': code, 'created_at': _created[code]!['created_at']};
   }
 
   Map<String, Object?> _newsPage(List<Map<String, Object?>> news, Map<String, String> query) {
