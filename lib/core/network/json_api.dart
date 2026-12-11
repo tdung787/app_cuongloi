@@ -22,7 +22,7 @@ enum ApiErrorKind {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.status, this.message, this.errors = const {}});
+  const ApiException(this.kind, {this.status, this.message, this.errors = const {}, this.retryAfter});
 
   final ApiErrorKind kind;
   final int? status;
@@ -30,6 +30,9 @@ class ApiException implements Exception {
 
   /// Lỗi 422 theo từng trường (kiểu Laravel), lấy câu đầu của mỗi trường: `{"mo_ta": "...", "anh.1": "..."}`.
   final Map<String, String> errors;
+
+  /// 429: thời gian máy chủ bảo đợi (header `Retry-After`), null khi không có header.
+  final Duration? retryAfter;
 
   @override
   String toString() =>

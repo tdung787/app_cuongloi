@@ -180,12 +180,28 @@ class FakePhotos extends ReportPhotos {
   @override
   Future<List<String>> lost() async => const [];
 
+  /// Số lần app dọn ảnh tạm.
+  int sweeps = 0;
+
   @override
   Future<String> store(String reportKey, String rawPath) async {
-    final name = '$reportKey/anh${_n++}.jpg';
+    final name = '${ReportPhotos.tempDir}/anh${_n++}.jpg';
     files.add(name);
     return name;
   }
+
+  @override
+  Future<void> commit(String tempName, String name) async {
+    files
+      ..remove(tempName)
+      ..add(name);
+  }
+
+  @override
+  Future<bool> exists(String name) async => files.contains(name);
+
+  @override
+  Future<void> sweepTemp({Duration olderThan = const Duration(days: 1), DateTime? now}) async => sweeps++;
 
   @override
   Future<String> thumbnail(String name) async {

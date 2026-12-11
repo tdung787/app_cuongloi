@@ -204,8 +204,8 @@ class _Card extends StatelessWidget {
   );
 }
 
-/// Mốc dọc: Đã tiếp nhận, Đang xử lý, Đã xử lý (hoặc Không xử lý). Máy chủ chỉ lưu giờ gửi và giờ cập nhật cuối,
-/// nên mốc ở giữa đã qua chỉ có tên.
+/// Mốc dọc: Đã tiếp nhận, Đang xử lý, Đã xử lý. Máy chủ chỉ lưu giờ gửi và giờ cập nhật cuối, nên mốc ở giữa đã qua
+/// chỉ có tên. "Không xử lý" chỉ có 2 mốc: máy chủ không cho biết phản ánh có qua bước đang xử lý hay không.
 class _Timeline extends StatelessWidget {
   const _Timeline(this.r);
 
@@ -213,13 +213,10 @@ class _Timeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final last = r.status == ReportStatus.declined ? ReportStatus.declined : ReportStatus.done;
-    final steps = [ReportStatus.received, ReportStatus.processing, last];
-    final current = switch (r.status) {
-      ReportStatus.received => 0,
-      ReportStatus.processing => 1,
-      _ => 2,
-    };
+    final steps = r.status == ReportStatus.declined
+        ? [ReportStatus.received, ReportStatus.declined]
+        : [ReportStatus.received, ReportStatus.processing, ReportStatus.done];
+    final current = steps.indexOf(r.status);
     return Column(
       children: [
         for (var i = 0; i < steps.length; i++)

@@ -60,9 +60,10 @@ class Queued extends SendResult {
   const Queued();
 }
 
-/// 429: người dùng đang chờ thì báo ngay.
+/// 429: người dùng đang chờ thì báo ngay; app tự gửi thì đợi theo [retryAfter].
 class RateLimited extends SendResult {
-  const RateLimited();
+  const RateLimited(this.retryAfter);
+  final Duration? retryAfter;
 }
 
 /// 422: dữ liệu sai, phải sửa rồi gửi lại.
@@ -105,8 +106,14 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
   Timer? _retry;
   bool _pumping = false;
 
+  /// Đang đợi sau 429: mở lại app hay kéo tải lại cũng không tự gửi, chỉ "Gửi ngay" mới gửi.
+  bool _limited = false;
+
   /// Còn phản ánh chờ gửi thì thử lại sau chừng này (chưa có thông báo đẩy, chưa theo dõi mạng).
   static const retryEvery = Duration(minutes: 1);
+
+  /// Gặp 429 mà máy chủ không gửi `Retry-After`: đợi lâu hơn lần thử thường để không dồn thêm lượt gọi.
+  static const rateLimitWait = Duration(minutes: 5);
 
   @override
   Future<ReportsState> build() async {
@@ -205,7 +212,7 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
     } on ApiException catch (e) {
       switch (e.kind) {
         case ApiErrorKind.rateLimited:
-          return const RateLimited();
+          return RateLimited(e.retryAfter);
         case ApiErrorKind.rejected:
           f
             ..error = e.message ?? 'Máy chủ không nhận phản ánh này.'
@@ -278,26 +285,38 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
 
   /// Gửi lần lượt các phản ánh đang chờ (không gửi lại cái máy chủ đã từ chối). Mất mạng thì dừng, hẹn thử lại.
   Future<void> sendPending() async {
-    if (_pumping || !ref.mounted) return;
+    if (_pumping || _limited || !ref.mounted) return;
     _pumping = true;
+    Duration? wait;
     try {
       final keys = [for (final f in (await future).outbox) if (f.error == null) f.key];
       for (final k in keys) {
         if (!ref.mounted) return;
         final r = await send(k);
+        if (r is RateLimited) wait = r.retryAfter ?? rateLimitWait; // 429: đợi theo Retry-After, không thử lại sau 1 phút
         if (r is Queued || r is RateLimited) break;
       }
     } finally {
       _pumping = false;
-      _scheduleRetry();
+      _scheduleRetry(wait);
     }
   }
 
-  void _scheduleRetry() {
-    if (!ref.mounted || _retry != null) return;
-    if (!state.requireValue.outbox.any((f) => f.error == null)) return;
-    _retry = Timer(retryEvery, () {
+  /// Hẹn lần tự gửi sau. [wait] (từ 429) thay cho hẹn đang có, kể cả hẹn sớm hơn.
+  void _scheduleRetry([Duration? wait]) {
+    if (!ref.mounted) return;
+    if (wait != null) {
+      _retry?.cancel();
       _retry = null;
+      _limited = true;
+    }
+    if (_retry != null || !state.requireValue.outbox.any((f) => f.error == null)) {
+      _limited = false;
+      return;
+    }
+    _retry = Timer(wait ?? retryEvery, () {
+      _retry = null;
+      _limited = false;
       sendPending();
     });
   }

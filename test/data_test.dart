@@ -17,6 +17,7 @@ import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/utils/text.dart';
 import 'package:pcttcuongloi/core/utils/uuid.dart';
+import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
 import 'package:pcttcuongloi/features/catalog/domain/catalog.dart';
 import 'package:pcttcuongloi/features/home/domain/home_data.dart';
 import 'package:pcttcuongloi/features/media/domain/media.dart';
@@ -435,6 +436,36 @@ void main() {
       await expectLater(container.read(warningsProvider.future), throwsA(isA<ApiException>()));
       await container.read(warningsProvider.notifier).refresh();
       expect(container.read(warningsProvider).hasError, isTrue);
+    });
+  });
+  group('ảnh phản ánh trên máy', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('anh'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('chuyển ảnh tạm sang thư mục của phản ánh', () async {
+      final photos = ReportPhotos(dir);
+      final tmp = File('${dir.path}/${ReportPhotos.tempDir}/a.jpg')..createSync(recursive: true);
+      final name = photos.finalName('k-1', '${ReportPhotos.tempDir}/a.jpg');
+      expect(name, 'k-1/a.jpg');
+      await photos.commit('${ReportPhotos.tempDir}/a.jpg', name);
+      expect(tmp.existsSync(), isFalse);
+      expect(await photos.exists(name), isTrue);
+    });
+
+    test('dọn ảnh tạm cũ hơn 1 ngày, giữ ảnh mới và ảnh đã chuyển', () async {
+      final photos = ReportPhotos(dir);
+      final now = DateTime(2026, 12, 11, 9);
+      final old = File('${dir.path}/${ReportPhotos.tempDir}/cu.jpg')..createSync(recursive: true);
+      old.setLastModifiedSync(now.subtract(const Duration(days: 1, minutes: 1)));
+      final fresh = File('${dir.path}/${ReportPhotos.tempDir}/moi.jpg')..createSync();
+      fresh.setLastModifiedSync(now.subtract(const Duration(hours: 23)));
+      final kept = File('${dir.path}/k-1/anh.jpg')..createSync(recursive: true);
+      kept.setLastModifiedSync(now.subtract(const Duration(days: 30)));
+      await photos.sweepTemp(now: now);
+      expect(old.existsSync(), isFalse);
+      expect(fresh.existsSync(), isTrue);
+      expect(kept.existsSync(), isTrue);
     });
   });
 }

@@ -10,6 +10,7 @@ import 'features/catalog/data/catalog_repository.dart';
 import 'features/home/data/home_repository.dart';
 import 'features/map/data/map_repository.dart';
 import 'features/news/data/news_repository.dart';
+import 'features/reports/data/report_photos.dart';
 import 'features/reports/data/report_repository.dart';
 import 'features/warnings/data/warning_repository.dart';
 import 'features/weather/data/weather_repository.dart';
@@ -32,6 +33,8 @@ class _AppState extends ConsumerState<App> {
     // Chưa có thông báo đẩy: tải dữ liệu mới khi mở app và khi quay lại app.
     _lifecycle = AppLifecycleListener(onResume: _refresh);
     _prefetch();
+    // Sau khung hình đầu: dọn ảnh tạm của phản ánh còn sót, không làm chậm lúc mở app.
+    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(reportPhotosProvider).sweepTemp().catchError((_) {}));
   }
 
   /// Lưu sẵn những thứ cần khi mất mạng: bản tin cảnh báo, danh mục (số điện thoại), lớp bản đồ.

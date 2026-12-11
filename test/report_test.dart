@@ -450,6 +450,74 @@ void main() {
     expect(find.text('Cây đổ điện đứt · 05/12'), findsOneWidget);
   });
 
+  testWidgets('phản ánh Không xử lý: chỉ 2 mốc, không có Đang xử lý', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    await pumpApp(tester, env);
+    await goTo(tester, '/them/phan-anh-cua-toi/M2XK7RQE');
+    expect(find.text('Đang xử lý'), findsNothing);
+    expect(find.text('Đã tiếp nhận'), findsOneWidget); // mốc 1, giờ gửi
+    expect(find.text('10:30, 20/11'), findsOneWidget);
+    expect(find.text('Không xử lý'), findsNWidgets(2)); // nhãn trạng thái và mốc 2, giờ cập nhật cuối
+    expect(find.text('09:00, 21/11'), findsOneWidget);
+  });
+
+  testWidgets('tự gửi gặp 429: đợi đúng Retry-After, quay lại app trong lúc đợi cũng không gửi', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    env.user.values[UserKey.outbox] = [queued('k-3')];
+    env.photos.files.addAll(['k-3/anh0.jpg', 'k-3/anh1.jpg']);
+    env.api.postError = const ApiException(
+      ApiErrorKind.rateLimited,
+      status: 429,
+      retryAfter: Duration(minutes: 3),
+    );
+    await pumpApp(tester, env);
+    expect(env.api.postKeys, ['k-3']);
+    env.api.postError = null;
+
+    await tester.pump(const Duration(minutes: 1)); // không thử lại sau 1 phút
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump(const Duration(seconds: 90));
+    expect(env.api.postKeys, ['k-3']);
+
+    await tester.pump(const Duration(seconds: 31)); // đủ 3 phút
+    await tester.pumpAndSettle();
+    expect(env.api.postKeys, ['k-3', 'k-3']);
+    expect(outboxOf(env), isEmpty);
+  });
+
+  testWidgets('ảnh nén vào thư mục tạm, lưu bản nháp xong mới chuyển; mở app thì dọn thư mục tạm', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    await pumpApp(tester, env);
+    expect(env.photos.sweeps, 1);
+    await fillForm(tester, env);
+    final key = draftOf(env)!['key']! as String;
+    expect(draftOf(env)!['anh'], ['$key/anh0.jpg', '$key/anh1.jpg']);
+    expect(env.photos.files, {'$key/anh0.jpg', '$key/anh1.jpg'});
+  });
+
+  testWidgets('tắt app sau khi ghi bản nháp mà ảnh chưa kịp chuyển: mở form thì bỏ ảnh đó', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    env.user.values[UserKey.draft] = ReportForm(key: 'k-5', photos: ['k-5/anh0.jpg', 'k-5/anh1.jpg']).toJson();
+    env.photos.files.add('k-5/anh0.jpg'); // ảnh thứ hai còn nằm trong thư mục tạm
+    await pumpApp(tester, env);
+    await goTo(tester, '/them/phan-anh');
+    expect(draftOf(env)!['anh'], ['k-5/anh0.jpg']);
+    expect(find.text('Đã chọn 1/4 ảnh. App nén ảnh trước khi gửi.'), findsOneWidget);
+  });
+
   testWidgets('tra mã không có: báo không tìm thấy', (tester) async {
     phone(tester);
     final env = TestEnv();

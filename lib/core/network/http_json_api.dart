@@ -72,7 +72,14 @@ class HttpJsonApi implements JsonApi {
         return ApiException(ApiErrorKind.offline, message: e.message);
     }
     if (status == 404) return const ApiException(ApiErrorKind.notFound, status: 404);
-    if (status == 429) return const ApiException(ApiErrorKind.rateLimited, status: 429);
+    if (status == 429) {
+      final seconds = int.tryParse(e.response?.headers.value('retry-after') ?? '');
+      return ApiException(
+        ApiErrorKind.rateLimited,
+        status: 429,
+        retryAfter: seconds == null ? null : Duration(seconds: seconds.clamp(1, 3600)),
+      );
+    }
     // Hai lần gửi cùng Idempotency-Key trùng nhau: máy chủ đang tạo phản ánh, thử lại sau như mất mạng.
     if (status == 409) return const ApiException(ApiErrorKind.offline, status: 409);
     if (status != null && status >= 500) return ApiException(ApiErrorKind.server, status: status);

@@ -92,6 +92,12 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       );
       await _store.write(UserKey.draft, f.toJson());
     }
+    // Ảnh có tên trong bản nháp mà chưa kịp chuyển khỏi thư mục tạm (tắt app đúng lúc đó): bỏ khỏi bản nháp.
+    final missing = [for (final p in f.photos) if (!await _photos.exists(p)) p];
+    if (missing.isNotEmpty) {
+      f.photos.removeWhere(missing.contains);
+      await _store.write(UserKey.draft, f.toJson());
+    }
     if (!mounted) return;
     _text.text = f.text;
     _place.text = f.place;
@@ -245,9 +251,15 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
     setState(() => _compressing += raw.length);
     for (final r in raw) {
       try {
-        final name = await _photos.store(f.key, r);
+        final temp = await _photos.store(f.key, r);
         if (!mounted) return;
-        _change(() => f.photos.add(name));
+        // Bản nháp ghi tên mới trước, rồi mới chuyển ảnh: tắt app ở giữa thì ảnh chỉ sót trong thư mục tạm.
+        final name = _photos.finalName(f.key, temp);
+        f.photos.add(name);
+        _save?.cancel();
+        await _saveNow();
+        await _photos.commit(temp, name);
+        if (mounted) setState(() {});
       } catch (_) {
         if (mounted) showAppSnackBar(context, 'Không đọc được một ảnh. Chọn ảnh khác.');
       } finally {

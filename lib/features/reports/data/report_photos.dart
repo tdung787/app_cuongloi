@@ -45,9 +45,14 @@ class ReportPhotos {
     return [for (final x in r.files ?? const <XFile>[]) x.path];
   }
 
+  /// Thư mục tạm của ảnh vừa nén, chưa nằm trong bản nháp nào.
+  static const tempDir = 'tam';
+
   /// Nén ảnh gốc về cỡ gửi được (JPEG, xoay đúng chiều, bỏ EXIF nên bỏ cả toạ độ trong ảnh), xoá ảnh gốc tạm.
+  /// Ảnh nén nằm trong [tempDir]; lưu bản nháp xong mới gọi [commit] để chuyển sang thư mục của phản ánh.
+  /// Tắt app ở giữa thì ảnh chỉ sót lại trong [tempDir], [sweepTemp] dọn sau.
   Future<String> store(String reportKey, String rawPath) async {
-    final name = '$reportKey/${uuidV4()}.jpg';
+    final name = '$tempDir/${uuidV4()}.jpg';
     await file(name).parent.create(recursive: true);
     final out = await FlutterImageCompress.compressAndGetFile(
       rawPath,
@@ -59,6 +64,27 @@ class ReportPhotos {
     await _deleteQuietly(File(rawPath));
     if (out == null) throw const FileSystemException('Không nén được ảnh');
     return name;
+  }
+
+  /// Tên ảnh trong thư mục của phản ánh [reportKey], ứng với ảnh tạm [tempName].
+  String finalName(String reportKey, String tempName) => '$reportKey/${tempName.split('/').last}';
+
+  /// Chuyển ảnh tạm sang thư mục của phản ánh (sau khi bản nháp đã ghi tên mới).
+  Future<void> commit(String tempName, String name) async {
+    await file(name).parent.create(recursive: true);
+    await file(tempName).rename(file(name).path);
+  }
+
+  Future<bool> exists(String name) => file(name).exists();
+
+  /// Xoá ảnh tạm cũ hơn [olderThan]: ảnh nén xong mà app bị tắt trước khi kịp ghi vào bản nháp.
+  Future<void> sweepTemp({Duration olderThan = const Duration(days: 1), DateTime? now}) async {
+    final dir = Directory('${this.dir.path}/$tempDir');
+    if (!await dir.exists()) return;
+    final cutoff = (now ?? DateTime.now()).subtract(olderThan);
+    await for (final e in dir.list()) {
+      if (e is File && (await e.lastModified()).isBefore(cutoff)) await _deleteQuietly(e);
+    }
   }
 
   /// Tạo bản thu nhỏ bên cạnh bản gửi, giữ bản gửi (xoá sau khi đã lưu xong, xem ReportsNotifier).
