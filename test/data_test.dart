@@ -320,6 +320,7 @@ void main() {
         walk(await api.get(path));
       }
       walk(await api.post('/api/phan-anh', headers: {'Idempotency-Key': 'k'}));
+      walk(await api.post('/api/hoi-dap/hoi', data: {'cau_hoi': 'Đêm nay có rét không?', 'lich_su': <Object>[]}));
 
       // Tên ở cột đầu các bảng "| Trường |" (bảng "| Tham số |" là dữ liệu gửi lên), lấy phần sau dấu chấm cuối.
       final documented = <String>{};

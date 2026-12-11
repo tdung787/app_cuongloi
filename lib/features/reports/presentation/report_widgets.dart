@@ -93,12 +93,7 @@ class AddPhotoTile extends StatelessWidget {
             children: [
               Icon(icon, size: AppSize.icon, color: AppColors.primary),
               const SizedBox(height: AppSpace.xs),
-              Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                style: AppText.tileLabel.copyWith(color: AppColors.primary),
-              ),
+              Text(label, maxLines: 1, softWrap: false, style: AppText.tileLabel.copyWith(color: AppColors.primary)),
             ],
           ),
         ),
@@ -193,7 +188,9 @@ class FieldError extends StatelessWidget {
             child: Icon(LucideIcons.triangleAlert, size: AppSize.chipIcon, color: AppColors.error),
           ),
           const SizedBox(width: 6),
-          Expanded(child: Text(text, style: AppText.bodySm.copyWith(color: AppColors.error))),
+          Expanded(
+            child: Text(text, style: AppText.bodySm.copyWith(color: AppColors.error)),
+          ),
         ],
       ),
     ),

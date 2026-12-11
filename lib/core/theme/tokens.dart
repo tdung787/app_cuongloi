@@ -40,6 +40,9 @@ abstract final class AppColors {
   /// Lớp phủ trên ảnh nền thời tiết: cham-950 độ đục 65%, chữ trắng đạt 4,5:1 kể cả trên ảnh trắng.
   static const photoScrim = Color(0xA6161E3D);
 
+  /// Lớp mờ trên ảnh đang bị nhấn: cham-950 độ đục 15%.
+  static const pressScrim = Color(0x26161E3D);
+
   /// Nền bản đồ thu nhỏ khi vẽ từ dữ liệu đã lưu.
   static const mapLand = Color(0xFFF2F1EC);
 }
@@ -181,6 +184,10 @@ abstract final class AppSize {
   static const tempBar = 6.0; // độ dày thanh nhiệt độ
   static const resultIcon = 96.0; // ô icon trên màn gửi xong, đã lưu, xin quyền
   static const resultIconGlyph = 32.0; // icon trong ô đó
+  static const logo = 96.0; // logo xã trên màn Giới thiệu
+  static const assistantMark = 64.0; // ô icon trợ lý AI đầu màn (ảnh 29)
+  static const playButton = 56.0; // nút phát trên ảnh bìa video (ảnh 35)
+  static const albumGap = 2.0; // khoảng giữa ảnh trong album (mục 14)
   static const timelineDot = 24.0; // vòng mốc thời gian của phản ánh
   static const timelineLine = 2.0; // đường nối các mốc
   static const timelineGap = 20.0; // khoảng giữa hai mốc liền nhau
@@ -210,4 +217,10 @@ abstract final class Pending {
 
   /// Quyết định 6: biểu tượng app trên thanh tiêu đề. Chưa có hình, vẽ ô nét đứt giữ chỗ.
   static const Widget? headerMark = null;
+
+  /// Logo xã cỡ 96 trên màn Giới thiệu. Chưa có tệp ảnh trong app, vẽ vòng tròn giữ chỗ.
+  static const Widget? communeLogo = null;
+
+  /// Trang chính sách quyền riêng tư (bắt buộc khi lên Google Play và App Store). Đường dẫn đoán, chờ xã xác nhận.
+  static final privacyPolicy = Uri.parse('https://pcttcuongloi.girc.edu.vn/chinh-sach-quyen-rieng-tu');
 }

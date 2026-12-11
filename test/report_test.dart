@@ -467,11 +467,7 @@ void main() {
     final env = TestEnv();
     env.user.values[UserKey.outbox] = [queued('k-3')];
     env.photos.files.addAll(['k-3/anh0.jpg', 'k-3/anh1.jpg']);
-    env.api.postError = const ApiException(
-      ApiErrorKind.rateLimited,
-      status: 429,
-      retryAfter: Duration(minutes: 3),
-    );
+    env.api.postError = const ApiException(ApiErrorKind.rateLimited, status: 429, retryAfter: Duration(minutes: 3));
     await pumpApp(tester, env);
     expect(env.api.postKeys, ['k-3']);
     env.api.postError = null;

@@ -33,6 +33,8 @@ flutter:
   assets:
     # Ảnh nền thẻ thời tiết, lấy từ trang web của xã (images/giao-dien/thoi-tiet-*.webp).
     - assets/images/weather/
+    # Giấy phép của phông, hiện trong trang "Giấy phép mã nguồn mở".
+    - assets/fonts/OFL.txt
   fonts:
     # Be Vietnam Pro (OFL, xem assets/fonts/OFL.txt), nhúng trong app, không tải qua mạng.
     - family: BeVietnamPro

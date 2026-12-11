@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- cham-900 trong lib/core/theme/tokens.dart -->
+    <color name="cham900">#1F2A55</color>
+</resources>

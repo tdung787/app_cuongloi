@@ -105,6 +105,7 @@ class RecordedApi implements JsonApi {
   bool offline;
   bool hang;
   final calls = <String>[];
+
   /// Giờ của máy chủ giả khi nhận phản ánh: lệch một phút so với giờ máy trong test, để phân biệt.
   DateTime serverNow = DateTime(2026, 12, 10, 14, 16);
   late final _fixture = FixtureJsonApi(now: () => serverNow);
@@ -174,8 +175,16 @@ class FakePhotos extends ReportPhotos {
   final files = <String>{};
   int _n = 0;
 
+  /// Lỗi máy ảnh hoặc thư viện ném ra (ví dụ iOS đã từ chối quyền máy ảnh).
+  Object? pickError;
+  int picks = 0;
+
   @override
-  Future<List<String>> pick({required bool camera, required int limit}) async => nextPick;
+  Future<List<String>> pick({required bool camera, required int limit}) async {
+    picks++;
+    if (pickError != null) throw pickError!;
+    return nextPick;
+  }
 
   @override
   Future<List<String>> lost() async => const [];

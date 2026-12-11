@@ -15,7 +15,8 @@ import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/platform/share.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
-import 'package:pcttcuongloi/features/reports/presentation/report_form_page.dart';
+import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
+import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 
 import 'fakes.dart';
 
@@ -66,6 +67,15 @@ class TestEnv {
 
   /// Chữ đã gửi qua bảng chia sẻ.
   final shared = <String>[];
+
+  /// Màn giải thích quyền giả: ghi lại lần hỏi, trả lời theo [allowPermission].
+  /// [realPermissionPage]: dùng màn thật để test chính màn đó.
+  final prompts = <({AppPermission permission, bool blocked})>[];
+  bool allowPermission = true;
+  bool realPermissionPage = false;
+
+  /// Máy chưa qua lần mở đầu.
+  bool firstRun = false;
   DateTime now = testNow;
 
   Widget app({Key? key}) => ProviderScope(
@@ -76,8 +86,14 @@ class TestEnv {
       locationServiceProvider.overrideWithValue(location),
       speakerProvider.overrideWithValue(speaker),
       reportPhotosProvider.overrideWithValue(photos),
-      reportClockProvider.overrideWithValue(() => now),
+      clockProvider.overrideWithValue(() => now),
       shareTextProvider.overrideWithValue((text, {subject}) async => shared.add(text)),
+      firstRunProvider.overrideWithValue(firstRun),
+      if (!realPermissionPage)
+        permissionPromptProvider.overrideWithValue((permission, {required blocked}) async {
+          prompts.add((permission: permission, blocked: blocked));
+          return allowPermission;
+        }),
       jsonApiProvider.overrideWithValue(api),
       cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
     ],

@@ -10,6 +10,7 @@ import 'features/catalog/data/catalog_repository.dart';
 import 'features/home/data/home_repository.dart';
 import 'features/map/data/map_repository.dart';
 import 'features/news/data/news_repository.dart';
+import 'features/onboarding/presentation/onboarding_page.dart';
 import 'features/reports/data/report_photos.dart';
 import 'features/reports/data/report_repository.dart';
 import 'features/warnings/data/warning_repository.dart';
@@ -23,7 +24,7 @@ class App extends ConsumerStatefulWidget {
 }
 
 class _AppState extends ConsumerState<App> {
-  final GoRouter _router = buildRouter();
+  late final GoRouter _router = buildRouter(firstRun: ref.read(firstRunProvider));
   late final AppLifecycleListener _lifecycle;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 

@@ -22,7 +22,14 @@ class FixtureJsonApi implements JsonApi {
   /// Số phản ánh đã tạo (mỗi Idempotency-Key một phản ánh).
   int get createdCount => _submitted.length;
 
-  static const _prefixes = ['/api/trang-chu', '/api/canh-bao', '/api/tin-tuc', '/api/thu-vien-anh', '/api/video'];
+  static const _prefixes = [
+    '/api/trang-chu',
+    '/api/canh-bao',
+    '/api/tin-tuc',
+    '/api/thu-vien-anh',
+    '/api/video',
+    '/api/hoi-dap/',
+  ];
   static const _exact = ['/api/danh-muc', '/api/phan-anh'];
 
   static bool handles(String path) =>
@@ -69,6 +76,8 @@ class FixtureJsonApi implements JsonApi {
 
   @override
   Future<Object?> post(String path, {Object? data, Map<String, String>? headers}) async {
+    if (path == '/api/hoi-dap/hoi') return _answer(data);
+    if (path == '/api/hoi-dap/danh-gia') return {'ok': true};
     if (path != '/api/phan-anh') throw const ApiException(ApiErrorKind.notFound, status: 404);
     final key = headers?['Idempotency-Key'];
     if (key == null) throw const ApiException(ApiErrorKind.rejected, status: 422, message: 'Thiếu Idempotency-Key.');
@@ -93,6 +102,22 @@ class FixtureJsonApi implements JsonApi {
       'vi_tri_mo_ta': fields['vi_tri_mo_ta'],
     };
     return {'ma': code, 'created_at': _created[code]!['created_at']};
+  }
+
+  /// Trợ lý AI giả: chọn câu trả lời soạn sẵn theo từ khoá trong câu hỏi.
+  Future<Map<String, Object?>> _answer(Object? data) async {
+    final q = foldVi(((data as Map?)?['cau_hoi'] as String?) ?? '');
+    final file = (await _load('hoi_dap'))! as Map;
+    final hit = ((file['data'] as List).cast<Map<String, Object?>>()).firstWhere(
+      (a) => (a['tu_khoa']! as List).any((k) => q.contains(k as String)),
+      orElse: () => (file['mac_dinh']! as Map).cast<String, Object?>(),
+    );
+    return {
+      'id': _random.nextInt(1 << 31),
+      'tra_loi': hit['tra_loi'],
+      'nguon': hit['nguon'],
+      'luc': _now().toIso8601String(),
+    };
   }
 
   Map<String, Object?> _newsPage(List<Map<String, Object?>> news, Map<String, String> query) {

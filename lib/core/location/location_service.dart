@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../features/permissions/permission_page.dart';
+
 enum LocationAccess {
   granted,
 
@@ -28,9 +30,20 @@ class LocationService {
     return _map(await Geolocator.checkPermission());
   }
 
-  /// Hộp thoại xin quyền của hệ điều hành.
-  /// shortcut: chưa có màn giải thích trước hộp thoại (mục 17), thêm ở giai đoạn 6.
+  /// Hộp thoại xin quyền của hệ điều hành. Màn hình gọi [ask], không gọi thẳng hàm này.
   Future<LocationAccess> request() async => _map(await Geolocator.requestPermission());
+
+  /// Màn giải thích (mục 17) trước hộp thoại của hệ điều hành: [explain] trả true khi người dùng bấm
+  /// "Cho phép". Đã từ chối hẳn thì màn giải thích có nút "Mở cài đặt" và mở cài đặt của app.
+  Future<LocationAccess> ask(Future<bool> Function({required bool blocked}) explain) async {
+    final a = await access();
+    if (a != LocationAccess.askable && a != LocationAccess.deniedForever) return a;
+    final blocked = a == LocationAccess.deniedForever;
+    if (!await explain(blocked: blocked)) return a;
+    if (!blocked) return request();
+    await openSettings();
+    return a;
+  }
 
   /// Vị trí hiện tại; chờ quá lâu (máy rẻ, trong nhà) thì dùng vị trí biết gần nhất.
   Future<LatLon?> current() async {
@@ -97,12 +110,8 @@ class UserLocationNotifier extends AsyncNotifier<UserLocation> {
   Future<void> requestAndLocate() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      var access = await _service.access();
-      if (access == LocationAccess.askable) access = await _service.request();
-      if (access == LocationAccess.deniedForever) {
-        await _service.openSettings();
-        return const LocationNeedsAccess(LocationAccess.deniedForever);
-      }
+      final prompt = ref.read(permissionPromptProvider);
+      final access = await _service.ask(({required blocked}) => prompt(AppPermission.location, blocked: blocked));
       if (access != LocationAccess.granted) return LocationNeedsAccess(access);
       return _locate();
     });

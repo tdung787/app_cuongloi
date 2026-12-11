@@ -88,7 +88,10 @@ class AppTag extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           Flexible(
-            child: Text(text, style: (strong ? AppText.capBadge : (large ? AppText.badge : AppText.tag)).copyWith(color: foreground)),
+            child: Text(
+              text,
+              style: (strong ? AppText.capBadge : (large ? AppText.badge : AppText.tag)).copyWith(color: foreground),
+            ),
           ),
         ],
       ),

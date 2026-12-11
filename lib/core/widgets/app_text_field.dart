@@ -156,7 +156,11 @@ Widget fieldLabel(String text, {bool required = false}) => Text.rich(
   TextSpan(
     text: text,
     children: [
-      if (required) TextSpan(text: ' *', style: AppText.fieldLabel.copyWith(color: AppColors.error)),
+      if (required)
+        TextSpan(
+          text: ' *',
+          style: AppText.fieldLabel.copyWith(color: AppColors.error),
+        ),
     ],
   ),
   style: AppText.fieldLabel.copyWith(color: AppColors.ink2),

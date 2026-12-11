@@ -115,7 +115,10 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
     final failed = [...?s?.outbox.where((f) => f.error != null)];
     final sent = s?.sent ?? const <SentReport>[];
     final lookups = [for (final r in sent) ref.watch(reportLookupProvider(r.code)).value];
-    final stale = [for (final l in lookups) if (l != null && l.offline) l.savedAt];
+    final stale = [
+      for (final l in lookups)
+        if (l != null && l.offline) l.savedAt,
+    ];
 
     return RefreshIndicator(
       onRefresh: () => s == null ? Future.value() : _refresh(s),
@@ -176,10 +179,7 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
                   ],
                   if (sent.isNotEmpty) ...[
                     _GroupTitle('Đã gửi (${sent.length})'),
-                    for (final r in sent) ...[
-                      _SentCard(r),
-                      const SizedBox(height: AppSpace.cardGap),
-                    ],
+                    for (final r in sent) ...[_SentCard(r), const SizedBox(height: AppSpace.cardGap)],
                   ],
                 ],
               ],

@@ -1,0 +1,33 @@
+{
+ "data": [
+  {
+   "tu_khoa": ["ret"],
+   "tra_loi": "Có. Theo bản tin cảnh báo phát lúc 11:30 hôm nay, toàn xã đang rét hại, Cấp 2 - Nguy cơ cao, hiệu lực đến 18:00 ngày 18/12. Đêm nay ở Khu vực 2 nhiệt độ thấp nhất khoảng 5°.",
+   "nguon": "Bản tin cảnh báo rét hại, phát 11:30 08/12 · thời tiết cập nhật 16:45"
+  },
+  {
+   "tu_khoa": ["than", "suoi"],
+   "tra_loi": "Không nên. Đốt than, củi trong phòng kín sinh khí CO, có thể gây ngộ độc khi ngủ. Nên giữ ấm bằng chăn, áo ấm. Nếu phải sưởi thì để cửa hở cho thoáng và không ngủ cạnh bếp than.",
+   "nguon": "Cẩm nang “Phòng tránh ngộ độc khí than khi sưởi ấm”"
+  },
+  {
+   "tu_khoa": ["sat lo"],
+   "tra_loi": "Theo dõi loa của xã và cảnh báo trên app. Thấy vết nứt trên sườn đồi, nước suối đục bất thường hay nghe tiếng động lạ thì rời khỏi nhà ngay, tới khu sơ tán gần nhất và báo trưởng xóm. Có người bị nạn thì gọi 112.",
+   "nguon": "Cẩm nang “Ứng phó sạt lở đất”"
+  },
+  {
+   "tu_khoa": ["so tan"],
+   "tra_loi": "Mở tab Bản đồ và bấm “Dùng vị trí của tôi”: app chỉ khu sơ tán gần nhất và chỉ đường. Khi mất mạng, bản đồ vẫn hiện các khu sơ tán đã lưu trên máy.",
+   "nguon": "Lớp khu sơ tán trên bản đồ xã"
+  },
+  {
+   "tu_khoa": ["cay do", "phan anh"],
+   "tra_loi": "Vào tab Thêm, chọn “Gửi phản ánh”, chọn loại sự việc, chụp ảnh, ghi chỗ xảy ra rồi bấm Gửi. App cho bạn một mã để theo dõi xã xử lý tới đâu. Cây đổ đè lên dây điện thì đừng lại gần, gọi trực ban xã.",
+   "nguon": null
+  }
+ ],
+ "mac_dinh": {
+  "tra_loi": "Tôi chưa có thông tin để trả lời câu này. Bạn xem mục Tin và cảnh báo, Cẩm nang ứng phó, hoặc gọi trực ban xã.",
+  "nguon": null
+ }
+}

@@ -25,16 +25,17 @@ class ReportPhotos {
   File file(String name) => File('${dir.path}/$name');
 
   /// Mở máy ảnh hoặc thư viện, trả về đường dẫn tạm của ảnh gốc. Người dùng huỷ thì trả danh sách rỗng.
-  /// shortcut: chưa có màn giải thích trước khi xin quyền máy ảnh (mục 17), thêm ở giai đoạn 6.
+  /// Không xin bản đầy đủ của ảnh (requestFullMetadata): iOS mở thư viện mà không hỏi quyền,
+  /// và app cũng bỏ EXIF khi nén. Màn giải thích quyền máy ảnh nằm ở form.
   Future<List<String>> pick({required bool camera, required int limit}) async {
     if (camera) {
-      final x = await _picker.pickImage(source: ImageSource.camera);
+      final x = await _picker.pickImage(source: ImageSource.camera, requestFullMetadata: false);
       return [?x?.path];
     }
     // Máy cũ có thể bỏ qua giới hạn số ảnh: form tự cắt và báo lỗi.
     final xs = limit < 2
-        ? [?await _picker.pickImage(source: ImageSource.gallery)]
-        : await _picker.pickMultiImage(limit: limit);
+        ? [?await _picker.pickImage(source: ImageSource.gallery, requestFullMetadata: false)]
+        : await _picker.pickMultiImage(limit: limit, requestFullMetadata: false);
     return [for (final x in xs) x.path];
   }
 

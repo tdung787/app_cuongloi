@@ -120,7 +120,10 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
     ref.onDispose(() => _retry?.cancel());
     final outboxJson = await _store.read(UserKey.outbox);
     final sentJson = await _store.read(UserKey.myReports);
-    final sent = [if (sentJson is List) for (final j in sentJson) SentReport.fromJson(j! as Object)];
+    final sent = [
+      if (sentJson is List)
+        for (final j in sentJson) SentReport.fromJson(j! as Object),
+    ];
     final sentKeys = {for (final s in sent) ?s.key};
     final outbox = <ReportForm>[];
     for (final j in outboxJson is List ? outboxJson : const []) {
@@ -289,11 +292,15 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
     _pumping = true;
     Duration? wait;
     try {
-      final keys = [for (final f in (await future).outbox) if (f.error == null) f.key];
+      final keys = [
+        for (final f in (await future).outbox)
+          if (f.error == null) f.key,
+      ];
       for (final k in keys) {
         if (!ref.mounted) return;
         final r = await send(k);
-        if (r is RateLimited) wait = r.retryAfter ?? rateLimitWait; // 429: đợi theo Retry-After, không thử lại sau 1 phút
+        // 429: đợi theo Retry-After, không thử lại sau 1 phút.
+        if (r is RateLimited) wait = r.retryAfter ?? rateLimitWait;
         if (r is Queued || r is RateLimited) break;
       }
     } finally {

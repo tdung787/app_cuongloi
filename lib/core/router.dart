@@ -2,11 +2,20 @@ import 'package:go_router/go_router.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../features/about/about_page.dart';
+import '../features/assistant/presentation/assistant_page.dart';
 import '../features/components/thanh_phan_page.dart';
 import '../features/home/presentation/home_page.dart';
+import '../features/media/presentation/album_page.dart';
+import '../features/media/presentation/media_page.dart';
+import '../features/more/more_page.dart';
+import '../features/more/notification_settings_page.dart';
 import '../features/news/presentation/article_page.dart';
 import '../features/news/presentation/guide_page.dart';
 import '../features/news/presentation/news_list_page.dart';
+import '../features/onboarding/presentation/hamlet_chooser.dart';
+import '../features/onboarding/presentation/onboarding_page.dart';
+import '../features/permissions/permission_page.dart';
 import '../features/reports/presentation/my_reports_page.dart';
 import '../features/reports/presentation/report_detail_page.dart';
 import '../features/reports/presentation/report_form_page.dart';
@@ -21,7 +30,7 @@ Widget _tabPage(int i) => switch (i) {
   0 => const HomePage(),
   2 => const WeatherPage(),
   3 => const NewsListPage(),
-  4 => const MorePlaceholder(),
+  4 => const MorePage(),
   _ => TabPlaceholder(title: appTabs[i].label, stage: const [3, 7, 3, 4, 6][i]),
 };
 
@@ -50,6 +59,20 @@ List<RouteBase> _subRoutes(int i) => switch (i) {
         ),
       ],
     ),
+    GoRoute(path: 'thon', builder: (_, _) => const HamletPage()),
+    GoRoute(path: 'tro-ly', builder: (_, _) => const AssistantPage()),
+    GoRoute(path: 'gioi-thieu', builder: (_, _) => const AboutPage()),
+    GoRoute(path: 'cai-dat-thong-bao', builder: (_, _) => const NotificationSettingsPage()),
+    GoRoute(
+      path: 'anh-video',
+      builder: (_, s) => MediaPage(videos: s.uri.queryParameters['tab'] == 'video'),
+      routes: [
+        GoRoute(
+          path: ':slug',
+          builder: (_, s) => AlbumPage(slug: s.pathParameters['slug']!),
+        ),
+      ],
+    ),
     GoRoute(path: 'phan-anh', builder: (_, _) => const ReportFormPage()),
     // Màn kết quả là anh em của form, không phải con: bấm quay lại thì về Thêm, không về form đã gửi.
     GoRoute(
@@ -67,15 +90,22 @@ List<RouteBase> _subRoutes(int i) => switch (i) {
       path: 'phan-anh-cua-toi',
       builder: (_, _) => const MyReportsPage(),
       routes: [
-        GoRoute(path: ':ma', builder: (_, s) => ReportDetailPage(code: s.pathParameters['ma']!.toUpperCase())),
+        GoRoute(
+          path: ':ma',
+          builder: (_, s) => ReportDetailPage(code: s.pathParameters['ma']!.toUpperCase()),
+        ),
       ],
     ),
   ],
   _ => const [],
 };
 
-GoRouter buildRouter() => GoRouter(
+/// [firstRun]: máy chưa qua lần mở đầu, mở thẳng màn chọn thôn.
+GoRouter buildRouter({bool firstRun = false}) => GoRouter(
+  navigatorKey: rootNavigatorKey,
+  initialLocation: firstRun ? '/bat-dau' : '/',
   routes: [
+    GoRoute(path: '/bat-dau', builder: (_, _) => const OnboardingPage()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [

@@ -649,6 +649,39 @@ Nhận form phản ánh (dùng lại `PublicReportController::store`), trả v�
 }
 ```
 
+## POST /api/hoi-dap/hoi
+
+Bản sao của `POST /hoi-dap/hoi` trên web, đặt trong nhóm `/api` để bỏ CSRF. Giới hạn theo IP như web. Tên trường trả về là đề xuất; nếu web đang dùng tên khác, máy chủ báo lại để app đổi theo.
+
+**Thân** (JSON)
+
+| Tham số | Kiểu | Bắt buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `cau_hoi` | chuỗi | có | Câu hỏi, tối đa 500 ký tự |
+| `lich_su` | mảng | không | Tối đa 5 lượt gần nhất, cũ trước mới sau: `[{"hoi": "...", "dap": "..."}]` |
+
+**Trả về**
+
+| Trường | Kiểu | Bắt buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | số nguyên | có | Mã câu trả lời, dùng cho `POST /api/hoi-dap/danh-gia` |
+| `tra_loi` | chuỗi | có | Câu trả lời, chữ thường (không HTML) |
+| `nguon` | chuỗi, null | không | Nguồn của câu trả lời, ví dụ “Bản tin cảnh báo rét hại, phát 11:30 08/12” |
+| `luc` | thời gian | có | Giờ máy chủ trả lời |
+
+```json
+{
+  "id": 3021,
+  "tra_loi": "Không nên. Đốt than, củi trong phòng kín sinh khí CO, có thể gây ngộ độc khi ngủ.",
+  "nguon": "Cẩm nang “Phòng tránh ngộ độc khí than khi sưởi ấm”",
+  "luc": "2026-12-08T16:54:00+07:00"
+}
+```
+
+## POST /api/hoi-dap/danh-gia
+
+Bản sao của `POST /hoi-dap/danh-gia`. Thân JSON: `id` (số nguyên, `id` của câu trả lời) và `danh_gia` (`1` là hữu ích, `-1` là chưa đúng). Trả `200` với `{"ok": true}`. App gửi một lần cho mỗi câu trả lời và không báo lỗi khi gửi hỏng.
+
 ## Ghi chú về API đã có
 
 ### Mức nguy cơ của điểm (`GET /api/ban-do/lop/{lop}.geojson`)
@@ -665,7 +698,12 @@ Trường `muc_do_nguy_co` trong `properties` của lớp `diem-sat-lo` và `die
 
 Gặp mã không có trong bảng, app hiện “Chưa đánh giá” và ghi vào nhật ký lỗi trên máy, kèm mã và `id` của điểm. Máy chủ thêm mức mới thì báo để app thêm vào bảng.
 
+### Ranh giới thôn (`GET /api/ban-do/lop/xom.geojson`)
+
+**Chờ máy chủ xác nhận.** Trường `id` trong `properties` của mỗi vùng phải trùng `id` của thôn trong `xom` của `GET /api/danh-muc`. Lần mở đầu, nút “Dùng vị trí của tôi” tìm vùng chứa vị trí máy rồi chọn thôn có cùng `id`; không trùng thì app coi như vị trí nằm ngoài xã.
+
+Ngày 11/12/2026 lớp này mới có 4 vùng mẫu (tên bắt đầu bằng “[MẪU]”, `id` 1 đến 4), trong khi danh mục có 6 thôn. Máy chủ thay bằng ranh giới thật thì báo để app kiểm tra lại.
+
 ## Chưa cần ở bản đầu
 
 - `POST /api/thiet-bi` (đăng ký mã thông báo đẩy): bản đầu chưa có thông báo đẩy. Hợp đồng sẽ bổ sung khi làm phần này.
-- Bản sao của `POST /hoi-dap/hoi` và `POST /hoi-dap/danh-gia` ở `/api` (bỏ CSRF): bổ sung khi làm màn Hỏi trợ lý AI.

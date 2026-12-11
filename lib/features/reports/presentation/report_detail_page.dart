@@ -57,7 +57,10 @@ class ReportDetailPage extends ConsumerWidget {
         children: [
           if (lookup.value?.offline ?? false) OfflineBanner(dataTime: lookup.value!.savedAt),
           const BackLink(label: 'Phản ánh của tôi', fallback: '/them/phan-anh-cua-toi'),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.screen), child: body),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.screen),
+            child: body,
+          ),
         ],
       ),
     );
@@ -87,7 +90,10 @@ class _Detail extends StatelessWidget {
                 label: 'Mã ${code.split('').join(' ')}',
                 excludeSemantics: true,
                 // Chữ to 200%: mã thu nhỏ cho vừa một dòng, không ngắt giữa mã.
-                child: FittedBox(fit: BoxFit.scaleDown, child: Text(code, style: AppText.reportCodeMd)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(code, style: AppText.reportCodeMd),
+                ),
               ),
             ),
             const SizedBox(width: AppSpace.xs),
@@ -163,7 +169,9 @@ class _Detail extends StatelessWidget {
                         child: Icon(LucideIcons.mapPin, size: AppSize.chipIcon, color: AppColors.ink2),
                       ),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(place, style: AppText.bodySm.copyWith(color: AppColors.ink2))),
+                      Expanded(
+                        child: Text(place, style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+                      ),
                     ],
                   ),
                 ],

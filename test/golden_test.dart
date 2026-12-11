@@ -14,6 +14,7 @@ import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
+import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 import 'package:pcttcuongloi/features/reports/domain/report.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
@@ -477,6 +478,195 @@ void main() {
       await pumpApp(tester, TestEnv());
       await goTo(tester, '/them/phan-anh-cua-toi/K7P2QX9M');
       await shot('report_detail_chu200');
+    });
+  });
+
+  group('Thêm, lần mở đầu, trợ lý, ảnh và video', () {
+    Future<void> goTo(WidgetTester tester, String path, {bool settle = true}) async {
+      GoRouter.of(tester.element(find.byType(Navigator).first)).go(path);
+      if (settle) {
+        await tester.pumpAndSettle();
+      } else {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
+
+    TestEnv withHamlet() => TestEnv()..user.values[UserKey.hamlet] = 2;
+
+    golden('20 Thêm', (tester) async {
+      phone(tester, dpr: 1);
+      final catalog = await RecordedApi().get('/api/danh-muc') as Map<String, Object?>;
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/danh-muc': {
+              ...catalog,
+              'so_truc_ban': {'so': '02083123456', 'ten': 'Trực ban UBND xã'},
+            },
+          },
+        ),
+      );
+      env.user.values[UserKey.hamlet] = 2;
+      env.api.postError = const ApiException(ApiErrorKind.offline); // phản ánh chờ gửi vẫn chờ
+      env.user.values[UserKey.outbox] = [
+        ReportForm(
+          key: 'k-1',
+          type: const CodeName('sat-lo', 'Sạt lở đất đá'),
+          text: 'Đất đá sạt.',
+          place: 'Cầu tràn',
+        ).toJson(),
+      ];
+      await pumpApp(tester, env);
+      await goTo(tester, '/them');
+      await shot('more_20_them');
+    });
+
+    golden('21 lần mở đầu, chọn thôn', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Khu vực 2'));
+      await tester.pumpAndSettle();
+      await shot('onboarding_21_chon_thon');
+    });
+
+    golden('22 lần mở đầu, ở ngoài xã', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv(location: FakeLocation(position: nearKv2))..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Dùng vị trí của tôi'));
+      await tester.pumpAndSettle();
+      await growToContent(tester);
+      await shot('onboarding_22_ngoai_xa');
+    });
+
+    golden('24 lần mở đầu, bước vị trí', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Bỏ qua'));
+      await tester.pumpAndSettle();
+      await shot('onboarding_24_vi_tri');
+    });
+
+    for (final blocked in [false, true]) {
+      golden(blocked ? '26 xin quyền máy ảnh, đã từ chối hẳn' : '25 xin quyền máy ảnh', (tester) async {
+        phone(tester, dpr: 1);
+        await pumpApp(tester, TestEnv()..realPermissionPage = true);
+        showPermissionPage(AppPermission.camera, blocked: blocked);
+        await tester.pumpAndSettle();
+        await shot(blocked ? 'permission_26_tu_choi' : 'permission_25_may_anh');
+      });
+    }
+
+    golden('27 Cài đặt thông báo (đang ẩn)', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, withHamlet());
+      await goTo(tester, '/them/cai-dat-thong-bao');
+      await growToContent(tester);
+      await shot('notif_27_cai_dat');
+    });
+
+    golden('29 trợ lý AI, chưa hỏi', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, withHamlet());
+      await goTo(tester, '/them/tro-ly');
+      await growToContent(tester);
+      await shot('ai_29_chua_hoi');
+    });
+
+    golden('30 trợ lý AI, 2 lượt hỏi đáp', (tester) async {
+      phone(tester, dpr: 1, height: 1290);
+      final env = withHamlet()..now = DateTime(2026, 12, 8, 16, 52);
+      env.api.serverNow = env.now;
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/tro-ly');
+      await tester.tap(find.text('Đêm nay ở Khu vực 2 có rét hại không?'));
+      await tester.pumpAndSettle();
+      env
+        ..now = DateTime(2026, 12, 8, 16, 54)
+        ..api.serverNow = env.now;
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Có được đốt than sưởi trong phòng không?');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      await shot('ai_30_hai_luot');
+    });
+
+    golden('31 Giới thiệu', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/gioi-thieu');
+      await growToContent(tester);
+      await shot('about_31_gioi_thieu');
+    });
+
+    golden('33 lưới album', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/anh-video');
+      await growToContent(tester);
+      await shot('media_33_album');
+    });
+
+    golden('34 trong album', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/anh-video/dien-tap-ung-pho-sat-lo-khu-vuc-4');
+      await growToContent(tester);
+      await shot('media_34_trong_album');
+    });
+
+    golden('35 danh sách video', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/anh-video?tab=video');
+      await growToContent(tester);
+      await shot('media_35_video');
+    });
+
+    golden('ảnh và video đang tải', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      env.api.hang = true;
+      await goTo(tester, '/them/anh-video', settle: false);
+      await shot('media_dang_tai');
+      env.api.release();
+      await tester.pumpAndSettle();
+    });
+
+    golden('ảnh và video mất mạng, dữ liệu cũ', (tester) async {
+      phone(tester, dpr: 1);
+      final env = TestEnv()..now = DateTime(2026, 12, 10, 13, 7);
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/anh-video');
+      env
+        ..api.offline = true
+        ..now = testNow.add(const Duration(days: 2)); // bản lưu đã hết hạn
+      await tester.drag(find.byType(ListView).hitTestable(), const Offset(0, 300));
+      await tester.pumpAndSettle();
+      await shot('media_mat_mang');
+    });
+
+    golden('cỡ chữ 200%: Thêm', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, withHamlet());
+      await goTo(tester, '/them');
+      await shot('more_200');
+    });
+
+    golden('cỡ chữ 200%: lần mở đầu, chọn thôn', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv()..firstRun = true);
+      await shot('onboarding_200');
+    });
+
+    golden('cỡ chữ 200%: trợ lý AI', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, withHamlet());
+      await goTo(tester, '/them/tro-ly');
+      await shot('ai_200');
     });
   });
 }

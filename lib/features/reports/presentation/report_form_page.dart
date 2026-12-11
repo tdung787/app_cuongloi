@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ import '../../../core/widgets/pressable.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../emergency/emergency_sheet.dart';
+import '../../permissions/permission_page.dart';
 import '../data/report_photos.dart';
 import '../data/report_repository.dart';
 import '../domain/report.dart';
@@ -40,9 +42,6 @@ const fallbackReportTypes = [
   CodeName('khac', 'Khác'),
 ];
 
-/// Giờ "bây giờ" của form, thay được trong test.
-final reportClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-
 /// Mục 5: form gửi phản ánh. Mọi thay đổi lưu ngay vào bản nháp (kèm Idempotency-Key và ảnh).
 class ReportFormPage extends ConsumerStatefulWidget {
   const ReportFormPage({super.key});
@@ -58,7 +57,9 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _hamlet = TextEditingController();
-  final _keys = {for (final k in ['vi_tri', 'loai', 'mo_ta', 'anh', 'ho_ten', 'so_dien_thoai', 'form']) k: GlobalKey()};
+  final _keys = {
+    for (final k in ['vi_tri', 'loai', 'mo_ta', 'anh', 'ho_ten', 'so_dien_thoai', 'form']) k: GlobalKey(),
+  };
 
   Map<String, String> _errors = {};
   Set<int> _badPhotos = {};
@@ -93,7 +94,10 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       await _store.write(UserKey.draft, f.toJson());
     }
     // Ảnh có tên trong bản nháp mà chưa kịp chuyển khỏi thư mục tạm (tắt app đúng lúc đó): bỏ khỏi bản nháp.
-    final missing = [for (final p in f.photos) if (!await _photos.exists(p)) p];
+    final missing = [
+      for (final p in f.photos)
+        if (!await _photos.exists(p)) p,
+    ];
     if (missing.isNotEmpty) {
       f.photos.removeWhere(missing.contains);
       await _store.write(UserKey.draft, f.toJson());
@@ -158,8 +162,8 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       _locating = true;
       _locationNote = null;
     });
-    var access = await service.access();
-    if (access == LocationAccess.askable) access = await service.request();
+    final prompt = ref.read(permissionPromptProvider);
+    final access = await service.ask(({required blocked}) => prompt(AppPermission.location, blocked: blocked));
     GpsFix? fix;
     if (access == LocationAccess.granted) fix = await service.fix();
     if (!mounted) return;
@@ -169,16 +173,16 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
         LocationAccess.serviceOff => 'Định vị của máy đang tắt. Bật định vị hoặc ghi địa điểm cụ thể.',
         LocationAccess.deniedForever => 'App chưa được dùng vị trí. Mở cài đặt để cho phép, hoặc ghi địa điểm cụ thể.',
         LocationAccess.askable => 'Chưa có quyền vị trí. Ghi địa điểm cụ thể bên dưới.',
-        LocationAccess.granted when fix == null => 'Chưa lấy được vị trí. Thử lại ở chỗ thoáng, hoặc ghi địa điểm cụ thể.',
+        LocationAccess.granted when fix == null =>
+          'Chưa lấy được vị trí. Thử lại ở chỗ thoáng, hoặc ghi địa điểm cụ thể.',
         _ => null,
       };
     });
-    if (access == LocationAccess.deniedForever) await service.openSettings();
     if (fix != null) {
       _change(() {
         _f!
           ..position = fix
-          ..locatedAt = ref.read(reportClockProvider)();
+          ..locatedAt = ref.read(clockProvider)();
         _errors.remove('vi_tri');
       });
     }
@@ -202,7 +206,8 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
                 child: Row(
                   children: [
                     Expanded(child: Text(h.name, style: AppText.body)),
-                    if (h.id == _f!.hamletId) const Icon(LucideIcons.check, size: AppSize.icon, color: AppColors.primary),
+                    if (h.id == _f!.hamletId)
+                      const Icon(LucideIcons.check, size: AppSize.icon, color: AppColors.primary),
                   ],
                 ),
               ),
@@ -222,13 +227,35 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
 
   // --- Ảnh ---
 
+  static const _cameraExplainedKey = 'da_giai_thich_may_anh';
+
   Future<void> _pick({required bool camera}) async {
     final room = maxReportPhotos - _f!.photos.length - _compressing;
     if (room <= 0) return;
+    final prompt = ref.read(permissionPromptProvider);
+    // iOS: lần đầu bấm "Chụp ảnh" thì giải thích trước hộp thoại của hệ điều hành (mục 17). Android không cần:
+    // app không khai báo quyền CAMERA, máy ảnh mở qua ứng dụng máy ảnh của máy. Thư viện ảnh không cần quyền.
+    var justAsked = false;
+    if (camera && defaultTargetPlatform == TargetPlatform.iOS) {
+      final settings = await _store.read(UserKey.settings);
+      if (!mounted) return;
+      if (settings is! Map || settings[_cameraExplainedKey] != true) {
+        if (!await prompt(AppPermission.camera, blocked: false)) return;
+        await _store.write(UserKey.settings, {if (settings is Map) ...settings, _cameraExplainedKey: true});
+        justAsked = true;
+      }
+    }
     List<String> raw;
     try {
       raw = await _photos.pick(camera: camera, limit: room);
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      // iOS không hỏi lại quyền đã bị từ chối: chỉ còn mở cài đặt. Vừa từ chối xong thì thôi, không hỏi dồn.
+      if (e.code == 'camera_access_denied') {
+        if (!justAsked && await prompt(AppPermission.camera, blocked: true)) {
+          await ref.read(locationServiceProvider).openSettings(); // mở trang cài đặt của app, không riêng vị trí
+        }
+        return;
+      }
       if (mounted) {
         showAppSnackBar(
           context,
@@ -313,15 +340,17 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       _sending = true;
     });
     final reports = ref.read(reportsProvider.notifier);
-    await reports.enqueue(f, ref.read(reportClockProvider)());
+    await reports.enqueue(f, ref.read(clockProvider)());
     final result = await reports.send(f.key, interactive: true);
     if (!mounted) return;
     switch (result) {
       case Sent(:final code):
         context.go('/them/phan-anh-xong?ma=$code');
       case Queued():
-        context.go('/them/phan-anh-da-luu?luc=${Uri.encodeQueryComponent(f.savedAt!.toIso8601String())}'
-            '&anh=${f.photos.length}');
+        context.go(
+          '/them/phan-anh-da-luu?luc=${Uri.encodeQueryComponent(f.savedAt!.toIso8601String())}'
+          '&anh=${f.photos.length}',
+        );
       case RateLimited():
         await reports.toDraft(f.key);
         setState(() {
@@ -410,12 +439,7 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
                   KeyedSubtree(key: _keys['form'], child: FieldError(_formError!)),
                   const SizedBox(height: AppSpace.cardGap),
                 ],
-                AppButton(
-                  label: 'Gửi phản ánh',
-                  icon: LucideIcons.send,
-                  loading: _sending,
-                  onPressed: _submit,
-                ),
+                AppButton(label: 'Gửi phản ánh', icon: LucideIcons.send, loading: _sending, onPressed: _submit),
                 const SizedBox(height: AppSpace.gap),
                 Text(
                   'Bản nháp được lưu trên máy, kể cả ảnh.',
@@ -621,10 +645,7 @@ class _DangerStrip extends StatelessWidget {
         Icon(LucideIcons.phone, size: AppSize.icon, color: CapLevel.c3.ink),
         const SizedBox(width: AppSpace.gap),
         Expanded(
-          child: Text(
-            'Đang nguy hiểm? Gọi 112',
-            style: AppText.button.copyWith(color: CapLevel.c3.ink),
-          ),
+          child: Text('Đang nguy hiểm? Gọi 112', style: AppText.button.copyWith(color: CapLevel.c3.ink)),
         ),
         AppButton(
           label: 'Gọi 112',

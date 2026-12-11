@@ -1,0 +1,540 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pcttcuongloi/core/data/user_store.dart';
+import 'package:pcttcuongloi/core/location/location_service.dart';
+import 'package:pcttcuongloi/core/widgets/app_button.dart';
+import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
+import 'package:pcttcuongloi/features/about/about_page.dart';
+import 'package:pcttcuongloi/features/catalog/domain/hamlet_area.dart';
+import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
+import 'package:pcttcuongloi/features/permissions/permission_page.dart';
+
+import 'report_test.dart' show goTo, hideKeyboard, tapText;
+import 'support/fakes.dart';
+import 'support/harness.dart';
+
+/// Trong vùng thôn 2 của lớp `xom` ghi từ máy chủ (test/data/xom.geojson).
+const inHamlet2 = (lat: 22.32, lon: 106.18);
+
+Map<Object?, Object?> settingsOf(TestEnv env) => env.user.values[UserKey.settings]! as Map;
+
+AppButton button(String label) =>
+    find.byWidgetPredicate((w) => w is AppButton && w.label == label).evaluate().single.widget as AppButton;
+
+void main() {
+  setUpAll(loadFonts);
+
+  group('thôn chứa vị trí', () {
+    Map<String, Object?> square(int id, double x, double y, {List<List<double>>? hole}) => {
+      'properties': {'id': id},
+      'geometry': {
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [x, y],
+            [x + 1, y],
+            [x + 1, y + 1],
+            [x, y + 1],
+            [x, y],
+          ],
+          ?hole,
+        ],
+      },
+    };
+
+    test('trong vùng, ngoài mọi vùng, trong lỗ, MultiPolygon', () {
+      final g = {
+        'features': [
+          square(
+            1,
+            0,
+            0,
+            hole: [
+              [0.4, 0.4],
+              [0.6, 0.4],
+              [0.6, 0.6],
+              [0.4, 0.6],
+              [0.4, 0.4],
+            ],
+          ),
+          {
+            'properties': {'id': 2},
+            'geometry': {
+              'type': 'MultiPolygon',
+              'coordinates': [
+                (square(0, 5, 5)['geometry']! as Map)['coordinates'],
+                (square(0, 8, 8)['geometry']! as Map)['coordinates'],
+              ],
+            },
+          },
+        ],
+      };
+      expect(hamletIdAt(g, (lat: 0.2, lon: 0.2)), 1);
+      expect(hamletIdAt(g, (lat: 0.5, lon: 0.5)), isNull, reason: 'trong lỗ');
+      expect(hamletIdAt(g, (lat: 8.5, lon: 8.5)), 2);
+      expect(hamletIdAt(g, (lat: 3, lon: 3)), isNull);
+    });
+  });
+
+  test('phiên bản trên màn Giới thiệu khớp pubspec.yaml', () {
+    final v = RegExp(r'^version: ([\d.]+)', multiLine: true).firstMatch(File('pubspec.yaml').readAsStringSync())!;
+    expect(appVersion, v.group(1));
+  });
+
+  group('lần mở đầu', () {
+    testWidgets('chọn thôn, cho phép vị trí: lưu thôn, điểm thời tiết, không hỏi lại lần sau', (tester) async {
+      phone(tester);
+      final env = TestEnv()..firstRun = true;
+      await pumpApp(tester, env);
+      expect(find.text('Chọn thôn của bạn'), findsOneWidget);
+      expect(find.text('Bước 1/2'), findsOneWidget);
+      expect(find.byType(AppTabBar), findsNothing);
+      expect(button('Tiếp tục').onPressed, isNull, reason: 'chưa chọn thôn');
+
+      await tester.tap(find.text('Khu vực 2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bước 2/2'), findsOneWidget);
+      expect(find.text('Tìm khu sơ tán gần bạn'), findsOneWidget);
+      expect(env.location.requests, 0, reason: 'chưa bấm Cho phép thì chưa hỏi hệ điều hành');
+
+      await tester.tap(find.text('Cho phép'));
+      await tester.pumpAndSettle();
+      expect(env.location.requests, 1);
+      expect(find.byType(AppTabBar), findsOneWidget, reason: 'xong thì vào Trang chủ');
+      expect(env.user.values[UserKey.hamlet], 2);
+      expect(settingsOf(env)['da_mo_lan_dau'], isTrue);
+      expect(settingsOf(env)['diem_thoi_tiet'], 10, reason: 'thôn là điểm thời tiết mặc định');
+      expect(await isFirstRun(env.user), isFalse);
+    });
+
+    testWidgets('Dùng vị trí của tôi: tự chọn thôn chứa vị trí, bỏ qua bước vị trí vì đã có quyền', (tester) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(position: inHamlet2))..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Dùng vị trí của tôi'));
+      await tester.pumpAndSettle();
+      expect(env.prompts.single.permission, AppPermission.location, reason: 'màn giải thích trước hộp thoại');
+      expect(button('Tiếp tục').onPressed, isNotNull, reason: 'đã tự chọn thôn');
+
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bước 2/2'), findsNothing);
+      expect(find.byType(AppTabBar), findsOneWidget);
+      expect(env.user.values[UserKey.hamlet], 2);
+    });
+
+    testWidgets('ở ngoài xã: báo và để người dùng chọn tay', (tester) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(position: nearKv2))..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Dùng vị trí của tôi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bạn đang ở ngoài xã Cường Lợi'), findsOneWidget);
+      expect(button('Tiếp tục').onPressed, isNull);
+    });
+
+    testWidgets('bấm Để sau ở màn giải thích: không hỏi hệ điều hành, không báo gì thêm', (tester) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(position: inHamlet2))
+        ..firstRun = true
+        ..allowPermission = false;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Dùng vị trí của tôi'));
+      await tester.pumpAndSettle();
+      expect(env.prompts, hasLength(1));
+      expect(env.location.requests, 0);
+      expect(find.textContaining('ngoài xã'), findsNothing);
+    });
+
+    testWidgets('bỏ qua cả hai bước: vào Trang chủ, không lưu thôn', (tester) async {
+      phone(tester);
+      final env = TestEnv()..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Bỏ qua'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bước 2/2'), findsOneWidget);
+      await tester.tap(find.text('Bỏ qua'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppTabBar), findsOneWidget);
+      expect(env.user.values[UserKey.hamlet], isNull);
+      expect(settingsOf(env)['da_mo_lan_dau'], isTrue);
+      expect(env.location.requests, 0);
+    });
+
+    testWidgets('đã từ chối vị trí hẳn: bước 2 có nút Mở cài đặt', (tester) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(state: LocationAccess.deniedForever))..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text('Bỏ qua'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mở cài đặt'), findsOneWidget);
+      expect(find.text('Cho phép'), findsNothing);
+    });
+  });
+
+  group('màn xin quyền', () {
+    testWidgets('vị trí trong form phản ánh: màn giải thích phủ thanh tab, Cho phép mới hỏi hệ điều hành', (
+      tester,
+    ) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(position: nearKv2))..realPermissionPage = true;
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh');
+      await tapText(tester, 'Dùng vị trí hiện tại');
+      expect(find.text('Tìm khu sơ tán gần bạn'), findsOneWidget);
+      expect(find.byType(AppTabBar).hitTestable(), findsNothing);
+      expect(env.location.requests, 0);
+
+      await tester.tap(find.text('Cho phép'));
+      await tester.pumpAndSettle();
+      expect(env.location.requests, 1);
+      expect(find.text('Tìm khu sơ tán gần bạn'), findsNothing);
+    });
+
+    testWidgets('Để sau: không hỏi hệ điều hành', (tester) async {
+      phone(tester);
+      final env = TestEnv(location: FakeLocation(position: nearKv2))..realPermissionPage = true;
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh');
+      await tapText(tester, 'Dùng vị trí hiện tại');
+      await tester.tap(find.text('Để sau'));
+      await tester.pumpAndSettle();
+      expect(env.location.requests, 0);
+      expect(find.text('Chưa có quyền vị trí. Ghi địa điểm cụ thể bên dưới.'), findsOneWidget);
+    });
+
+    testWidgets('iOS: máy ảnh có màn giải thích lần đầu; đã từ chối thì màn Mở cài đặt', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh');
+
+      await tapText(tester, 'Chụp ảnh');
+      expect(env.prompts.single, (permission: AppPermission.camera, blocked: false));
+      expect(env.photos.picks, 1);
+
+      await tapText(tester, 'Chụp ảnh');
+      expect(env.prompts, hasLength(1), reason: 'chỉ giải thích lần đầu');
+      expect(env.photos.picks, 2);
+
+      // Hệ điều hành báo đã từ chối: không hỏi lại được, chỉ còn mở cài đặt.
+      env.photos.pickError = PlatformException(code: 'camera_access_denied');
+      await tapText(tester, 'Chụp ảnh');
+      expect(env.prompts.last, (permission: AppPermission.camera, blocked: true));
+
+      // Thư viện ảnh không cần quyền: không có màn giải thích.
+      env.photos.pickError = null;
+      await tapText(tester, 'Thư viện');
+      expect(env.prompts, hasLength(2));
+    });
+
+    testWidgets('Android: máy ảnh không có màn giải thích', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/phan-anh');
+      await tapText(tester, 'Chụp ảnh');
+      expect(env.prompts, isEmpty);
+      expect(env.photos.picks, 1);
+    });
+  });
+
+  group('tab Thêm', () {
+    testWidgets('đủ mục, ẩn Cài đặt thông báo; đổi thôn', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      env.user.values[UserKey.hamlet] = 2;
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      for (final label in [
+        'Gửi phản ánh',
+        'Phản ánh của tôi',
+        'Hỏi trợ lý AI',
+        'Cẩm nang ứng phó',
+        'Thư viện ảnh',
+        'Video',
+        'Giới thiệu',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('Cài đặt thông báo'), findsNothing);
+      expect(find.text('Gọi trực ban xã'), findsNothing, reason: 'danh mục chưa có số trực ban');
+      expect(find.text('Khu vực 2'), findsOneWidget);
+
+      await tester.tap(find.text('Đổi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Khu vực 3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Thôn của bạn'), findsOneWidget);
+      expect(find.text('Khu vực 3'), findsOneWidget);
+      expect(env.user.values[UserKey.hamlet], 3);
+    });
+
+    testWidgets('có số trực ban thì hiện nút Gọi trực ban xã', (tester) async {
+      phone(tester);
+      final catalog = await RecordedApi().get('/api/danh-muc') as Map<String, Object?>;
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/danh-muc': {
+              ...catalog,
+              'so_truc_ban': {'so': '02083123456', 'ten': 'Trực ban UBND xã'},
+            },
+          },
+        ),
+      );
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      expect(find.bySemanticsLabel('Gọi trực ban xã, số 02083123456'), findsOneWidget);
+    });
+
+    testWidgets('Cài đặt thông báo (ẩn): tắt cảnh báo cấp 2 và 3 phải xác nhận', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/cai-dat-thong-bao');
+      await tester.tap(find.text('Cảnh báo cấp 2 và 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bạn sẽ không nhận cảnh báo nguy hiểm. Vẫn tắt?'), findsOneWidget);
+      await tester.tap(find.text('Giữ bật'));
+      await tester.pumpAndSettle();
+      expect(env.user.values[UserKey.settings], isNull);
+
+      await tester.tap(find.text('Cảnh báo cấp 2 và 3'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Vẫn tắt'));
+      await tester.pumpAndSettle();
+      expect((settingsOf(env)['thong_bao']! as Map)['cap23'], isFalse);
+
+      await tapText(tester, 'Tin mới');
+      expect((settingsOf(env)['thong_bao']! as Map)['tin_moi'], isTrue, reason: 'các mục khác không hỏi lại');
+    });
+  });
+
+  group('Hỏi trợ lý AI', () {
+    testWidgets('câu gợi ý theo thôn; trả lời ghi rõ Trợ lý AI; lượt sau gửi kèm lịch sử', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      env.user.values[UserKey.hamlet] = 2;
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/tro-ly');
+      expect(find.text('Trợ lý AI có thể trả lời sai. Khi nguy hiểm, gọi 112.', findRichText: true), findsOneWidget);
+
+      await tester.tap(find.text('Đêm nay ở Khu vực 2 có rét hại không?'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Có. Theo bản tin cảnh báo'), findsOneWidget);
+      expect(find.text('Trợ lý AI · 14:16'), findsOneWidget);
+      // Danh sách đảo chiều: lượt mới nhất sát ô nhập, kéo xuống mới thấy dòng ngày ở đầu.
+      await tester.drag(find.byType(ListView).hitTestable(), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(find.text('Hôm nay, 10/12'), findsOneWidget);
+      expect(env.api.postBodies.last, {'cau_hoi': 'Đêm nay ở Khu vực 2 có rét hại không?', 'lich_su': <Object>[]});
+
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Có được đốt than sưởi trong phòng không?');
+      await tester.pump(); // nút gửi bật lên khi ô có chữ
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không nên.'), findsOneWidget);
+      final body = env.api.postBodies.last! as Map;
+      expect((body['lich_su']! as List).single, containsPair('hoi', 'Đêm nay ở Khu vực 2 có rét hại không?'));
+      expect(find.text('Trợ lý AI · 14:16'), findsWidgets, reason: 'câu trả lời mới cũng ghi rõ Trợ lý AI');
+    });
+
+    testWidgets('hội thoại ngắn: dòng Thêm sát thanh tiêu đề, kể cả khi ô nhập được chọn và bàn phím mở', (
+      tester,
+    ) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/tro-ly');
+      final back = find.bySemanticsLabel('Quay lại Thêm');
+      final top = tester.getTopLeft(back).dy;
+
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Hỏi gì đó');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tôi chưa có thông tin'), findsOneWidget, reason: 'câu trả lời ngắn');
+      expect(tester.getTopLeft(back).dy, top, reason: 'không có dải trống trên dòng Thêm');
+
+      // Ô nhập đang được chọn, bàn phím mở: lượt mới nhất vẫn nằm sát ô nhập, ô nhập không bị che.
+      await tester.showKeyboard(find.byType(TextField).hitTestable());
+      tester.view.viewInsets = FakeViewPadding(bottom: 280 * tester.view.devicePixelRatio);
+      await tester.pumpAndSettle();
+      final field = tester.getRect(find.byType(TextField).hitTestable());
+      expect(field.bottom, lessThanOrEqualTo(720 - 280));
+      expect(tester.getRect(find.text('Chưa đúng')).bottom, lessThan(field.top));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(back).dy, top);
+    });
+
+    testWidgets('mất mạng: báo dưới câu hỏi, Thử lại; đánh giá một lần', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/tro-ly');
+      env.api.offline = true;
+      await tester.tap(find.text('Khu sơ tán gần nhà tôi ở đâu?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa gửi được câu hỏi. Kiểm tra kết nối mạng.'), findsOneWidget);
+      expect(find.text('Hữu ích'), findsNothing);
+
+      env.api.offline = false;
+      await tester.tap(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('khu sơ tán gần nhất'), findsOneWidget);
+
+      await tester.tap(find.text('Hữu ích'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cảm ơn bạn đã góp ý.'), findsOneWidget);
+      expect(env.api.postBodies.last, containsPair('danh_gia', 1));
+      final posts = env.api.postBodies.length;
+      await tester.tap(find.text('Chưa đúng'));
+      await tester.pumpAndSettle();
+      expect(env.api.postBodies, hasLength(posts), reason: 'đã đánh giá rồi');
+    });
+
+    testWidgets('chạm dòng 112: mở trình gọi (máy test không có thì báo bấm số)', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add(call.arguments);
+          return false; // máy không có ứng dụng gọi điện
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        ),
+      );
+      await goTo(tester, '/them/tro-ly');
+      await scrollTo(tester, find.bySemanticsLabel(RegExp('Chạm để gọi 112')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Chạm để gọi 112')));
+      await tester.pumpAndSettle();
+      expect(launched.toString(), contains('tel:112'));
+      expect(find.text('Không mở được ứng dụng gọi điện. Hãy bấm số 112 trên máy.'), findsOneWidget);
+    });
+  });
+
+  group('Ảnh và video', () {
+    testWidgets('album → ảnh trong album → xem toàn màn hình', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      await tester.tap(find.text('Thư viện ảnh'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ảnh và video'), findsOneWidget);
+      await tester.tap(find.text('Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026'));
+      await tester.pumpAndSettle();
+      expect(find.text('24 ảnh · đăng 04/12/2026'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Ảnh 1 trên 24, xem toàn màn hình'));
+      await tester.pumpAndSettle();
+      expect(find.text('1/24'), findsOneWidget);
+      expect(find.byType(AppTabBar).hitTestable(), findsNothing);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('2/24'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Đóng'));
+      await tester.pumpAndSettle();
+      expect(find.text('24 ảnh · đăng 04/12/2026'), findsOneWidget);
+    });
+
+    testWidgets('dòng Video mở thẳng thẻ Video', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      await tester.tap(find.text('Video'));
+      await tester.pumpAndSettle();
+      expect(find.text('Phòng chống rét cho trâu bò'), findsOneWidget);
+    });
+
+    testWidgets('mất mạng, chưa lưu gì: báo lỗi và Thử lại', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      env.api.offline = true;
+      await goTo(tester, '/them/anh-video');
+      expect(find.text('Thử lại'), findsOneWidget);
+    });
+  });
+
+  testWidgets('Giới thiệu: nguồn và giấy phép, mở trang giấy phép mã nguồn mở', (tester) async {
+    phone(tester);
+    final env = TestEnv();
+    await pumpApp(tester, env);
+    await goTo(tester, '/them/gioi-thieu');
+    expect(find.text('Phiên bản $appVersion'), findsOneWidget);
+    for (final s in [
+      'Thời tiết: Open-Meteo (CC BY 4.0)',
+      'Icon: Lucide (ISC)',
+      'Phông chữ: Be Vietnam Pro (OFL)',
+      'Bản đồ nền: Google Maps',
+    ]) {
+      expect(find.text(s), findsOneWidget);
+    }
+    expect(find.textContaining('Meteocons'), findsNothing);
+    await tapText(tester, 'Giấy phép mã nguồn mở');
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+
+  for (final path in [
+    '/them',
+    '/them/thon',
+    '/them/tro-ly',
+    '/them/gioi-thieu',
+    '/them/anh-video',
+    '/them/anh-video?tab=video',
+    '/them/anh-video/dien-tap-ung-pho-sat-lo-khu-vuc-4',
+    '/them/cai-dat-thong-bao',
+  ]) {
+    testWidgets('cỡ chữ 200%: $path không vỡ bố cục', (tester) async {
+      phone(tester, scale: 2);
+      final env = TestEnv();
+      env.user.values[UserKey.hamlet] = 2;
+      await pumpApp(tester, env);
+      await goTo(tester, path);
+      await scrollThrough(tester, times: 8);
+    });
+  }
+
+  testWidgets('cỡ chữ 200%: lần mở đầu hai bước và màn xin quyền không vỡ bố cục', (tester) async {
+    phone(tester, scale: 2);
+    final env = TestEnv(location: FakeLocation(position: nearKv2))
+      ..firstRun = true
+      ..realPermissionPage = true;
+    await pumpApp(tester, env);
+    await scrollThrough(tester, times: 6);
+    await tester.drag(mainList(), const Offset(0, 5000)); // thanh bước nằm đầu danh sách
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bỏ qua'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await scrollThrough(tester, times: 4);
+    await tester.tap(find.text('Bỏ qua'));
+    await tester.pumpAndSettle();
+    await goTo(tester, '/them/phan-anh');
+    await tapText(tester, 'Dùng vị trí hiện tại');
+    expect(find.text('Tìm khu sơ tán gần bạn'), findsOneWidget);
+    await scrollThrough(tester, times: 4);
+    await hideKeyboard(tester);
+  });
+}

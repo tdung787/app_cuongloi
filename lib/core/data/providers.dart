@@ -18,6 +18,9 @@ import 'user_store.dart';
 /// khi máy đầy, mà bản lưu này là thứ người dân cần lúc mất mạng.
 final appDirProvider = Provider<Directory>((ref) => throw UnimplementedError('gán appDirProvider trong main'));
 
+/// Giờ "bây giờ" của màn hình (form phản ánh, trợ lý AI), thay được trong test.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 final errorLogProvider = Provider((ref) => ErrorLog(File('${ref.watch(appDirProvider).path}/errors.log')));
 
 /// Bản debug: API "Cần thêm" dùng dữ liệu giả. Bản release (và profile) luôn gọi máy chủ;
