@@ -9,7 +9,10 @@ import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/features/about/about_page.dart';
+import 'package:pcttcuongloi/features/assistant/domain/chat.dart';
+import 'package:pcttcuongloi/features/assistant/presentation/assistant_page.dart' show fallbackNote;
 import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
+import 'package:pcttcuongloi/features/emergency/emergency_sheet.dart';
 import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 
@@ -286,7 +289,7 @@ void main() {
       expect(env.user.values[UserKey.hamlet], khuoiCung);
     });
 
-    testWidgets('có số trực ban thì hiện nút Gọi trực ban xã', (tester) async {
+    testWidgets('có số trực ban dạng {so, nhan} thì hiện nút Gọi trực ban xã', (tester) async {
       phone(tester);
       final catalog = await RecordedApi().get('/api/danh-muc') as Map<String, Object?>;
       final env = TestEnv(
@@ -296,6 +299,21 @@ void main() {
               ...catalog,
               'so_truc_ban': {'so': '02083123456', 'ten': 'Trực ban UBND xã'},
             },
+          },
+        ),
+      );
+      await pumpApp(tester, env);
+      await openTab(tester, 'Thêm');
+      expect(find.bySemanticsLabel('Gọi trực ban xã, số 02083123456'), findsOneWidget);
+    });
+
+    testWidgets('có số trực ban dạng chuỗi thì cũng hiện nút Gọi trực ban xã', (tester) async {
+      phone(tester);
+      final catalog = await RecordedApi().get('/api/danh-muc') as Map<String, Object?>;
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/danh-muc': {...catalog, 'so_truc_ban': '02083123456'},
           },
         ),
       );
@@ -415,6 +433,89 @@ void main() {
       await tester.tap(find.text('Chưa đúng'));
       await tester.pumpAndSettle();
       expect(env.api.postBodies, hasLength(posts), reason: 'đã đánh giá rồi');
+    });
+
+    testWidgets('danh_ba hiện thành dòng chạm để gọi; che_do du-phong thêm dòng tạm nghỉ', (tester) async {
+      phone(tester);
+      final env = TestEnv();
+      await pumpApp(tester, env);
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add(call.arguments);
+          return true;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        ),
+      );
+      await goTo(tester, '/them/tro-ly');
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Thấy dấu hiệu sạt lở thì làm gì?');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Gọi 112, Cứu nạn cứu hộ'), findsOneWidget);
+      expect(find.bySemanticsLabel('Gọi 115, Cấp cứu y tế'), findsOneWidget);
+      expect(find.text(fallbackNote), findsNothing, reason: 'che_do ai');
+      await tester.tap(find.bySemanticsLabel('Gọi 115, Cấp cứu y tế'));
+      await tester.pumpAndSettle();
+      expect(launched.toString(), contains('tel:115'));
+
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Hỏi gì đó');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      expect(find.text(fallbackNote), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Tôi chưa có thông tin.*$fallbackNote')), findsOneWidget);
+    });
+
+    test('Answer đọc danh_ba: bỏ mục thiếu số, số hiển thị ưu tiên dien_thoai', () {
+      final a = Answer.fromJson({
+        'id': 1,
+        'tra_loi': 'x',
+        'che_do': 'du-phong',
+        'danh_ba': [
+          {'ten': 'Trực ban xã', 'dien_thoai': '0208 3123 456', 'tel': '02083123456'},
+          {'ten': 'Chỉ có tel', 'tel': '113'},
+          {'ten': 'Không có số'},
+        ],
+      }, time: DateTime(2026));
+      expect(a.fallback, isTrue);
+      expect(a.contacts, [(number: '0208 3123 456', name: 'Trực ban xã'), (number: '113', name: 'Chỉ có tel')]);
+    });
+
+    testWidgets('số dài: tên trên số dưới, gọi bỏ dấu cách', (tester) async {
+      phone(tester);
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add(call.arguments);
+          return true;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        ),
+      );
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: EmergencyList(numbers: [(number: '0208 3123 456', name: 'Trực ban xã')])),
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.text('Trực ban xã')).dy,
+        lessThan(tester.getTopLeft(find.text('0208 3123 456')).dy),
+      );
+      await tester.tap(find.bySemanticsLabel('Gọi 0208 3123 456, Trực ban xã'));
+      await tester.pumpAndSettle();
+      expect(launched.toString(), contains('tel:02083123456'));
     });
 
     testWidgets('chạm dòng 112: mở trình gọi (máy test không có thì báo bấm số)', (tester) async {

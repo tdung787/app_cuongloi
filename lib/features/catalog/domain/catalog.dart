@@ -28,8 +28,12 @@ class Catalog {
       newsCategories = parseList(j['chuyen_muc'], CodeName.fromJson),
       emergencyNumbers = parseList(j['so_khan_cap'], PhoneNumber.fromJson),
       maxReportPhotos = (j['anh_toi_da'] as num?)?.toInt() ?? defaultMaxReportPhotos,
-      // shortcut: so_truc_ban và khu_vuc_cua_thon máy chủ chưa có (mục 5); đọc theo dạng đã đề xuất, không có thì null.
-      dutyPhone = j['so_truc_ban'] is Map ? PhoneNumber.fromJson((j['so_truc_ban']! as Map).cast()) : null,
+      // shortcut: so_truc_ban và khu_vuc_cua_thon máy chủ chưa có (mục 5); nhận chuỗi số hoặc {so, nhan}, không có thì null.
+      dutyPhone = switch (j['so_truc_ban']) {
+        final String so when so.isNotEmpty => PhoneNumber(so, 'Trực ban xã'),
+        final Map<String, Object?> m => PhoneNumber.fromJson(m),
+        _ => null,
+      },
       areaOfHamlet = j['khu_vuc_cua_thon'] is Map ? (j['khu_vuc_cua_thon']! as Map).cast<String, String>() : null;
 
   final List<Hamlet> hamlets;

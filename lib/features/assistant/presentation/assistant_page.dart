@@ -16,6 +16,9 @@ import '../domain/chat.dart';
 
 const _maxQuestion = 500;
 
+/// Dòng dưới câu trả lời khi máy chủ trả `che_do: "du-phong"`.
+const fallbackNote = 'Trợ lý AI đang tạm nghỉ, đây là câu trả lời có sẵn.';
+
 /// Hỏi trợ lý AI (mục 6, ảnh 29 và 30). Câu trả lời luôn ghi "Trợ lý AI", cuối màn có lối gọi 112.
 class AssistantPage extends ConsumerStatefulWidget {
   const AssistantPage({super.key});
@@ -313,7 +316,8 @@ class _AnswerView extends StatelessWidget {
             liveRegion: true,
             label: a == null
                 ? 'Trợ lý AI đang trả lời'
-                : 'Trợ lý AI trả lời lúc ${hhmm(a.time)}: ${a.text}${a.sources.isEmpty ? '' : '. Nguồn: ${a.sourceText}'}',
+                : 'Trợ lý AI trả lời lúc ${hhmm(a.time)}: ${a.text}${a.sources.isEmpty ? '' : '. Nguồn: ${a.sourceText}'}'
+                      '${a.fallback ? '. $fallbackNote' : ''}',
             excludeSemantics: true,
             child: Container(
               padding: const EdgeInsets.all(AppSpace.card),
@@ -352,6 +356,13 @@ class _AnswerView extends StatelessWidget {
                     ),
             ),
           ),
+          if (a != null && a.fallback) ...[
+            const SizedBox(height: AppSpace.xs),
+            ExcludeSemantics(
+              child: Text(fallbackNote, style: AppText.caption.copyWith(color: AppColors.ink2)),
+            ),
+          ],
+          if (a != null && a.contacts.isNotEmpty) EmergencyList(numbers: a.contacts),
           if (a != null) ...[
             const SizedBox(height: AppSpace.xs),
             Wrap(

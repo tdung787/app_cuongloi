@@ -14,7 +14,13 @@ class Answer {
   Answer.fromJson(Json j, {required this.time})
     : id = j['id']! as int,
       text = j['tra_loi']! as String,
-      sources = parseList(j['nguon'] ?? const [], AnswerSource.fromJson);
+      sources = parseList(j['nguon'] ?? const [], AnswerSource.fromJson),
+      fallback = j['che_do'] == 'du-phong',
+      contacts = [
+        for (final c in (j['danh_ba'] as List?) ?? const [])
+          if (c case {'ten': final String name} when c['dien_thoai'] is String || c['tel'] is String)
+            (number: (c['dien_thoai'] ?? c['tel'])! as String, name: name),
+      ];
 
   final int id;
 
@@ -22,6 +28,12 @@ class Answer {
   final String text;
   final List<AnswerSource> sources;
   final DateTime time;
+
+  /// `che_do: "du-phong"`: AI đang tắt, đây là câu trả lời có sẵn.
+  final bool fallback;
+
+  /// `danh_ba`: số điện thoại kèm câu trả lời, hiện thành các dòng chạm để gọi.
+  final List<({String number, String name})> contacts;
 
   /// "[1] Bản tin cảnh báo rét hại" mỗi nguồn một dòng; rỗng khi không có nguồn.
   String get sourceText => [for (final s in sources) '[${s.number}] ${s.name}'].join('\n');

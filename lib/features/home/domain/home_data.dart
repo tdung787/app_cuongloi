@@ -31,12 +31,10 @@ class TodaySituation {
   /// Cấp của thẻ: cấp cao nhất trong `cap`.
   CapLevel get level => landslide.number >= flood.number ? landslide : flood;
 
-  /// Câu tình hình, app tự ghép từ loại và cấp: "Sạt lở: Nguy cơ cao", "Sạt lở, ngập: Theo dõi".
+  /// Câu tình hình, app tự ghép, cấp đứng trước: "Nguy cơ cao: sạt lở", "Theo dõi: sạt lở, ngập".
   String get headline {
     if (level == CapLevel.c0) return 'Bình thường, chưa có nguy cơ sạt lở, ngập';
-    final kinds = [if (landslide == level) 'Sạt lở', if (flood == level) 'ngập'];
-    final text = kinds.join(', ');
-    return '${text.replaceRange(0, 1, text[0].toUpperCase())}: ${level.name}';
+    return '${level.name}: ${[if (landslide == level) 'sạt lở', if (flood == level) 'ngập'].join(', ')}';
   }
 
   /// Mưa 24 giờ lớn nhất, tính cả mưa vừa qua và dự báo 24 giờ tới (mm). Null thì ẩn ô.

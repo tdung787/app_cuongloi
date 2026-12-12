@@ -5,6 +5,7 @@ import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/widgets/demo_banner.dart';
+import 'package:pcttcuongloi/features/home/domain/home_data.dart';
 import 'package:pcttcuongloi/features/home/presentation/mini_map.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/format.dart';
@@ -26,12 +27,58 @@ void main() {
     expect(find.text('+1 bản tin khác'), findsOneWidget); // bản chưa tới giờ hiệu lực không tính
     expect(find.text('Tình hình hôm nay'), findsOneWidget);
     expect(find.text('Cập nhật 14:00'), findsOneWidget); // danh_gia_luc, nằm dòng dưới tiêu đề
-    // Câu tình hình app tự ghép từ loại và cấp; các ô theo tinh_hinh.
-    expect(find.text('Sạt lở: Theo dõi'), findsOneWidget);
+    // Câu tình hình app tự ghép, cấp đứng trước; các ô theo tinh_hinh.
+    expect(find.text('Theo dõi: sạt lở'), findsOneWidget);
     expect(find.text('Mưa lớn nhất 24 giờ (đã qua và dự báo)'), findsOneWidget);
     expect(find.text('0,4 mm · Khu vực 3'), findsOneWidget);
     expect(find.text('Điểm nguy cơ ở khu vực đang có cảnh báo'), findsOneWidget);
     expect(find.text('12 điểm · 2 thôn'), findsOneWidget);
+  });
+
+  testWidgets('Dải cảnh báo: tiêu đề tối đa 2 dòng cắt bằng "…"; có ten_ngan thì dùng ten_ngan', (tester) async {
+    phone(tester);
+    final home = await RecordedApi().get('/api/trang-chu') as Map<String, Object?>;
+    final first = (home['canh_bao']! as List).first! as Map<String, Object?>;
+    Future<void> pumpWith(Map<String, Object?> w) async {
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/trang-chu': {
+              ...home,
+              'canh_bao': [w],
+            },
+          },
+        ),
+      );
+      await pumpApp(tester, env);
+    }
+
+    final long =
+        'Cảnh báo rét hại, rét đậm kéo dài trên địa bàn toàn xã Cường Lợi và các xã lân cận từ đêm nay tới hết tuần';
+    await pumpWith({...first, 'tieu_de': long});
+    final title = tester.widget<Text>(find.textContaining('Cảnh báo rét hại, rét đậm'));
+    expect(title.maxLines, 2);
+    expect(title.overflow, TextOverflow.ellipsis);
+    final painter = TextPainter(
+      text: TextSpan(text: title.data, style: title.style),
+      maxLines: 2,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: tester.getSize(find.byWidget(title)).width);
+    expect(painter.didExceedMaxLines, isTrue, reason: 'tiêu đề này dài hơn 2 dòng nên bị cắt');
+
+    await pumpWith({...first, 'tieu_de': long, 'ten_ngan': 'Rét hại'});
+    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+    expect(find.bySemanticsLabel('Xem bản tin Rét hại'), findsOneWidget);
+  });
+
+  test('Câu tình hình: cấp đứng trước, các loại cùng cấp cao nhất', () {
+    String headline(int sl, int ng) => TodaySituation.fromJson({
+      'cap': {'sat_lo': sl, 'ngap': ng},
+    }, updatedAt: DateTime(2026)).headline;
+    expect(headline(0, 0), 'Bình thường, chưa có nguy cơ sạt lở, ngập');
+    expect(headline(2, 2), 'Nguy cơ cao: sạt lở, ngập');
+    expect(headline(1, 3), 'Rất cao: ngập');
+    expect(headline(2, 1), 'Nguy cơ cao: sạt lở');
   });
 
   testWidgets('Bản thử nghiệm: dải "Bản thử - dữ liệu giả" trên đầu mọi màn, thanh tiêu đề nằm ngay dưới', (

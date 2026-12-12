@@ -245,7 +245,18 @@ const fixtureFiles = <String, String>{
     }
    ],
    "che_do": "ai",
-   "danh_ba": []
+   "danh_ba": [
+    {
+     "ten": "Cứu nạn cứu hộ",
+     "dien_thoai": "112",
+     "tel": "112"
+    },
+    {
+     "ten": "Cấp cứu y tế",
+     "dien_thoai": "115",
+     "tel": "115"
+    }
+   ]
   },
   {
    "tu_khoa": [

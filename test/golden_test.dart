@@ -596,6 +596,20 @@ void main() {
       await shot('ai_30_hai_luot');
     });
 
+    golden('30 trợ lý AI, danh bạ kèm câu trả lời và câu trả lời dự phòng', (tester) async {
+      phone(tester, dpr: 1, height: 1100);
+      final env = withHamlet();
+      await pumpApp(tester, env);
+      await goTo(tester, '/them/tro-ly');
+      for (final q in ['Thấy dấu hiệu sạt lở thì làm gì?', 'Hỏi gì đó']) {
+        await tester.enterText(find.byType(TextField).hitTestable(), q);
+        await tester.pump();
+        await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+        await tester.pumpAndSettle();
+      }
+      await shot('ai_30_danh_ba_du_phong');
+    });
+
     golden('31 Giới thiệu', (tester) async {
       phone(tester, dpr: 1);
       await pumpApp(tester, TestEnv());

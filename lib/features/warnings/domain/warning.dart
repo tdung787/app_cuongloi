@@ -49,6 +49,7 @@ class Warning {
       kind = WarningKind.parse(j['loai']),
       level = parseCap(j['cap']),
       title = j['tieu_de']! as String,
+      shortName = j['ten_ngan'] as String?,
       body = j['noi_dung']! as String,
       advice = j['khuyen_cao']! as String,
       areas = [for (final a in j['khu_vuc']! as List) a! as String],
@@ -66,10 +67,16 @@ class Warning {
   /// Loại thiên tai: "Nguy cơ sạt lở đất"; cảnh báo chung (rét hại…) dùng tiêu đề.
   String get type => kind.label ?? title;
 
+  /// Tên trên dải cảnh báo Trang chủ: như [type] nhưng ưu tiên `ten_ngan` thay cho tiêu đề.
+  String get shortType => kind.label ?? shortName ?? title;
+
   /// Khoá lớp dự báo (`khoa` trong `/api/ban-do/du-bao`) để "Xem trên bản đồ" bật đúng lớp.
   String? get mapLayer => kind.mapLayer;
   final CapLevel level;
   final String title;
+
+  /// `ten_ngan`, máy chủ sẽ bổ sung; chưa có thì null.
+  final String? shortName;
   final String body;
 
   /// Khuyến cáo; nhiều dòng thì mỗi dòng là một bước, xem [adviceSteps].

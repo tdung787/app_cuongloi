@@ -16,6 +16,9 @@ const emergencyNumbers = [
   (number: '115', name: 'Cấp cứu y tế'),
 ];
 
+/// Số ngắn như 112 nằm trong cột số bên trái.
+const _shortNumber = 4;
+
 Future<void> showEmergencySheet(BuildContext context) => showAppSheet(
   context,
   title: 'Gọi khẩn cấp',
@@ -25,11 +28,14 @@ Future<void> showEmergencySheet(BuildContext context) => showAppSheet(
 
 /// Mở trình gọi của máy với số đã điền sẵn. Android không cho app tự gọi số khẩn cấp,
 /// nên đây là cách nhanh nhất: người dùng chỉ còn bấm nút gọi.
-Future<bool> dialNumber(String number) => launchUrl(Uri(scheme: 'tel', path: number));
+/// Bỏ dấu cách, chấm, gạch trong số hiển thị ("0208 3123 456").
+Future<bool> dialNumber(String number) =>
+    launchUrl(Uri(scheme: 'tel', path: number.replaceAll(RegExp(r'[^\d+*#]'), '')));
 
 class EmergencyList extends StatelessWidget {
-  const EmergencyList({super.key, this.dial = dialNumber});
+  const EmergencyList({super.key, this.numbers = emergencyNumbers, this.dial = dialNumber});
 
+  final List<({String number, String name})> numbers;
   final Future<bool> Function(String number) dial;
 
   Future<void> _call(BuildContext context, String number) async {
@@ -43,7 +49,7 @@ class EmergencyList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (final e in emergencyNumbers) ...[
+        for (final e in numbers) ...[
           const Divider(),
           Pressable(
             onPressed: () => _call(context, e.number),
@@ -54,11 +60,23 @@ class EmergencyList extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 60,
-                    child: Text(e.number, style: AppText.h2.copyWith(color: AppColors.error)),
-                  ),
-                  Expanded(child: Text(e.name, style: AppText.body)),
+                  if (e.number.length <= _shortNumber) ...[
+                    SizedBox(
+                      width: 60,
+                      child: Text(e.number, style: AppText.h2.copyWith(color: AppColors.error)),
+                    ),
+                    Expanded(child: Text(e.name, style: AppText.body)),
+                  ] else
+                    // Số dài (số máy bàn, di động) không vừa cột 60: tên trên, số dưới.
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(e.name, style: AppText.body),
+                          Text(e.number, style: AppText.h2.copyWith(color: AppColors.error)),
+                        ],
+                      ),
+                    ),
                   const Icon(LucideIcons.phone, size: AppSize.icon, color: AppColors.error),
                 ],
               ),

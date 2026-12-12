@@ -25,7 +25,12 @@ class WarningBanner extends StatelessWidget {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${w.type} · ${w.areaText}', style: AppText.h3.copyWith(color: ink)),
+        Text(
+          '${w.shortType} · ${w.areaText}',
+          style: AppText.h3.copyWith(color: ink),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
         Text('${cap.label} · phát ${hhmm(w.issuedAt)}', style: AppText.bodySm.copyWith(color: ink)),
         if (more > 0)
           Text(
@@ -38,7 +43,7 @@ class WarningBanner extends StatelessWidget {
       label: 'Xem',
       variant: AppButtonVariant.outline,
       size: AppButtonSize.small,
-      semanticLabel: 'Xem bản tin ${w.type}',
+      semanticLabel: 'Xem bản tin ${w.shortType}',
       onPressed: onView,
     );
     final icon = Padding(
