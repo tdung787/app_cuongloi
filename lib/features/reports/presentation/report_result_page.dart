@@ -57,7 +57,11 @@ class ReportResultPage extends StatelessWidget {
                 Semantics(
                   label: 'Mã ${code.split('').join(' ')}',
                   excludeSemantics: true,
-                  child: SelectableText(code, style: AppText.reportCode, textAlign: TextAlign.center),
+                  // Luôn một dòng: chữ to thì mã thu nhỏ cho vừa chiều ngang, không ngắt giữa mã.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SelectableText(code, style: AppText.reportCode, maxLines: 1),
+                  ),
                 ),
                 const SizedBox(height: AppSpace.gap),
                 AppButton(

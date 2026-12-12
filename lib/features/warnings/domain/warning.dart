@@ -1,6 +1,7 @@
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/json.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/text.dart';
 
 /// Trạng thái do máy chủ tính; app không tự tính theo đồng hồ máy. Chữ là của app, bỏ qua `trang_thai_nhan`.
 enum WarningStatus {
@@ -52,7 +53,8 @@ class Warning {
       shortName = j['ten_ngan'] as String?,
       body = j['noi_dung']! as String,
       advice = j['khuyen_cao']! as String,
-      areas = [for (final a in j['khu_vuc']! as List) a! as String],
+      // Máy chủ gắn toạ độ vào tên ("Khu vực 4 (22.296, 106.146)"): bỏ đi để ghép với tên điểm đo và để hiện ra màn hình.
+      areas = [for (final a in j['khu_vuc']! as List) areaName(a! as String)],
       validFrom = parseTimeOrNull(j['hieu_luc_tu']),
       validTo = parseTimeOrNull(j['hieu_luc_den']),
       issuedAt = parseTime(j['phat_luc']),

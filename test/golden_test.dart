@@ -402,6 +402,13 @@ void main() {
       await shot('report_15_da_gui_200_ban_thu');
     });
 
+    golden('15 gửi xong, cỡ chữ 200%: mã một dòng, thu nhỏ cho vừa', (tester) async {
+      phone(tester, dpr: 1, height: 1000, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await goTo(tester, '/them/phan-anh-xong?ma=R8MQ4TZH');
+      await shot('report_15_ma_200');
+    });
+
     golden('16 đã lưu, cỡ chữ 200%, bản thử: hai nút ghim ở đáy', (tester) async {
       phone(tester, dpr: 1, scale: 2);
       await pumpApp(tester, TestEnv()..demo = true);

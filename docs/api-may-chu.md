@@ -259,3 +259,14 @@ Ví dụ: `/ban-do/do-duong?origin[lat]=22.32&origin[lng]=106.17&destination[lat
 **Chưa làm**, để giai đoạn 2 theo đặc tả app:
 - `POST /thiet-bi`: đăng ký mã thông báo đẩy;
 - xác thực thiết bị cho các POST.
+
+## Cần máy chủ sửa
+
+Phía app ghi lại, sau khi chạy bản thật trên máy ảo ngày 12/12/2026. Lúc 15:20 bản tin đang hiệu lực đã trả `khu_vuc` rỗng (toàn xã), nên chưa kiểm được tên khu vực sau khi sửa.
+
+- **`khu_vuc` của `/canh-bao` (và `canh_bao` của `/trang-chu`) trả tên kèm toạ độ**, ví dụ `"Khu vực 4 (22.296, 106.146)"`. Cần trả đúng tên khu vực, không kèm toạ độ, và viết giống hệt `ten` của `/ban-do/thoi-tiet-diem`, vì app ghép bản tin với khu vực của người dùng theo tên này. Trong lúc chờ, app tự bỏ phần `(…)` ở cuối tên. Lúc 15:22, `/ban-do/thoi-tiet-diem` đã đổi sang tên thôn ("Thôn Bản Cằm"…), không còn "Khu vực 1–6": `khu_vuc` của bản tin cũng phải dùng đúng các tên này.
+- **Xoá dữ liệu thử trước khi phát hành app:**
+  - bản tin cảnh báo "THỬ NGHIỆM – không phải cảnh báo thật";
+  - các tin có tiêu đề bắt đầu bằng "[MẪU]".
+
+  Cũng còn bản tin cảnh báo "[MẪU]" (ví dụ "[MẪU] Cảnh báo sạt lở đất cấp 3 (đã hết hiệu lực)").

@@ -1,10 +1,9 @@
+import '../../../core/utils/text.dart';
 import '../../../core/utils/json.dart';
 
 /// Một điểm thời tiết của `/api/thoi-tiet`. Tên bỏ phần toạ độ: "Khu vực 1 (22.368, 106.185)" → "Khu vực 1".
 class WeatherPoint {
-  WeatherPoint.fromJson(Json j)
-    : id = j['id']! as int,
-      name = (j['ten']! as String).replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+  WeatherPoint.fromJson(Json j) : id = j['id']! as int, name = areaName(j['ten']! as String);
 
   final int id;
   final String name;
@@ -125,7 +124,7 @@ class WeatherReport {
 /// Một điểm của `/api/ban-do/thoi-tiet-diem` (so sánh các điểm).
 class PointNow {
   PointNow.fromJson(Json j)
-    : name = j['ten']! as String,
+    : name = areaName(j['ten']! as String),
       lat = _d(j['lat']),
       lon = _d(j['lon']),
       temp = _d(j['nhiet_do']),

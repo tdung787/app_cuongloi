@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
+import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
@@ -546,6 +547,24 @@ void main() {
     });
   }
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('cỡ chữ ${(scale * 100).round()}%: mã phản ánh luôn một dòng, vừa chiều ngang', (tester) async {
+      phone(tester, height: 1600, scale: scale);
+      await pumpApp(tester, TestEnv());
+      final screen = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      // Màn Đã gửi phản ánh.
+      await goTo(tester, '/them/phan-anh-xong?ma=R8MQ4TZH');
+      final sent = find.byType(SelectableText);
+      expect(tester.getSize(sent).height, lessThan(_line(AppText.reportCode, scale) * 1.5), reason: 'một dòng');
+      expect(tester.getRect(sent).right, lessThanOrEqualTo(screen));
+      // Chi tiết phản ánh.
+      await goTo(tester, '/them/phan-anh-cua-toi/K7P2QX9M');
+      final detail = find.text('K7P2QX9M');
+      expect(tester.getSize(detail).height, lessThan(_line(AppText.reportCodeMd, scale) * 1.5), reason: 'một dòng');
+      expect(tester.getRect(detail).right, lessThanOrEqualTo(screen));
+    });
+  }
+
   testWidgets('tra mã không có: báo không tìm thấy', (tester) async {
     phone(tester);
     final env = TestEnv();
@@ -582,3 +601,6 @@ void main() {
     });
   }
 }
+
+/// Chiều cao một dòng của [style] ở cỡ chữ [scale].
+double _line(TextStyle style, double scale) => style.fontSize! * style.height! * scale;

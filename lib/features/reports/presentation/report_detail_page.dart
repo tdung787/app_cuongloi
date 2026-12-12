@@ -92,7 +92,7 @@ class _Detail extends StatelessWidget {
                 // Chữ to 200%: mã thu nhỏ cho vừa một dòng, không ngắt giữa mã.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(code, style: AppText.reportCodeMd),
+                  child: Text(code, style: AppText.reportCodeMd, maxLines: 1, softWrap: false),
                 ),
               ),
             ),

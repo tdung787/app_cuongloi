@@ -9,6 +9,7 @@ import 'package:pcttcuongloi/core/data/user_store.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
+import 'package:pcttcuongloi/core/utils/text.dart';
 import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
 import 'package:pcttcuongloi/features/danger/domain/alert_limiter.dart';
 import 'package:pcttcuongloi/features/danger/domain/danger.dart';
@@ -168,6 +169,71 @@ void main() {
       // Điểm thời tiết mặc định của xóm: điểm đo gần tâm xóm nhất.
       expect(areaOfHamletName('Xóm B', areaOfHamlet: null, hamlets: hamlets, points: points), 'Khu vực 5');
       expect(areaOfHamletName('Xóm lạ', areaOfHamlet: null, hamlets: hamlets, points: points), isNull);
+    });
+  });
+
+  group('Tên khu vực của máy chủ kèm toạ độ', () {
+    const kv4 = 'Khu vực 4 (22.296, 106.146)';
+    const kv6 = 'Khu vực 6 (22.259, 106.223)';
+    // Điểm đo Khu vực 4 trong test/data/thoi_tiet_diem.json: máy đứng đúng chỗ này là ở Khu vực 4.
+    const atKv4 = (lat: 22.29566, lon: 106.14551);
+
+    test('bỏ phần "(…)" ở cuối tên', () {
+      expect(areaName(kv4), 'Khu vực 4');
+      expect(areaName('Khu vực 4'), 'Khu vực 4');
+      expect(areaName('Trung tâm xã'), 'Trung tâm xã');
+      expect(warning(areas: const [kv4, kv6]).areas, ['Khu vực 4', 'Khu vực 6']);
+      expect(warning(areas: const [kv4, kv6]).areaText, 'Khu vực 4, Khu vực 6');
+    });
+
+    test('máy ở Khu vực 4 được tính là trong vùng bản tin "$kv4"', () {
+      final w = warning(areas: const [kv4, kv6]);
+      expect(warningCovers(w, 'Khu vực 4'), isTrue);
+      expect(warningCovers(w, 'Khu vực 5'), isFalse);
+      expect(assessDanger(me: atKv4, points: const [], warnings: [w], area: 'Khu vực 4').alert, DangerAlert.warning);
+    });
+
+    testWidgets('trong app: máy ở Khu vực 4, bản tin cấp 2 "$kv4": hộp báo, khu vực hiện không kèm toạ độ', (
+      tester,
+    ) async {
+      final env = dangerEnv(
+        at: atKv4,
+        overrides: {
+          '/api/canh-bao': {
+            'items': [
+              warningJson(id: 41, areas: const [kv4, kv6]),
+            ],
+          },
+        },
+      );
+      phone(tester);
+      await pumpApp(tester, env);
+      expect(find.byType(WarningAlertDialog), findsOneWidget);
+      expect(find.text('Nguy cơ sạt lở đất · Khu vực 4, Khu vực 6'), findsOneWidget);
+      expect(find.textContaining('22.296'), findsNothing);
+    });
+
+    testWidgets('chi tiết bản tin: khu vực của thôn (Khu vực 4) đứng đầu, không kèm toạ độ', (tester) async {
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/canh-bao': {
+              'items': [
+                warningJson(id: 41, cap: 1, areas: const [kv6, kv4]),
+              ],
+            },
+          },
+        ),
+      )..user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Bản Chang'; // tâm xóm gần điểm đo Khu vực 4 nhất
+      phone(tester);
+      await pumpApp(tester, env);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/tin-tuc/canh-bao/41');
+      await tester.pumpAndSettle();
+      final mine = find.text('Khu vực 4 - khu vực của bạn');
+      expect(mine, findsOneWidget);
+      final m = tester.getTopLeft(mine), k = tester.getTopLeft(find.text('Khu vực 6'));
+      expect(m.dy < k.dy || (m.dy == k.dy && m.dx < k.dx), isTrue, reason: 'khu vực của bạn đứng trước');
+      expect(find.textContaining('22.296'), findsNothing);
     });
   });
 

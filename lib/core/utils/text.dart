@@ -23,3 +23,6 @@ String foldVi(String s) {
   }
   return b.toString();
 }
+
+/// Tên khu vực bỏ phần toạ độ máy chủ gắn ở cuối: "Khu vực 4 (22.296, 106.146)" → "Khu vực 4".
+String areaName(String name) => name.replaceFirst(RegExp(r'\s*\([^()]*\)\s*$'), '');
