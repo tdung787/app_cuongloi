@@ -7,11 +7,12 @@ import '../../../core/network/json_api.dart';
 import '../../../core/utils/json.dart';
 import '../../catalog/domain/areas.dart';
 import '../domain/map_index.dart';
+import 'map_prefs.dart';
 import '../domain/map_point.dart';
 import '../domain/risk.dart';
 
 /// Lớp lưu sẵn để vẽ khi mất mạng (mục Ngoại tuyến).
-const offlineLayers = ['ranh-gioi', 'xom', 'diem-sat-lo', 'diem-ngap', 'khu-so-tan'];
+const offlineLayers = ['ranh-gioi', 'xom', 'diem-sat-lo', 'diem-lu-quet', 'diem-ngap', 'khu-so-tan'];
 
 const _indexPath = '/api/ban-do/lop';
 String _layerPath(String key) => '/api/ban-do/lop/$key.geojson';
@@ -36,10 +37,35 @@ final layerGeojsonProvider = cachedFamily<Json, String>((ref, key, force) async*
   yield* ref.read(cachedLoaderProvider).load(_layerPath(key), version: version, force: force, parse: _geojson);
 });
 
+/// Lớp app vẽ theo token của đặc tả (ranh giới, thôn, các loại điểm); lớp geojson khác vẽ theo `style` máy chủ.
+final builtInLayers = {'ranh-gioi', 'xom', for (final k in PointKind.values) k.layer};
+
+/// Lớp geojson của máy chủ (tên, nhóm, bật mặc định), theo thứ tự của máy chủ. Chưa tải được danh sách lớp thì
+/// rỗng: bảng lớp báo chưa tải được, bản đồ vẫn vẽ các lớp đã lưu theo [defaultVisibleLayers].
+final geojsonLayersProvider = Provider<List<MapLayer>>(
+  (ref) => ref.watch(mapIndexProvider).value?.data.geojsonLayers.toList() ?? const [],
+);
+
+/// Khoá các lớp geojson đang hiện: lựa chọn của người dùng, không có thì `visible` của máy chủ.
+final shownLayersProvider = Provider<Set<String>>((ref) {
+  final prefs = ref.watch(mapPrefsProvider).value ?? const MapPrefs();
+  final layers = ref.watch(geojsonLayersProvider);
+  if (layers.isEmpty) {
+    return {
+      for (final k in defaultVisibleLayers)
+        if (prefs.shows(k, defaultOn: true)) k,
+    };
+  }
+  return {
+    for (final l in layers)
+      if (prefs.shows(l.key, defaultOn: l.visible)) l.key,
+  };
+});
+
 /// Mã lạ đã ghi nhật ký trong phiên này, để mỗi lần tải lại lớp không ghi trùng.
 final _loggedUnknown = <String>{};
 
-/// Điểm sạt lở (`diem-sat-lo`) hoặc điểm ngập (`diem-ngap`), mức nguy cơ đã đổi sang nhãn.
+/// Điểm sạt lở (`diem-sat-lo`), lũ quét (`diem-lu-quet`) hoặc điểm ngập (`diem-ngap`), mức nguy cơ đã đổi sang nhãn.
 final riskPointsProvider = FutureProvider.family<List<RiskPoint>, String>((ref, layer) async {
   final geojson = (await ref.watch(layerGeojsonProvider(layer).future)).data;
   final log = ref.read(errorLogProvider);
@@ -52,8 +78,8 @@ final riskPointsProvider = FutureProvider.family<List<RiskPoint>, String>((ref, 
   );
 });
 
-/// Điểm sạt lở, điểm ngập và khu sơ tán đủ thuộc tính, cho màn Bản đồ và tìm kiếm.
-/// Lớp nào chưa tải được thì bỏ qua lớp đó; cả ba đều lỗi thì báo lỗi.
+/// Điểm sạt lở, lũ quét, điểm ngập và khu sơ tán đủ thuộc tính, cho màn Bản đồ và tìm kiếm.
+/// Lớp nào chưa tải được (hoặc máy chủ chưa có) thì bỏ qua lớp đó; mọi lớp đều lỗi thì báo lỗi.
 final mapPointsProvider = FutureProvider<List<MapPoint>>((ref) async {
   final out = <MapPoint>[];
   Object? error;

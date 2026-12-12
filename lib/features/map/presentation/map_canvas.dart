@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/json.dart';
 import '../data/map_prefs.dart';
 import '../domain/forecast.dart';
+import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import '../domain/risk.dart';
 import 'google_map_canvas.dart';
@@ -48,6 +49,60 @@ class HamletShape {
   }
 }
 
+/// Một đối tượng của lớp vẽ theo kiểu máy chủ ([OverlayLayer]).
+class OverlayFeature {
+  OverlayFeature({required this.props, this.polygons = const [], this.lines = const [], this.points = const []});
+
+  final Json props;
+
+  /// Vùng: mỗi phần tử là các vòng của một đa giác (vòng đầu là vòng ngoài).
+  final List<List<List<LatLon>>> polygons;
+  final List<List<LatLon>> lines;
+  final List<LatLon> points;
+}
+
+/// Lớp đối tượng khác do máy chủ khai báo trong `/api/ban-do/lop` (dân cư, lớp mới thêm sau): app vẽ theo
+/// `style` của máy chủ, chạm vào điểm thì xem các thuộc tính trong `fields`.
+class OverlayLayer {
+  OverlayLayer(this.meta, Json geojson)
+    : features = [for (final f in ((geojson['features'] as List?) ?? const []).whereType<Json>()) ?_feature(f)];
+
+  final MapLayer meta;
+  final List<OverlayFeature> features;
+
+  /// Chấm nhỏ (nhà dân cư) vẽ dưới, không chạm được.
+  bool get dots => meta.style.geometry == 'dot';
+
+  /// Tên của đối tượng: thuộc tính `label_field`, hoặc `ten`; không có thì tên lớp.
+  String titleOf(OverlayFeature f) {
+    final v = f.props[meta.labelField ?? 'ten'];
+    return v is String && v.trim().isNotEmpty ? v.trim() : meta.label;
+  }
+
+  static OverlayFeature? _feature(Json f) {
+    final g = f['geometry'] as Json?;
+    final c = g?['coordinates'];
+    if (c is! List) return null;
+    LatLon pt(Object? p) {
+      final xy = p! as List;
+      return (lat: (xy[1] as num).toDouble(), lon: (xy[0] as num).toDouble());
+    }
+
+    List<LatLon> line(Object? l) => [for (final p in l! as List) pt(p)];
+    List<List<LatLon>> poly(Object? r) => [for (final ring in r! as List) line(ring)];
+    final props = (f['properties'] as Json?) ?? const {};
+    return switch (g!['type']) {
+      'Point' => OverlayFeature(props: props, points: [pt(c)]),
+      'MultiPoint' => OverlayFeature(props: props, points: line(c)),
+      'LineString' => OverlayFeature(props: props, lines: [line(c)]),
+      'MultiLineString' => OverlayFeature(props: props, lines: [for (final l in c) line(l)]),
+      'Polygon' => OverlayFeature(props: props, polygons: [poly(c)]),
+      'MultiPolygon' => OverlayFeature(props: props, polygons: [for (final r in c) poly(r)]),
+      _ => null,
+    };
+  }
+}
+
 /// Lớp lưới đang xem: lưới, giá trị của mốc đang chọn, thang màu của lớp.
 class GridLayer {
   const GridLayer(this.grid, this.values, this.layer);
@@ -66,6 +121,7 @@ class MapScene {
     this.border = const [],
     this.hamlets = const [],
     this.points = const [],
+    this.overlays = const [],
     this.selected,
     this.grid,
     this.user,
@@ -82,6 +138,9 @@ class MapScene {
   final List<List<LatLon>> border;
   final List<HamletShape> hamlets;
   final List<MapPoint> points;
+
+  /// Lớp vẽ theo kiểu máy chủ (dân cư, lớp mới), theo thứ tự của máy chủ.
+  final List<OverlayLayer> overlays;
   final MapPoint? selected;
   final GridLayer? grid;
   final LatLon? user;
@@ -113,6 +172,7 @@ class MapCanvasArgs {
     required this.padding,
     required this.onCreated,
     required this.onTapPoint,
+    required this.onTapFeature,
     required this.onTapMap,
     required this.onCameraIdle,
     this.initialCamera,
@@ -125,6 +185,9 @@ class MapCanvasArgs {
   final MapCamera? initialCamera;
   final ValueChanged<MapCanvasController> onCreated;
   final ValueChanged<MapPoint> onTapPoint;
+
+  /// Chạm vào điểm của một lớp vẽ theo kiểu máy chủ.
+  final void Function(OverlayLayer layer, OverlayFeature feature) onTapFeature;
   final VoidCallback onTapMap;
   final ValueChanged<MapCamera> onCameraIdle;
 }

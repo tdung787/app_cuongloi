@@ -176,6 +176,7 @@ abstract final class AppSize {
   static const skeletonLine = 12.0; // vạch chữ trong khung xương
   static const mapPin = 24.0; // ghim khu sơ tán gần nhất
   static const mapPoint = 16.0; // đường kính chấm điểm nguy cơ (đặc tả: 16, viền trắng 2)
+  static const mapDot = 2.5; // bán kính chấm nhà dân cư (lớp dan-cu) và lớp chấm của máy chủ
   static const mapPointOverview = 8.0; // chấm điểm khi xem cả xã trên bản đồ thu nhỏ
   static const mapPointRing = 2.0; // viền trắng ngoài chấm điểm
   static const mapPointHollow = 3.0; // viền màu của chấm rỗng (mức Thấp)
@@ -246,6 +247,10 @@ abstract final class Pending {
   /// "Thấp" ở thang điểm là chấm rỗng viền #EAB308, ô lưới không vẽ rỗng được (gạch chéo thì nhoè ở ô nhỏ, độ đục 0,7)
   /// nên dùng vàng nhạt để khác "Trung bình" #EAB308.
   static const gridLevelExtra = <String, Color>{'Rất thấp': Color(0xFFDCFCE7), 'Thấp': Color(0xFFFDE68A)};
+
+  /// Hình ghim theo lớp điểm, như web (`style.shape` của config/map.php): sạt lở tròn, lũ quét tam giác, ngập hình
+  /// thoi. Đặc tả cũ ghi điểm ngập hình tam giác "giống web"; web đã đổi tam giác cho lũ quét.
+  static const pointShapes = {'diem-sat-lo': 'circle', 'diem-lu-quet': 'triangle', 'diem-ngap': 'diamond'};
 
   // Quyết định 7: cảnh báo vùng nguy hiểm khi app đang mở (đặc tả mục 19).
   /// Bán kính vùng nguy hiểm quanh điểm sạt lở, điểm ngập, mét.

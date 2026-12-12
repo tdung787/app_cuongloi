@@ -12,24 +12,46 @@ import '../domain/map_point.dart';
 // Hình vẽ dùng chung cho bản đồ Google (ảnh ghim), nền vẽ tay (khi thiếu khoá, trong test), bản đồ thu nhỏ
 // trên Trang chủ, chú giải và kết quả tìm kiếm, để mọi chỗ vẽ điểm giống hệt nhau.
 
-/// Chấm điểm theo đặc tả: sạt lở hình tròn, điểm ngập tam giác; viền trắng ngoài; mức Thấp là chấm rỗng.
-void paintRiskPoint(Canvas canvas, Offset at, double d, String level, {required bool triangle}) {
+/// Hình ghim của điểm thuộc lớp [layer] (`Pending.pointShapes`).
+String pointShapeOf(String layer) => Pending.pointShapes[layer] ?? 'circle';
+
+/// Chấm điểm: hình theo lớp ([shape]: circle, triangle, diamond); viền trắng ngoài; mức Thấp là chấm rỗng.
+void paintRiskPoint(Canvas canvas, Offset at, double d, String level, {required String shape}) {
   final style = Pending.pointRisk[level] ?? Pending.pointRisk['Chưa đánh giá']!;
-  Path shape(double size) {
-    if (!triangle) return Path()..addOval(Rect.fromCircle(center: at, radius: size / 2));
-    final h = size * math.sqrt(3) / 2;
-    return Path()
-      ..moveTo(at.dx, at.dy - h * 2 / 3)
-      ..lineTo(at.dx + size / 2, at.dy + h / 3)
-      ..lineTo(at.dx - size / 2, at.dy + h / 3)
-      ..close();
+  paintShape(canvas, at, d, shape, style.color, hollow: style.hollow);
+}
+
+/// Hình [shape] cỡ [d] tô [color], viền trắng ngoài; [hollow]: ruột trắng.
+void paintShape(Canvas canvas, Offset at, double d, String shape, Color color, {bool hollow = false}) {
+  Path path(double size) {
+    switch (shape) {
+      case 'triangle':
+        final h = size * math.sqrt(3) / 2;
+        return Path()
+          ..moveTo(at.dx, at.dy - h * 2 / 3)
+          ..lineTo(at.dx + size / 2, at.dy + h / 3)
+          ..lineTo(at.dx - size / 2, at.dy + h / 3)
+          ..close();
+      case 'diamond':
+        final r = size / 2 * 1.15; // hình thoi trông nhỏ hơn hình tròn cùng cỡ
+        return Path()
+          ..moveTo(at.dx, at.dy - r)
+          ..lineTo(at.dx + r, at.dy)
+          ..lineTo(at.dx, at.dy + r)
+          ..lineTo(at.dx - r, at.dy)
+          ..close();
+      case 'square':
+        return Path()..addRRect(
+          RRect.fromRectAndRadius(Rect.fromCircle(center: at, radius: size / 2 * 0.9), const Radius.circular(3)),
+        );
+      default:
+        return Path()..addOval(Rect.fromCircle(center: at, radius: size / 2));
+    }
   }
 
-  canvas.drawPath(shape(d + AppSize.mapPointRing * 2), Paint()..color = AppColors.base100);
-  canvas.drawPath(shape(d), Paint()..color = style.color);
-  if (style.hollow) {
-    canvas.drawPath(shape(d - AppSize.mapPointHollow * 2), Paint()..color = AppColors.base100);
-  }
+  canvas.drawPath(path(d + AppSize.mapPointRing * 2), Paint()..color = AppColors.base100);
+  canvas.drawPath(path(d), Paint()..color = color);
+  if (hollow) canvas.drawPath(path(d - AppSize.mapPointHollow * 2), Paint()..color = AppColors.base100);
 }
 
 /// Vòng chọn quanh điểm đang mở chi tiết (ảnh 03).
@@ -208,7 +230,7 @@ class _SymbolPainter extends CustomPainter {
     if (kind == PointKind.shelter) {
       paintShelter(canvas, at, size: d + 2);
     } else {
-      paintRiskPoint(canvas, at, d, level ?? 'Chưa đánh giá', triangle: kind == PointKind.flood);
+      paintRiskPoint(canvas, at, d, level ?? 'Chưa đánh giá', shape: pointShapeOf(kind.layer));
     }
   }
 

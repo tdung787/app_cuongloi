@@ -8,9 +8,9 @@ const riskCodes = {'thap': 'Thấp', 'trung_binh': 'Trung bình', 'cao': 'Cao', 
 /// Nhãn mức nguy cơ theo mã máy chủ; null hay mã lạ là "Chưa đánh giá". Khoá màu nằm ở `Pending.pointRisk`.
 String riskLabel(Object? code) => riskCodes[code] ?? 'Chưa đánh giá';
 
-/// Một điểm sạt lở hoặc điểm ngập trên bản đồ.
+/// Một điểm sạt lở, lũ quét hoặc điểm ngập trên bản đồ.
 class RiskPoint {
-  const RiskPoint({required this.id, required this.lat, required this.lon, required this.level, required this.flood});
+  const RiskPoint({required this.id, required this.lat, required this.lon, required this.level, required this.layer});
 
   final Object? id;
   final double lat;
@@ -19,8 +19,8 @@ class RiskPoint {
   /// Nhãn mức nguy cơ, khoá của `Pending.pointRisk`.
   final String level;
 
-  /// Điểm ngập (vẽ tam giác); không thì điểm sạt lở (vẽ tròn).
-  final bool flood;
+  /// Khoá lớp (`diem-sat-lo`, `diem-lu-quet`, `diem-ngap`): quyết định hình ghim (`Pending.pointShapes`).
+  final String layer;
 }
 
 /// Đọc điểm của lớp [layer]. Mã mức nguy cơ lạ vẫn hiện "Chưa đánh giá" và báo qua [onUnknown] kèm mã và id điểm.
@@ -45,7 +45,7 @@ List<RiskPoint> parseRiskPoints(
         lat: (c[1] as num).toDouble(),
         lon: (c[0] as num).toDouble(),
         level: riskLabel(code),
-        flood: layer == 'diem-ngap',
+        layer: layer,
       ),
     );
   }

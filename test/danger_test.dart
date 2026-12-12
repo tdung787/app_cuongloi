@@ -73,6 +73,24 @@ void main() {
       },
     );
 
+    test('bản tin loại ngap (ngập, lũ quét) tính cả điểm lũ quét mức Cao, Rất cao; bản tin sạt lở thì không', () {
+      for (final code in ['cao', 'rat_cao']) {
+        final flash = riskPoint(p121, code, stt: 5, kind: PointKind.flashFlood);
+        final cap3Flood = assess(north(p121, 120), [flash], [warning(cap: 3, kind: 'ngap')]);
+        expect(cap3Flood.alert, DangerAlert.emergency, reason: code);
+        expect(cap3Flood.near!.point.kind, PointKind.flashFlood);
+        // Bản tin sạt lở không gắn với điểm lũ quét: chỉ hộp báo cấp 3, không màn khẩn.
+        expect(assess(north(p121, 120), [flash], [warning(cap: 3)]).alert, DangerAlert.warning, reason: code);
+      }
+      // Điểm lũ quét mức Trung bình không tạo vùng nguy hiểm.
+      final medium = riskPoint(p121, 'trung_binh', stt: 6, kind: PointKind.flashFlood);
+      expect(assess(north(p121, 120), [medium], [warning(cap: 3, kind: 'ngap')]).alert, DangerAlert.warning);
+      expect(
+        assess(north(p121, 120), [riskPoint(p121, 'cao', kind: PointKind.flashFlood)]).alert,
+        DangerAlert.reminder,
+      );
+    });
+
     test('bản tin không phủ thôn của máy thì không báo; bản tin toàn xã chỉ tính khi máy ở trong xã', () {
       expect(
         assess(

@@ -7,6 +7,7 @@ import 'risk.dart';
 /// Loại điểm trên màn Bản đồ: khoá lớp, tên dùng trong tiêu đề và kết quả tìm kiếm.
 enum PointKind {
   landslide('diem-sat-lo', 'Điểm sạt lở'),
+  flashFlood('diem-lu-quet', 'Điểm lũ quét'),
   flood('diem-ngap', 'Điểm ngập'),
   shelter('khu-so-tan', 'Khu sơ tán');
 
@@ -15,7 +16,7 @@ enum PointKind {
   final String label;
 }
 
-/// Một điểm khảo sát (sạt lở, ngập) hoặc khu sơ tán, giữ đủ thuộc tính cho bảng chi tiết và tìm kiếm.
+/// Một điểm khảo sát (sạt lở, lũ quét, ngập) hoặc khu sơ tán, giữ đủ thuộc tính cho bảng chi tiết và tìm kiếm.
 class MapPoint {
   MapPoint({required this.kind, required this.id, required this.lat, required this.lon, required this.props})
     : stt = (props['stt'] as num?)?.toInt(),

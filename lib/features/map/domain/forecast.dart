@@ -35,6 +35,7 @@ class ForecastLayer {
   ForecastLayer.fromJson(Json j)
     : key = j['khoa']! as String,
       label = j['nhan']! as String,
+      group = j['nhom'] as String? ?? '',
       period = ForecastPeriod.values.byName(j['ky']! as String),
       unit = j['don_vi'] as String? ?? '',
       scale = (j['thang'] as num?)?.toDouble() ?? 1,
@@ -42,6 +43,9 @@ class ForecastLayer {
 
   final String key;
   final String label;
+
+  /// Nhóm của máy chủ: "Thời tiết", "Sạt lở", "Lũ", "Cảnh báo khác"…
+  final String group;
   final ForecastPeriod period;
   final String unit;
 
@@ -183,8 +187,9 @@ class ForecastGrid {
   int get length => corners.length ~/ 8;
 }
 
-/// Chip thiên tai theo thứ tự đặc tả và khoá lớp lưới tương ứng. "Lũ quét lũ ống" chưa có lớp dự báo
-/// trong `/api/ban-do/du-bao` (web chỉ có lớp điểm `diem-lu-quet`, đang trống).
+/// Thiên tai theo thứ tự và tên ngắn của đặc tả, kèm khoá lớp lưới. Chỉ hiện những thiên tai có lớp trong
+/// `/api/ban-do/du-bao` ([hazardChoices]): "Lũ quét lũ ống" (chưa có lớp dự báo, web chỉ có lớp điểm
+/// `diem-lu-quet`) và "Nắng nóng" (máy chủ chưa có lớp) đang ẩn.
 const hazardLayers = <({String label, String? key})>[
   (label: 'Sạt lở', key: 'sat_lo'),
   (label: 'Lũ lụt', key: 'lu'),
@@ -194,6 +199,22 @@ const hazardLayers = <({String label, String? key})>[
   (label: 'Nắng nóng', key: 'nang_nong'),
   (label: 'Hạn hán', key: 'han_han'),
 ];
+
+/// Chip thiên tai trên màn Bản đồ và thẻ "Thiên tai" của bảng lớp: thiên tai có lớp trong `/api/ban-do/du-bao`,
+/// theo thứ tự và tên ngắn ở [hazardLayers]; thiên tai chưa có lớp dự báo thì ẩn. Lớp thiên tai máy chủ thêm sau
+/// (không thuộc nhóm "Thời tiết", không phải lớp của thẻ Đầu vào) đứng cuối, tên của máy chủ.
+List<({String label, String key})> hazardChoices(ForecastIndex? index) {
+  if (index == null) return const [];
+  final known = {
+    for (final l in [...hazardLayers, ...inputLayers]) l.key,
+  };
+  return [
+    for (final h in hazardLayers)
+      if (h.key case final key? when index.layer(key) != null) (label: h.label, key: key),
+    for (final l in index.layers)
+      if (!known.contains(l.key) && l.group != 'Thời tiết') (label: l.label, key: l.key),
+  ];
+}
 
 /// Thẻ "Đầu vào" của bảng lớp.
 const inputLayers = <({String label, String key})>[

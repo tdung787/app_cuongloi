@@ -10,7 +10,9 @@ import '../../../core/widgets/app_tag.dart';
 import '../../../core/widgets/pressable.dart';
 import '../data/forecast_repository.dart';
 import '../data/map_prefs.dart';
+import '../data/map_repository.dart';
 import '../domain/forecast.dart';
+import '../domain/map_index.dart';
 import 'map_sheets.dart';
 
 /// Bảng lớp 3 thẻ (đặc tả mục 2, ảnh 06 và 07): Thiên tai, Nền, Đầu vào.
@@ -64,17 +66,17 @@ class _LayerSheetState extends ConsumerState<LayerSheet> {
                 ),
               )
             else ...[
-              for (final l in _tab == 0 ? hazardLayers : inputLayers)
+              for (final l in _tab == 0 ? hazardChoices(index) : inputLayers)
                 _LayerRow(
                   label: l.label,
                   layer: index.layer(l.key),
                   input: _tab == 2,
-                  selected: l.key != null && l.key == prefs.layer,
+                  selected: l.key == prefs.layer,
                   index: index,
                   viewTime: widget.viewTime,
                   onPressed: () {
                     Navigator.of(context).pop();
-                    widget.onLayer(l.key!);
+                    widget.onLayer(l.key);
                   },
                 ),
               const SizedBox(height: AppSpace.gap),
@@ -176,6 +178,13 @@ class _BaseTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(mapPrefsProvider.notifier);
+    final layers = ref.watch(geojsonLayersProvider);
+    final shown = ref.watch(shownLayersProvider);
+    // Lớp đối tượng theo nhóm của máy chủ, giữ thứ tự xuất hiện.
+    final groups = <String, List<MapLayer>>{};
+    for (final l in layers) {
+      (groups[l.group] ??= []).add(l);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -195,15 +204,25 @@ class _BaseTab extends ConsumerWidget {
             ],
           ],
         ),
-        const SheetGroupTitle('Lớp đối tượng'),
-        for (final (i, f) in FeatureLayer.values.indexed) ...[
-          if (i > 0) const Divider(),
-          AppSwitchRow(
-            label: f.label,
-            value: prefs.shows(f),
-            onChanged: (on) =>
-                notifier.change((p) => p.copyWith(hidden: on ? ({...p.hidden}..remove(f)) : {...p.hidden, f})),
+        if (layers.isEmpty) ...[
+          const SheetGroupTitle('Lớp đối tượng'),
+          Text(
+            'Chưa tải được danh sách lớp. Các lớp đã lưu vẫn hiện trên bản đồ.',
+            style: AppText.bodySm.copyWith(color: AppColors.muted),
           ),
+        ],
+        for (final MapEntry(key: group, value: list) in groups.entries) ...[
+          SheetGroupTitle(group.isEmpty ? 'Lớp khác' : group),
+          for (final (i, l) in list.indexed) ...[
+            if (i > 0) const Divider(),
+            AppSwitchRow(
+              label: l.label,
+              // Lớp chưa có đối tượng: như web, không bật được.
+              description: l.empty ? 'Chưa có dữ liệu' : null,
+              value: shown.contains(l.key),
+              onChanged: l.empty ? null : (on) => notifier.change((p) => p.withLayer(l.key, on)),
+            ),
+          ],
         ],
       ],
     );

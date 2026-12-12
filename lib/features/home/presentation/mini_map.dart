@@ -30,6 +30,7 @@ class MiniMap extends ConsumerWidget {
     final hamlets = ref.watch(layerGeojsonProvider('xom')).value?.data;
     final points = [
       ...?ref.watch(riskPointsProvider('diem-ngap')).value,
+      ...?ref.watch(riskPointsProvider('diem-lu-quet')).value,
       ...?ref.watch(riskPointsProvider('diem-sat-lo')).value,
     ];
     final location = ref.watch(userLocationProvider).value;
@@ -170,7 +171,7 @@ class _MiniMapPainter extends CustomPainter {
     for (final pt in points) {
       final p = project(Offset(pt.lon, pt.lat));
       if (!(Offset.zero & size).inflate(d).contains(p)) continue;
-      paintRiskPoint(canvas, p, d, pt.level, triangle: pt.flood);
+      paintRiskPoint(canvas, p, d, pt.level, shape: pointShapeOf(pt.layer));
     }
     if (me case final me?) paintUser(canvas, project(Offset(me.lon, me.lat)));
     if (nearest case final s?) paintShelter(canvas, project(Offset(s.lon, s.lat)));

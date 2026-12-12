@@ -13,9 +13,11 @@ import 'package:pcttcuongloi/core/widgets/app_chip.dart';
 import 'package:pcttcuongloi/features/map/data/forecast_repository.dart';
 import 'package:pcttcuongloi/features/map/data/map_prefs.dart';
 import 'package:pcttcuongloi/features/map/domain/forecast.dart';
+import 'package:pcttcuongloi/features/map/domain/map_index.dart';
 import 'package:pcttcuongloi/features/map/domain/map_point.dart';
 import 'package:pcttcuongloi/features/map/presentation/layer_sheet.dart';
 import 'package:pcttcuongloi/features/map/presentation/map_canvas.dart';
+import 'package:pcttcuongloi/features/map/presentation/map_symbols.dart';
 import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 import 'package:pcttcuongloi/features/map/presentation/point_sheet.dart';
 import 'package:pcttcuongloi/features/map/presentation/timeline_bar.dart';
@@ -70,24 +72,26 @@ void main() {
 
   group('Màn Bản đồ', () {
     testWidgets(
-      'mở tab: 7 chip, 4 nút nổi có nhãn, vẽ đủ 181 điểm và ranh giới; chưa bật lớp thì không có thanh thời gian',
+      'mở tab: chip thiên tai, 4 nút nổi có nhãn, vẽ đủ điểm và ranh giới; chưa bật lớp thì không có thanh thời gian',
       (tester) async {
         await openMap(tester, TestEnv());
-        for (final h in hazardLayers) {
+        for (final h in hazardChoices(
+          ForecastIndex.fromJson(jsonDecode(File('test/data/du-bao.json').readAsStringSync()) as Map<String, Object?>),
+        )) {
           expect(find.widgetWithText(AppChip, h.label), findsOneWidget);
         }
         for (final label in ['Lớp bản đồ', 'Chú giải', 'Vị trí của tôi', 'Xem toàn xã', 'Tìm kiếm']) {
           expect(find.bySemanticsLabel(label).hitTestable(), findsOneWidget, reason: label);
         }
         final s = scene(tester);
-        expect(s.points, hasLength(131 + 33 + 17));
+        expect(s.points, hasLength(131 + 4 + 33 + 17)); // sạt lở, lũ quét (điểm giả), ngập, khu sơ tán
         expect(s.border, isNotEmpty);
         expect(s.offline, isFalse);
         expect(s.grid, isNull);
         expect(find.byType(TimelineBar), findsNothing);
         // Khu sơ tán vẽ dưới cùng, điểm nguy cơ cao vẽ trên cùng.
         expect(s.points.first.kind, PointKind.shelter);
-        expect(s.points.last.level, 'Cao');
+        expect(s.points.last.level, 'Rất cao');
       },
     );
 
@@ -116,11 +120,35 @@ void main() {
       expect(savedMap(env)['lop'], isNull);
     });
 
-    testWidgets('Lũ quét lũ ống chưa có lớp dự báo: báo, không bật gì', (tester) async {
-      await openMap(tester, TestEnv());
-      await tap(tester, chip('Lũ quét lũ ống'));
-      expect(find.text('Chưa có lớp dự báo lũ quét, lũ ống.'), findsOneWidget);
-      expect(find.byType(TimelineBar), findsNothing);
+    testWidgets('chip thiên tai theo các lớp có trong /api/ban-do/du-bao; thiên tai chưa có lớp thì ẩn chip', (
+      tester,
+    ) async {
+      final index = jsonDecode(File('test/data/du-bao.json').readAsStringSync()) as Map<String, Object?>;
+      final lop = [
+        for (final l in (index['lop']! as List).cast<Map<String, Object?>>())
+          if (l['khoa'] != 'nang_nong') l, // máy chủ thật đã bỏ lớp nắng nóng
+        {
+          ...(index['lop']! as List).cast<Map<String, Object?>>().firstWhere((l) => l['khoa'] == 'lu'),
+          'khoa': 'ngap_ung',
+          'nhan': 'Nguy cơ ngập úng',
+          'nhom': 'Lũ',
+        }, // lớp thiên tai máy chủ thêm sau
+      ];
+      await openMap(
+        tester,
+        TestEnv(
+          api: RecordedApi(
+            overrides: {
+              '/api/ban-do/du-bao': {...index, 'lop': lop},
+            },
+          ),
+        ),
+      );
+      final chips = tester.widgetList<AppChip>(find.byType(AppChip)).map((c) => c.label).toList();
+      expect(chips, ['Sạt lở', 'Lũ lụt', 'Cháy rừng', 'Rét', 'Hạn hán', 'Nguy cơ ngập úng']);
+      expect(chips, isNot(contains('Lũ quét lũ ống')), reason: 'chưa có lớp dự báo lũ quét');
+      expect(chips, isNot(contains('Mưa')), reason: 'lớp thời tiết nằm ở thẻ Đầu vào');
+      expect(hazardChoices(null), isEmpty);
     });
 
     testWidgets('thanh thời gian: mở rộng, chọn giờ, chọn ngày, phát rồi dừng, đổi tốc độ', (tester) async {
@@ -350,7 +378,7 @@ void main() {
       expect(find.text('Lớp bản đồ'), findsOneWidget);
       // Sạt lở 5,57 điểm lúc 14:00 → mức "Trung bình" theo `muc` của lớp.
       expect(find.text('Trung bình'), findsWidgets);
-      expect(find.text('Chưa có dữ liệu'), findsOneWidget); // Lũ quét lũ ống
+      expect(inSheet('Lũ quét lũ ống'), findsNothing, reason: 'chưa có lớp dự báo lũ quét');
       expect(find.textContaining('cập nhật 14:15, 10/12'), findsOneWidget);
       await tap(tester, inSheet('Cháy rừng'));
       expect(find.text('Lớp bản đồ'), findsNothing);
@@ -362,8 +390,9 @@ void main() {
       await tap(tester, inSheet('Nền'));
       await tapLabel(tester, 'Bản đồ vệ tinh');
       expect(scene(tester).base, MapBase.satellite);
+      await tester.ensureVisible(inSheet('Điểm ngập'));
       await tap(tester, inSheet('Điểm ngập'));
-      expect(scene(tester).points, hasLength(131 + 17));
+      expect(scene(tester).points, hasLength(131 + 4 + 17)); // sạt lở, lũ quét (điểm giả), khu sơ tán
       expect(savedMap(env)['nen'], 'satellite');
       expect(savedMap(env)['an'], ['diem-ngap']);
     });
@@ -373,9 +402,13 @@ void main() {
       await tapLabel(tester, 'Chú giải');
       expect(find.textContaining('Nguy cơ sạt lở'), findsNothing); // chưa bật lớp lưới
       expect(find.text('Mức nguy cơ của điểm (theo khảo sát)'), findsOneWidget);
-      for (final level in ['Chưa đánh giá', 'Thấp', 'Trung bình', 'Cao', 'Rất cao', 'Điểm ngập (tam giác)']) {
+      for (final level in ['Chưa đánh giá', 'Thấp', 'Trung bình', 'Cao', 'Rất cao']) {
         expect(find.text(level), findsOneWidget, reason: level);
       }
+      expect(find.text('Điểm sạt lở (tròn)'), findsOneWidget);
+      expect(find.text('Điểm ngập (hình thoi)'), findsOneWidget);
+      // Lớp lũ quét của máy chủ chưa có điểm nào (count 0): không chú giải.
+      expect(find.textContaining('Điểm lũ quét'), findsNothing);
       expect(find.text('Ranh giới xã'), findsOneWidget);
       expect(find.text('Khu sơ tán'), findsOneWidget);
       expect(find.text('Vị trí của bạn'), findsNothing);
@@ -461,7 +494,7 @@ void main() {
       );
       final s = scene(tester);
       expect(s.offline, isTrue);
-      expect(s.points, hasLength(181));
+      expect(s.points, hasLength(185)); // 131 sạt lở, 4 lũ quét (điểm giả), 33 ngập, 17 khu sơ tán
       expect(s.border, isNotEmpty);
       expect(s.grid, isNull);
       expect(find.byType(TimelineBar), findsNothing);
@@ -485,7 +518,7 @@ void main() {
         find.text('Chưa cài khoá Google Maps nên không tải được bản đồ nền. Điểm và ranh giới vẫn xem được.'),
         findsOneWidget,
       );
-      expect(scene(tester).points, hasLength(181));
+      expect(scene(tester).points, hasLength(185));
     });
 
     testWidgets('chưa tải được lớp nào (mất mạng lần đầu): dải báo, Thử lại có mạng thì vẽ', (tester) async {
@@ -649,19 +682,196 @@ void main() {
       const prefs = MapPrefs(
         layer: 'lu',
         base: MapBase.terrain,
-        hidden: {FeatureLayer.floods},
+        layers: {'diem-ngap': false, 'dan-cu': true},
         camera: (lat: 22.3, lon: 106.1, zoom: 13),
       );
       final back = MapPrefs.fromJson(jsonDecode(jsonEncode(prefs.toJson())));
       expect((back.layer, back.base, back.camera), (prefs.layer, prefs.base, prefs.camera));
-      expect(back.hidden, prefs.hidden);
+      expect(back.layers, prefs.layers);
+      // Lớp người dùng chưa đụng tới theo mặc định của máy chủ.
+      expect(back.shows('diem-ngap', defaultOn: true), isFalse);
+      expect(back.shows('dan-cu', defaultOn: false), isTrue);
+      expect(back.shows('diem-lu-quet', defaultOn: true), isTrue);
+      expect(back.shows('lop-moi', defaultOn: false), isFalse);
+      // Bản lưu cũ chỉ có danh sách lớp đã tắt ("an").
+      final old = MapPrefs.fromJson({
+        'an': ['diem-ngap'],
+      });
+      expect(old.layers, {'diem-ngap': false});
       final odd = MapPrefs.fromJson({
         'nen': 'mars',
-        'an': ['khong-co'],
+        'an': [1],
         'xem': ['a'],
       });
       expect((odd.base, odd.camera), (MapBase.road, null));
-      expect(odd.hidden, isEmpty);
+      expect(odd.layers, isEmpty);
+    });
+  });
+
+  group('Lớp đối tượng theo /api/ban-do/lop', () {
+    Map<String, Object?> lop() => jsonDecode(File('test/data/lop.json').readAsStringSync()) as Map<String, Object?>;
+
+    /// Danh sách lớp của máy chủ với [extra] thêm vào cuối và lớp [counts] đổi số đối tượng.
+    Map<String, Object?> lopWith({List<Map<String, Object?>> extra = const [], Map<String, int> counts = const {}}) {
+      final j = lop();
+      return {
+        ...j,
+        'layers': [
+          for (final l in (j['layers']! as List).cast<Map<String, Object?>>())
+            {...l, 'count': ?counts[l['key']] ?? l['count']},
+          ...extra,
+        ],
+      };
+    }
+
+    test('đọc danh sách lớp thật: tên, nhóm, bật mặc định, kiểu vẽ', () {
+      final index = MapIndex.fromJson(lop());
+      final geo = {for (final l in index.geojsonLayers) l.key: l};
+      expect(geo.keys, ['ranh-gioi', 'xom', 'dan-cu', 'diem-sat-lo', 'diem-lu-quet', 'diem-ngap', 'khu-so-tan']);
+      expect(geo['xom']!.label, 'Ranh giới thôn');
+      expect(geo['dan-cu']!.visible, isFalse);
+      expect(geo['diem-lu-quet']!.visible, isTrue);
+      expect(geo['diem-lu-quet']!.empty, isTrue);
+      expect(geo['diem-lu-quet']!.style.shape, 'triangle');
+      expect(geo['dan-cu']!.style.geometry, 'dot');
+      expect(geo['dan-cu']!.style.colorOf(null), const Color(0xFFDB2777));
+      expect(geo['diem-sat-lo']!.style.colorOf({'muc_do_nguy_co': 'cao'}), const Color(0xFFDB2777));
+      expect(geo['diem-sat-lo']!.fields['muc_do_nguy_co'], 'Mức độ nguy cơ');
+      expect(index.layers.where((l) => l.format == 'mvt'), hasLength(7));
+      expect(parseCssColor('rgba(51,65,85,0.06)')!.a, closeTo(0.06, 0.01));
+    });
+
+    testWidgets('thẻ Nền: lớp theo nhóm và tên của máy chủ; Dân cư tắt mặc định, bật thì vẽ chấm và có chú giải', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await openMap(tester, env);
+      expect(scene(tester).overlays, isEmpty, reason: 'dân cư tắt mặc định');
+      await tapLabel(tester, 'Lớp bản đồ');
+      await tap(tester, inSheet('Nền'));
+      for (final t in [
+        'Hành chính',
+        'Điểm nguy cơ',
+        'Ứng phó',
+        'Ranh giới xã',
+        'Ranh giới thôn',
+        'Dân cư',
+        'Điểm nguy cơ sạt lở',
+        'Điểm nguy cơ lũ quét',
+        'Điểm ngập',
+        'Khu sơ tán',
+      ]) {
+        await tester.ensureVisible(inSheet(t));
+        expect(inSheet(t), findsOneWidget, reason: t);
+      }
+      expect(inSheet('Độ dốc'), findsNothing, reason: 'lớp mvt chưa làm');
+      expect(inSheet('Chưa có dữ liệu'), findsOneWidget, reason: 'lũ quét chưa có điểm');
+      await tester.ensureVisible(inSheet('Dân cư'));
+      await tap(tester, inSheet('Dân cư'));
+      expect(savedMap(env)['bat'], ['dan-cu']);
+      Navigator.of(tester.element(find.byType(LayerSheet))).pop();
+      await tester.pumpAndSettle();
+      final dots = scene(tester).overlays.single;
+      expect(dots.meta.key, 'dan-cu');
+      expect(dots.dots, isTrue);
+      expect(dots.features, hasLength(980));
+      await tapLabel(tester, 'Chú giải');
+      expect(find.text('Dân cư'), findsWidgets);
+    });
+
+    testWidgets('máy chủ thêm lớp geojson mới: app tự có trong bảng lớp, vẽ theo kiểu máy chủ, chạm xem thông tin', (
+      tester,
+    ) async {
+      final extra = {
+        'key': 'cot-dien',
+        'label': 'Cột điện hư hỏng',
+        'group': 'Hạ tầng',
+        'format': 'geojson',
+        'visible': true,
+        'version': 'v1',
+        'count': 1,
+        'fields': {'ten': 'Tên', 'tinh_trang': 'Tình trạng'},
+        'label_field': 'ten',
+        'style': {
+          'geometry': 'point',
+          'type': 'category',
+          'field': 'tinh_trang',
+          'shape': 'square',
+          'classes': [
+            {'value': 'nghieng', 'label': 'Nghiêng', 'color': '#ea580c'},
+          ],
+        },
+      };
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/ban-do/lop': lopWith(extra: [extra]),
+            '/api/ban-do/lop/cot-dien.geojson': {
+              'type': 'FeatureCollection',
+              'features': [
+                {
+                  'type': 'Feature',
+                  'geometry': {
+                    'type': 'Point',
+                    'coordinates': [106.17, 22.31],
+                  },
+                  'properties': {'id': 1, 'ten': 'Cột 12 đường liên thôn', 'tinh_trang': 'nghieng'},
+                },
+              ],
+            },
+          },
+        ),
+      );
+      await openMap(tester, env);
+      final layer = scene(tester).overlays.single;
+      expect(layer.meta.label, 'Cột điện hư hỏng');
+      expect(layer.meta.style.colorOf(layer.features.single.props), const Color(0xFFEA580C));
+
+      await canvas(tester).moveTo((lat: 22.31, lon: 106.17), pointZoom);
+      await tester.pumpAndSettle();
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(PaintedMapCanvas)) + canvas(tester).offsetOf((lat: 22.31, lon: 106.17)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Cột 12 đường liên thôn'), findsOneWidget);
+      expect(find.text('Tình trạng'), findsOneWidget);
+      expect(find.text('nghieng'), findsOneWidget);
+      await tapLabel(tester, 'Đóng');
+
+      await tapLabel(tester, 'Lớp bản đồ');
+      await tap(tester, inSheet('Nền'));
+      await tester.ensureVisible(inSheet('Hạ tầng'));
+      expect(inSheet('Hạ tầng'), findsOneWidget);
+      await tester.ensureVisible(inSheet('Cột điện hư hỏng'));
+      await tap(tester, inSheet('Cột điện hư hỏng'));
+      expect(scene(tester).overlays, isEmpty);
+    });
+
+    testWidgets('điểm lũ quét: ghim tam giác, chi tiết điểm, tìm kiếm, chú giải khi lớp có điểm', (tester) async {
+      final env = TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/ban-do/lop': lopWith(counts: {'diem-lu-quet': 4}),
+          },
+        ),
+      );
+      await openMap(tester, env);
+      final flash = scene(tester).points.where((p) => p.kind == PointKind.flashFlood).toList();
+      expect(flash, hasLength(4));
+      expect(pointShapeOf(PointKind.flashFlood.layer), 'triangle');
+      expect(pointShapeOf(PointKind.flood.layer), 'diamond');
+
+      await tapPoint(tester, point(tester, 2, PointKind.flashFlood));
+      expect(find.text('Điểm lũ quét #2'), findsOneWidget);
+      expect(find.text('Mức nguy cơ: Rất cao'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Điểm lũ quét #2'))).pop();
+      await tester.pumpAndSettle();
+
+      final hits = searchMap('điểm giả 3', scene(tester).points);
+      expect(hits.whereType<PointHit>().single.point.title, 'Điểm lũ quét #3');
+
+      await tapLabel(tester, 'Chú giải');
+      expect(find.text('Điểm lũ quét (tam giác)'), findsOneWidget);
     });
   });
 }

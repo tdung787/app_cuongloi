@@ -19,6 +19,7 @@ import '../data/forecast_repository.dart';
 import '../data/map_prefs.dart';
 import '../data/map_repository.dart';
 import '../domain/forecast.dart';
+import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import 'map_sheets.dart';
 import 'layer_sheet.dart';
@@ -165,9 +166,8 @@ class _MapPageState extends ConsumerState<MapPage> {
   Future<void> _focus(MapSearchHit hit) async {
     switch (hit) {
       case PointHit(:final point):
-        final layer = FeatureLayer.of(point.kind);
-        if (!(ref.read(mapPrefsProvider).value?.shows(layer) ?? true)) {
-          await _prefs.change((p) => p.copyWith(hidden: {...p.hidden}..remove(layer)));
+        if (!ref.read(shownLayersProvider).contains(point.kind.layer)) {
+          await _prefs.change((p) => p.withLayer(point.kind.layer, true));
         }
         setState(() => _selected = point); // thu phần bản đồ còn thấy trước khi bay tới
         await _canvas?.moveTo(point.position, pointZoom);
@@ -176,6 +176,16 @@ class _MapPageState extends ConsumerState<MapPage> {
         await _canvas?.moveTo(position, pointZoom);
     }
   }
+
+  /// Điểm của lớp vẽ theo kiểu máy chủ: thẻ thông tin theo `fields` của lớp.
+  void _openFeature(OverlayLayer layer, OverlayFeature feature) => showMapSheet<void>(
+    context,
+    builder: (_) => FeatureSheet(
+      title: layer.titleOf(feature),
+      layerLabel: layer.meta.label,
+      rows: featureRows(feature.props, layer.meta.fields, skip: layer.meta.labelField ?? 'ten'),
+    ),
+  );
 
   Future<void> _locate() async {
     await ref.read(userLocationProvider.notifier).requestAndLocate();
@@ -210,8 +220,16 @@ class _MapPageState extends ConsumerState<MapPage> {
     final mapIndex = ref.watch(mapIndexProvider);
     final forecast = ref.watch(forecastIndexProvider);
     final pointsAsync = ref.watch(mapPointsProvider);
+    final shown = ref.watch(shownLayersProvider);
     final borderLayer = ref.watch(layerGeojsonProvider('ranh-gioi'));
-    final xom = prefs.shows(FeatureLayer.hamlets) ? ref.watch(layerGeojsonProvider('xom')).value?.data : null;
+    final border = shown.contains('ranh-gioi') ? borderLayer.value?.data : null;
+    final xom = shown.contains('xom') ? ref.watch(layerGeojsonProvider('xom')).value?.data : null;
+    // Lớp geojson khác của máy chủ đang bật (dân cư, lớp mới): vẽ theo kiểu máy chủ.
+    final overlayLayers = [
+      for (final l in ref.watch(geojsonLayersProvider))
+        if (!builtInLayers.contains(l.key) && shown.contains(l.key)) l,
+    ];
+    final overlayData = [for (final l in overlayLayers) ref.watch(layerGeojsonProvider(l.key)).value?.data];
     final location = ref.watch(userLocationProvider).value;
     final user = location is LocationFound ? location.position : null;
     final danger = ref.watch(dangerProvider);
@@ -255,8 +273,8 @@ class _MapPageState extends ConsumerState<MapPage> {
         final e = mapIndex.value?.data.extent;
         return e == null || e.length != 4 ? _communeExtent : (west: e[0], south: e[1], east: e[2], north: e[3]);
       }),
-      border: _keep('border', borderLayer.value?.data, () {
-        final g = borderLayer.value?.data;
+      border: _keep('border', border, () {
+        final g = border;
         return [
           for (final f in (g?['features'] as List?) ?? const [])
             ...ringsOf((f as Map)['geometry'] as Map<String, Object?>?),
@@ -270,14 +288,20 @@ class _MapPageState extends ConsumerState<MapPage> {
               HamletShape((f['properties'] as Map?)?['ten'] as String? ?? '', rings),
         ];
       }),
-      points: _keep('points', (pointsAsync.value, prefs.hidden), () {
+      points: _keep('points', (pointsAsync.value, shown), () {
         final order = Pending.pointRisk.keys.toList();
         int rank(MapPoint p) => p.level == null ? -1 : order.indexOf(p.level!);
         // Khu sơ tán vẽ dưới, điểm nguy cơ cao vẽ trên cùng.
         return [
           for (final p in pointsAsync.value ?? const <MapPoint>[])
-            if (prefs.shows(FeatureLayer.of(p.kind))) p,
+            if (shown.contains(p.kind.layer)) p,
         ]..sort((a, b) => rank(a).compareTo(rank(b)));
+      }),
+      overlays: _keep('overlays', Object.hashAll([...overlayLayers, ...overlayData]), () {
+        return [
+          for (final (i, l) in overlayLayers.indexed)
+            if (overlayData[i] case final g?) OverlayLayer(l, g),
+        ];
       }),
       selected: _selected,
       grid: _shownGrid,
@@ -347,6 +371,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                 initialCamera: prefs.camera,
                 onCreated: (c) => _canvas = c,
                 onTapPoint: _openPoint,
+                onTapFeature: _openFeature,
                 onTapMap: () {},
                 onCameraIdle: (c) => _prefs.change((p) => p.copyWith(camera: c)),
               ),
@@ -367,13 +392,13 @@ class _MapPageState extends ConsumerState<MapPage> {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.screen, vertical: AppSpace.xs),
                     child: Row(
                       children: [
-                        for (final (i, h) in hazardLayers.indexed) ...[
+                        for (final (i, h) in hazardChoices(index).indexed) ...[
                           if (i > 0) const SizedBox(width: AppSpace.gap),
                           AppChip(
                             label: h.label,
                             floating: true,
-                            selected: !offline && h.key != null && h.key == prefs.layer,
-                            onPressed: () => _onChip(h.key, index, forecast, offline),
+                            selected: !offline && h.key == prefs.layer,
+                            onPressed: () => _onChip(h.key, index, offline),
                           ),
                         ],
                       ],
@@ -401,7 +426,20 @@ class _MapPageState extends ConsumerState<MapPage> {
                     children: [
                       for (final (i, b) in <(IconData, String, VoidCallback)>[
                         (LucideIcons.layers, 'Lớp bản đồ', () => _openLayers(offline)),
-                        (LucideIcons.list, 'Chú giải', () => _openLegend(layer, prefs, user != null)),
+                        (
+                          LucideIcons.list,
+                          'Chú giải',
+                          () => _openLegend(
+                            layer,
+                            // Lớp chưa có đối tượng (lũ quét hiện nay) không cần chú giải.
+                            {
+                              for (final k in shown)
+                                if (!(mapIndex.value?.data.layer(k)?.empty ?? false)) k,
+                            },
+                            overlayLayers,
+                            user != null,
+                          ),
+                        ),
                         (LucideIcons.locateFixed, 'Vị trí của tôi', _locate),
                         (LucideIcons.fullscreen, 'Xem toàn xã', () => _canvas?.showExtent()),
                       ].indexed) ...[
@@ -449,18 +487,15 @@ class _MapPageState extends ConsumerState<MapPage> {
     );
   }
 
-  void _onChip(String? key, ForecastIndex? index, AsyncValue<Object?> forecast, bool offline) {
+  /// Chip chỉ có khi đã có danh sách lớp dự báo ([hazardChoices]).
+  void _onChip(String key, ForecastIndex? index, bool offline) {
     final message = offline
         ? 'Không có mạng. Lớp dự báo tạm ẩn.'
-        : key == null
-        ? 'Chưa có lớp dự báo lũ quét, lũ ống.'
-        : index == null
-        ? (forecast.hasError ? 'Chưa tải được lớp dự báo. Thử lại sau.' : 'Đang tải lớp dự báo…')
-        : index.gridVersion == null
+        : index?.gridVersion == null
         ? 'Lớp dự báo đang được chuẩn bị.'
         : null;
     if (message != null) return showAppSnackBar(context, message);
-    _toggleLayer(key!);
+    _toggleLayer(key);
   }
 
   void _openLayers(bool offline) => showMapSheet<void>(
@@ -473,10 +508,11 @@ class _MapPageState extends ConsumerState<MapPage> {
     ),
   );
 
-  void _openLegend(ForecastLayer? layer, MapPrefs prefs, bool showsUser) => showMapSheet<void>(
-    context,
-    builder: (_) => LegendSheet(layer: layer, prefs: prefs, showsUser: showsUser),
-  );
+  void _openLegend(ForecastLayer? layer, Set<String> shown, List<MapLayer> overlays, bool showsUser) =>
+      showMapSheet<void>(
+        context,
+        builder: (_) => LegendSheet(layer: layer, shown: shown, overlays: overlays, showsUser: showsUser),
+      );
 }
 
 /// Dải báo nền cap-1-soft nổi dưới dải chip (mất mạng, thiếu khoá, lỗi tải lớp).

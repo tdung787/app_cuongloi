@@ -1,25 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/tokens.dart';
-import '../data/map_prefs.dart';
 import '../domain/forecast.dart';
+import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import 'map_sheets.dart';
 import 'map_symbols.dart';
 
+/// Tên hình ghim trong chú giải.
+const _shapeNames = {'circle': 'tròn', 'triangle': 'tam giác', 'diamond': 'hình thoi', 'square': 'vuông'};
+
 /// Chú giải (mục 11, ảnh 04): mỗi lớp đang bật là một nhóm.
 class LegendSheet extends StatelessWidget {
-  const LegendSheet({super.key, required this.layer, required this.prefs, required this.showsUser});
+  const LegendSheet({
+    super.key,
+    required this.layer,
+    required this.shown,
+    required this.overlays,
+    required this.showsUser,
+  });
 
   /// Lớp lưới đang xem (null khi chưa bật hoặc mất mạng).
   final ForecastLayer? layer;
-  final MapPrefs prefs;
+
+  /// Khoá các lớp geojson đang hiện.
+  final Set<String> shown;
+
+  /// Lớp đang hiện vẽ theo kiểu máy chủ (dân cư, lớp mới).
+  final List<MapLayer> overlays;
   final bool showsUser;
 
   @override
   Widget build(BuildContext context) {
     final l = layer;
-    final points = prefs.shows(FeatureLayer.landslides) || prefs.shows(FeatureLayer.floods);
+    final riskKinds = [
+      for (final k in PointKind.values)
+        if (k != PointKind.shelter && shown.contains(k.layer)) k,
+    ];
+    final points = riskKinds.isNotEmpty;
     return ConstrainedBox(
       // Nửa màn hình, cuộn khi dài hoặc chữ to.
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.62),
@@ -36,17 +54,23 @@ class LegendSheet extends StatelessWidget {
                 const SheetGroupTitle('Mức nguy cơ của điểm (theo khảo sát)'),
                 _Grid([
                   for (final level in Pending.pointRisk.keys)
-                    _Item(PointSymbol(kind: PointKind.landslide, level: level), level),
-                  if (prefs.shows(FeatureLayer.floods))
-                    const _Item(PointSymbol(kind: PointKind.flood, level: 'Trung bình'), 'Điểm ngập (tam giác)'),
+                    _Item(PointSymbol(kind: riskKinds.first, level: level), level),
+                ]),
+                const SheetGroupTitle('Loại điểm'),
+                _Grid([
+                  for (final k in riskKinds)
+                    _Item(
+                      PointSymbol(kind: k, level: 'Trung bình'),
+                      '${k.label} (${_shapeNames[pointShapeOf(k.layer)] ?? pointShapeOf(k.layer)})',
+                    ),
                 ]),
               ],
               const SheetGroupTitle('Đường và vùng'),
               _Grid([
-                const _Item(_Line(AppColors.mapCommuneBorder, 2, 6, 3), 'Ranh giới xã'),
-                if (prefs.shows(FeatureLayer.hamlets))
-                  const _Item(_Line(AppColors.mapHamlet, 1, 2, 2), 'Ranh giới thôn'),
-                if (prefs.shows(FeatureLayer.shelters)) const _Item(PointSymbol(kind: PointKind.shelter), 'Khu sơ tán'),
+                if (shown.contains('ranh-gioi'))
+                  const _Item(_Line(AppColors.mapCommuneBorder, 2, 6, 3), 'Ranh giới xã'),
+                if (shown.contains('xom')) const _Item(_Line(AppColors.mapHamlet, 1, 2, 2), 'Ranh giới thôn'),
+                if (shown.contains('khu-so-tan')) const _Item(PointSymbol(kind: PointKind.shelter), 'Khu sơ tán'),
                 if (showsUser) const _Item(_UserDot(), 'Vị trí của bạn'),
               ]),
               // Vòng nguy hiểm (mục 19), hàng riêng vì nhãn dài; con số và các mức lấy từ Pending.
@@ -57,12 +81,75 @@ class LegendSheet extends StatelessWidget {
                   'Vòng ${Pending.dangerRadius.round()} m quanh điểm nguy cơ ${Pending.dangerLevels.join(', ')}',
                 ),
               ],
+              // Lớp vẽ theo kiểu máy chủ: mỗi nhóm màu một mục; một màu thì một mục mang tên lớp.
+              for (final o in overlays) ...[
+                SheetGroupTitle(o.label),
+                _Grid([
+                  if (o.style.classes.isEmpty)
+                    _Item(_Swatch(o.style.geometry, o.style.colorOf(null), o.style.shape), o.label)
+                  else
+                    for (final c in o.style.classes) _Item(_Swatch(o.style.geometry, c.color, o.style.shape), c.label),
+                ]),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Mẫu của lớp vẽ theo kiểu máy chủ: chấm, ghim, đường hoặc ô vùng.
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.geometry, this.color, this.shape);
+
+  final String geometry;
+  final Color color;
+  final String? shape;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(AppSize.mapPin, AppSize.mapPoint), painter: _SwatchPainter(this));
+}
+
+class _SwatchPainter extends CustomPainter {
+  const _SwatchPainter(this.s);
+  final _Swatch s;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = size.center(Offset.zero);
+    switch (s.geometry) {
+      case 'dot':
+        canvas.drawCircle(at, AppSize.mapDot + 1, Paint()..color = s.color);
+      case 'point':
+        paintShape(canvas, at, AppSize.mapPoint - 4, s.shape ?? 'circle', s.color);
+      case 'line':
+        canvas.drawLine(
+          Offset(0, at.dy),
+          Offset(size.width, at.dy),
+          Paint()
+            ..color = s.color
+            ..strokeWidth = 2,
+        );
+      default:
+        final r = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: at, width: size.width, height: size.height),
+          const Radius.circular(3),
+        );
+        canvas
+          ..drawRRect(r, Paint()..color = s.color.withValues(alpha: 0.6))
+          ..drawRRect(
+            r,
+            Paint()
+              ..color = s.color
+              ..style = PaintingStyle.stroke,
+          );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) => old.s.color != s.color || old.s.geometry != s.geometry;
 }
 
 /// Dải màu theo các mức của lớp lưới, nhãn dưới mỗi ô.

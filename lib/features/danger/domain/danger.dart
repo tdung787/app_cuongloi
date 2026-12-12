@@ -22,10 +22,10 @@ enum DangerAlert {
 }
 
 /// Loại bản tin gắn với địa điểm và các loại điểm cùng loại thiên tai (mục 19; docs/doi-chieu-api.md):
-/// `sat_lo` với điểm sạt lở; `ngap` (ngập, lũ quét) với điểm ngập và điểm sạt lở. `chung` không có.
+/// `sat_lo` với điểm sạt lở; `ngap` (ngập, lũ quét) với điểm ngập, điểm lũ quét và điểm sạt lở. `chung` không có.
 const warningPointKinds = {
   WarningKind.landslide: {PointKind.landslide},
-  WarningKind.flood: {PointKind.flood, PointKind.landslide},
+  WarningKind.flood: {PointKind.flood, PointKind.flashFlood, PointKind.landslide},
 };
 
 /// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); cảnh báo chung (rét, nắng nóng…) chỉ hiện dải.

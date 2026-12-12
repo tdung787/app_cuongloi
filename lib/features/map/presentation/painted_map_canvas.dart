@@ -6,6 +6,7 @@ import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
 import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
+import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import 'map_canvas.dart';
 import 'map_symbols.dart';
@@ -79,7 +80,18 @@ class PaintedMapCanvasState extends State<PaintedMapCanvas> implements MapCanvas
       final d = (_project(p.lon, p.lat) - at).distance;
       if (d <= bestD) (best, bestD) = (p, d);
     }
-    best != null ? widget.args.onTapPoint(best) : widget.args.onTapMap();
+    if (best != null) return widget.args.onTapPoint(best);
+    // Điểm của lớp vẽ theo kiểu máy chủ (chấm dân cư không chạm được).
+    (OverlayLayer, OverlayFeature)? hit;
+    for (final o in _scene.overlays.where((o) => !o.dots)) {
+      for (final f in o.features) {
+        for (final p in f.points) {
+          final d = (_project(p.lon, p.lat) - at).distance;
+          if (d <= bestD) (hit, bestD) = ((o, f), d);
+        }
+      }
+    }
+    hit != null ? widget.args.onTapFeature(hit.$1, hit.$2) : widget.args.onTapMap();
   }
 
   @override
@@ -134,6 +146,8 @@ class _ScenePainter extends CustomPainter {
       paintGrid(canvas, g.grid, g.values, g.layer, project);
       canvas.restore();
     }
+    final view = (Offset.zero & size).inflate(AppSize.mapPin);
+    _paintOverlays(canvas, view);
     for (final h in scene.hamlets) {
       for (final r in h.rings) {
         paintDashed(canvas, _path(r), AppColors.mapHamlet.withValues(alpha: 0.6), 1, 4, 4);
@@ -158,14 +172,13 @@ class _ScenePainter extends CustomPainter {
       }
     }
 
-    final view = (Offset.zero & size).inflate(AppSize.mapPin);
     for (final p in scene.points) {
       final at = project(p.lon, p.lat);
       if (!view.contains(at)) continue;
       if (p.kind == PointKind.shelter) {
         paintShelter(canvas, at);
       } else {
-        paintRiskPoint(canvas, at, AppSize.mapPoint, p.level!, triangle: p.kind == PointKind.flood);
+        paintRiskPoint(canvas, at, AppSize.mapPoint, p.level!, shape: pointShapeOf(p.kind.layer));
       }
     }
     if (scene.selected case final s?) {
@@ -174,10 +187,51 @@ class _ScenePainter extends CustomPainter {
       if (s.kind == PointKind.shelter) {
         paintShelter(canvas, at);
       } else {
-        paintRiskPoint(canvas, at, AppSize.mapPoint, s.level!, triangle: s.kind == PointKind.flood);
+        paintRiskPoint(canvas, at, AppSize.mapPoint, s.level!, shape: pointShapeOf(s.kind.layer));
       }
     }
     if (scene.user case final u?) paintUser(canvas, project(u.lon, u.lat), ring: scene.userLevel?.solid);
+  }
+
+  /// Lớp vẽ theo kiểu máy chủ: vùng, đường, chấm dưới cùng rồi đến ghim.
+  void _paintOverlays(Canvas canvas, Rect view) {
+    for (final o in scene.overlays) {
+      final st = o.meta.style;
+      for (final f in o.features) {
+        final color = st.colorOf(f.props);
+        for (final poly in f.polygons) {
+          final path = Path()..fillType = PathFillType.evenOdd;
+          for (final r in poly) {
+            path.addPolygon([for (final p in r) project(p.lon, p.lat)], true);
+          }
+          if (st.fillOf(f.props) case final fill?) canvas.drawPath(path, Paint()..color = fill);
+          _stroke(canvas, path, color, st);
+        }
+        for (final l in f.lines) {
+          _stroke(canvas, Path()..addPolygon([for (final p in l) project(p.lon, p.lat)], false), color, st);
+        }
+        for (final p in f.points) {
+          final at = project(p.lon, p.lat);
+          if (!view.contains(at)) continue;
+          if (o.dots) {
+            canvas.drawCircle(at, AppSize.mapDot, Paint()..color = color);
+          } else {
+            paintShape(canvas, at, AppSize.mapPoint, st.shape ?? 'circle', color);
+          }
+        }
+      }
+    }
+  }
+
+  void _stroke(Canvas canvas, Path path, Color color, LayerStyle st) {
+    if (st.dashed) return paintDashed(canvas, path, color, st.width, 8, 6);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = st.width,
+    );
   }
 
   @override

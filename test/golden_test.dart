@@ -815,6 +815,24 @@ void main() {
       await tap(tester, find.bySemanticsLabel('Lớp bản đồ').hitTestable());
       await tap(tester, find.text('Nền').hitTestable());
       await shot('ban_do_07_lop_nen');
+      // Cuối thẻ: nhóm Điểm nguy cơ, Ứng phó theo danh sách lớp của máy chủ.
+      await tester.drag(find.text('Hành chính'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await shot('ban_do_07_lop_nen_cuoi');
+    });
+
+    golden('04 chú giải khi bật lớp Dân cư', (tester) async {
+      final env = TestEnv();
+      env.user.values[UserKey.settings] = {
+        'ban_do': {
+          'bat': ['dan-cu'],
+        },
+      };
+      await openMap(tester, env);
+      await tap(tester, find.bySemanticsLabel('Chú giải').hitTestable());
+      await tester.drag(find.text('Đường và vùng'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await shot('ban_do_04_chu_giai_dan_cu');
     });
 
     golden('08 chi tiết điểm toàn màn hình', (tester) async {

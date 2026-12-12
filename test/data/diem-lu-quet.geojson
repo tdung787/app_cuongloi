@@ -1,0 +1,89 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 1,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.15,
+     22.32
+    ]
+   },
+   "properties": {
+    "id": 1,
+    "stt": 1,
+    "ten": null,
+    "vi_tri_mo_ta": "Suối đầu thôn (điểm giả 1)",
+    "muc_do_nguy_co": "cao",
+    "hien_trang": "Lòng suối hẹp, dốc",
+    "ghi_chu": "Điểm giả cho test: lớp diem-lu-quet của máy chủ đang trống (12/12/2026).",
+    "ngoai_ranh_gioi": false
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 2,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.186,
+     22.3
+    ]
+   },
+   "properties": {
+    "id": 2,
+    "stt": 2,
+    "ten": null,
+    "vi_tri_mo_ta": "Suối đầu thôn (điểm giả 2)",
+    "muc_do_nguy_co": "rat_cao",
+    "hien_trang": "Lòng suối hẹp, dốc",
+    "ghi_chu": "Điểm giả cho test: lớp diem-lu-quet của máy chủ đang trống (12/12/2026).",
+    "ngoai_ranh_gioi": false
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 3,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.212,
+     22.279
+    ]
+   },
+   "properties": {
+    "id": 3,
+    "stt": 3,
+    "ten": null,
+    "vi_tri_mo_ta": "Suối đầu thôn (điểm giả 3)",
+    "muc_do_nguy_co": "trung_binh",
+    "hien_trang": "Lòng suối hẹp, dốc",
+    "ghi_chu": "Điểm giả cho test: lớp diem-lu-quet của máy chủ đang trống (12/12/2026).",
+    "ngoai_ranh_gioi": false
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 4,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.16,
+     22.287
+    ]
+   },
+   "properties": {
+    "id": 4,
+    "stt": 4,
+    "ten": null,
+    "vi_tri_mo_ta": "Suối đầu thôn (điểm giả 4)",
+    "muc_do_nguy_co": null,
+    "hien_trang": "Lòng suối hẹp, dốc",
+    "ghi_chu": "Điểm giả cho test: lớp diem-lu-quet của máy chủ đang trống (12/12/2026).",
+    "ngoai_ranh_gioi": false
+   }
+  }
+ ]
+}

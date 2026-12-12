@@ -184,7 +184,7 @@ void main() {
     );
     expect(points.map((p) => p.level), ['Cao', 'Chưa đánh giá', 'Chưa đánh giá']);
     expect(logged, ['Mã mức nguy cơ lạ "cuc_cao" ở điểm id=77 (lớp diem-sat-lo)']);
-    expect(points.any((p) => p.flood), isFalse);
+    expect(points.map((p) => p.layer).toSet(), {'diem-sat-lo'});
   });
 
   test('Khu sơ tán gần nhất theo khoảng cách', () {

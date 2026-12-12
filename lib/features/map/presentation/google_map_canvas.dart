@@ -53,7 +53,10 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
   Set<GroundOverlay> _overlays = const {};
   Set<Circle> _zones = const {};
   Set<Polyline> _zoneLines = const {};
-  Object? _markersFor, _linesFor, _gridFor, _zonesFor;
+  Set<Marker> _extraMarkers = const {};
+  Set<Polygon> _extraPolygons = const {};
+  Set<Polyline> _extraLines = const {};
+  Object? _markersFor, _linesFor, _gridFor, _zonesFor, _extraFor;
 
   MapScene get _scene => widget.args.scene;
 
@@ -83,7 +86,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     _sync();
   }
 
-  static String _riskKey(String level, bool triangle, bool selected) => 'r/$level/$triangle/$selected';
+  static String _riskKey(String level, String shape, bool selected) => 'r/$level/$shape/$selected';
   static String _shelterKey(bool selected) => 's/$selected';
   static String _ringKey(CapLevel cap) => 'u/${cap.name}';
 
@@ -100,12 +103,12 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
 
     final jobs = <Future<void>>[];
     for (final level in Pending.pointRisk.keys) {
-      for (final triangle in [false, true]) {
+      for (final shape in {...Pending.pointShapes.values, 'circle'}) {
         for (final selected in [false, true]) {
           jobs.add(
-            add(_riskKey(level, triangle, selected), _riskBox, (c, at) {
+            add(_riskKey(level, shape, selected), _riskBox, (c, at) {
               if (selected) paintSelection(c, at, AppSize.mapPoint);
-              paintRiskPoint(c, at, AppSize.mapPoint, level, triangle: triangle);
+              paintRiskPoint(c, at, AppSize.mapPoint, level, shape: shape);
             }),
           );
         }
@@ -155,6 +158,10 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       _zonesFor = zonesFor;
       _buildZones(s);
     }
+    if (s.overlays != _extraFor && _dpr > 0) {
+      _extraFor = s.overlays;
+      _buildOverlays(s.overlays);
+    }
     final grid = s.grid;
     final gridFor = (grid?.values, grid?.layer.key);
     if (gridFor != _gridFor) {
@@ -172,7 +179,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     for (final p in s.points) {
       final selected = p.key == s.selected?.key;
       final shelter = p.kind == PointKind.shelter;
-      final icon = _icons[shelter ? _shelterKey(selected) : _riskKey(p.level!, p.kind == PointKind.flood, selected)]!;
+      final icon = _icons[shelter ? _shelterKey(selected) : _riskKey(p.level!, pointShapeOf(p.kind.layer), selected)]!;
       out.add(
         Marker(
           markerId: MarkerId(p.key),
@@ -295,6 +302,81 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     };
   }
 
+  /// Lớp vẽ theo kiểu máy chủ: vùng thành Polygon, đường thành Polyline, điểm và chấm thành ghim ảnh dựng một lần
+  /// cho mỗi (hình, màu). Chấm dân cư không chạm được.
+  Future<void> _buildOverlays(List<OverlayLayer> overlays) async {
+    final markers = <Marker>{}, polygons = <Polygon>{}, lines = <Polyline>{};
+    List<LatLng> pts(List<LatLon> r) => [for (final p in r) LatLng(p.lat, p.lon)];
+    for (final o in overlays) {
+      final st = o.meta.style;
+      for (final (i, f) in o.features.indexed) {
+        final color = st.colorOf(f.props);
+        final id = '${o.meta.key}/$i';
+        for (final (j, poly) in f.polygons.indexed) {
+          polygons.add(
+            Polygon(
+              polygonId: PolygonId('$id/$j'),
+              points: pts(poly.first),
+              holes: [for (final h in poly.skip(1)) pts(h)],
+              strokeColor: color,
+              strokeWidth: st.width.round().clamp(1, 6),
+              fillColor: st.fillOf(f.props) ?? Colors.transparent,
+              zIndex: 0,
+            ),
+          );
+        }
+        for (final (j, l) in f.lines.indexed) {
+          lines.add(
+            Polyline(
+              polylineId: PolylineId('$id/$j'),
+              points: pts(l),
+              color: color,
+              width: st.width.round().clamp(1, 6),
+              patterns: st.dashed ? [PatternItem.dash(12), PatternItem.gap(8)] : const [],
+              zIndex: 1,
+            ),
+          );
+        }
+        if (f.points.isEmpty) continue;
+        final icon = await _shapeIcon(o.dots ? 'dot' : (st.shape ?? 'circle'), color);
+        for (final (j, p) in f.points.indexed) {
+          markers.add(
+            Marker(
+              markerId: MarkerId('$id/$j'),
+              position: LatLng(p.lat, p.lon),
+              icon: icon,
+              anchor: const Offset(0.5, 0.5),
+              consumeTapEvents: true,
+              infoWindow: o.dots ? InfoWindow.noText : InfoWindow(title: o.titleOf(f)),
+              zIndexInt: o.dots ? 0 : 2,
+              onTap: o.dots ? null : () => widget.args.onTapFeature(o, f),
+            ),
+          );
+        }
+      }
+    }
+    if (!mounted || _extraFor != overlays) return;
+    setState(() {
+      _extraMarkers = markers;
+      _extraPolygons = polygons;
+      _extraLines = lines;
+    });
+  }
+
+  Future<BitmapDescriptor> _shapeIcon(String shape, Color color) async {
+    final key = 'o/$shape/${color.toARGB32()}';
+    if (_icons[key] case final icon?) return icon;
+    final dot = shape == 'dot';
+    final box = dot ? const Size.square(AppSize.mapDot * 2 + 2) : _riskBox;
+    final bytes = await renderPng(box, _dpr, (c) {
+      final at = box.center(Offset.zero);
+      dot
+          ? c.drawCircle(at, AppSize.mapDot, Paint()..color = color)
+          : paintShape(c, at, AppSize.mapPoint, shape, color);
+    });
+    return _icons[key] = BytesMapBitmap(bytes, imagePixelRatio: _dpr);
+  }
+
   /// Lớp lưới thành một ảnh phủ duy nhất thay cho 11 nghìn đa giác: Google Maps vẽ một ảnh nhẹ hơn nhiều
   /// trên máy 2 GB. Ảnh cạnh dài 640 điểm ảnh, mỗi ô khoảng 4 điểm ảnh.
   Future<void> _renderGrid(GridLayer g, Object gridFor) async {
@@ -377,8 +459,9 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
             },
       style: s.base == MapBase.road ? _lightStyle : null,
       padding: widget.args.padding,
-      markers: {..._markers, ?_userRing(s)},
-      polylines: {..._lines, ..._zoneLines},
+      markers: {..._extraMarkers, ..._markers, ?_userRing(s)},
+      polygons: _extraPolygons,
+      polylines: {..._extraLines, ..._lines, ..._zoneLines},
       circles: _zones,
       groundOverlays: _overlays,
       myLocationEnabled: s.user != null,

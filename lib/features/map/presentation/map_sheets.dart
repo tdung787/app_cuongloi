@@ -71,3 +71,47 @@ class SheetGroupTitle extends StatelessWidget {
     ),
   );
 }
+
+/// Thông tin một đối tượng của lớp máy chủ khai báo mà app chưa có màn riêng: tên, rồi từng thuộc tính theo nhãn
+/// trong `fields` của `/api/ban-do/lop` (bỏ ô trống).
+class FeatureSheet extends StatelessWidget {
+  const FeatureSheet({super.key, required this.title, required this.layerLabel, required this.rows});
+
+  final String title;
+  final String layerLabel;
+  final List<(String label, String value)> rows;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.62),
+    child: SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpace.screen, 0, AppSpace.screen, AppSpace.screen),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SheetHeader(title, subtitle: layerLabel),
+            if (rows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.cardGap),
+                child: Text('Chưa có thông tin chi tiết.', style: AppText.body.copyWith(color: AppColors.muted)),
+              ),
+            for (final (label, value) in rows) ...[
+              const SizedBox(height: AppSpace.cardGap),
+              Text(label, style: AppText.bodySm.copyWith(color: AppColors.muted)),
+              Text(value, style: AppText.body),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Các dòng của [FeatureSheet] từ thuộc tính [props] và nhãn [fields]; bỏ ô trống và ô đã làm tên.
+List<(String, String)> featureRows(Map<String, Object?> props, Map<String, String> fields, {String? skip}) => [
+  for (final MapEntry(key: k, value: label) in fields.entries)
+    if (k != skip && props[k] != null && props[k].toString().trim().isNotEmpty)
+      (label, props[k] is bool ? (props[k]! as bool ? 'Có' : 'Không') : props[k].toString().trim()),
+];
