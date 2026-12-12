@@ -388,7 +388,7 @@ void main() {
       expect(find.byType(WarningAlertDialog), findsNothing);
       expect(env.alarm.starts, isEmpty);
       // Dải cảnh báo trên Trang chủ: bản tin chung lấy tiêu đề làm tên.
-      expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
+      expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi'), findsOneWidget);
     });
 
     Future<List<Object?>> mockLauncher(WidgetTester tester) async {

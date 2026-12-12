@@ -22,8 +22,8 @@ void main() {
     phone(tester);
     await pumpApp(tester, TestEnv());
     // Bản tin chung (rét hại) lấy tiêu đề làm tên; thứ tự của máy chủ, không sắp xếp lại.
-    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
-    expect(find.text('Cấp 2 - Nguy cơ cao · phát 11:30'), findsOneWidget);
+    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi'), findsOneWidget);
+    expect(find.text('Cấp 2 - Nguy cơ cao · Toàn xã · phát 11:30'), findsOneWidget);
     expect(find.text('+1 bản tin khác'), findsOneWidget); // bản chưa tới giờ hiệu lực không tính
     expect(find.text('Tình hình hôm nay'), findsOneWidget);
     expect(find.text('Cập nhật 14:00'), findsOneWidget); // danh_gia_luc, nằm dòng dưới tiêu đề
@@ -35,7 +35,9 @@ void main() {
     expect(find.text('12 điểm · 2 thôn'), findsOneWidget);
   });
 
-  testWidgets('Dải cảnh báo: tiêu đề tối đa 2 dòng cắt bằng "…"; có ten_ngan thì dùng ten_ngan', (tester) async {
+  testWidgets('Dải cảnh báo: tiêu đề tối đa 2 dòng cắt bằng "…", khu vực luôn đủ ở dòng cấp; có ten_ngan thì dùng', (
+    tester,
+  ) async {
     phone(tester);
     final home = await RecordedApi().get('/api/trang-chu') as Map<String, Object?>;
     final first = (home['canh_bao']! as List).first! as Map<String, Object?>;
@@ -65,9 +67,11 @@ void main() {
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: tester.getSize(find.byWidget(title)).width);
     expect(painter.didExceedMaxLines, isTrue, reason: 'tiêu đề này dài hơn 2 dòng nên bị cắt');
+    // Khu vực nằm ở dòng cấp, không bị cắt theo tiêu đề.
+    expect(find.text('Cấp 2 - Nguy cơ cao · Toàn xã · phát 11:30'), findsOneWidget);
 
     await pumpWith({...first, 'tieu_de': long, 'ten_ngan': 'Rét hại'});
-    expect(find.text('Rét hại · Toàn xã'), findsOneWidget);
+    expect(find.text('Rét hại'), findsOneWidget);
     expect(find.bySemanticsLabel('Xem bản tin Rét hại'), findsOneWidget);
   });
 
@@ -124,7 +128,7 @@ void main() {
       ..now = testNow;
     await pumpApp(tester, env, key: UniqueKey()); // mở lại app
     expect(find.text('Không có mạng. Đang xem dữ liệu lúc 13:07, 10/12.'), findsOneWidget);
-    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi · Toàn xã'), findsOneWidget);
+    expect(find.text('Cảnh báo rét hại trên địa bàn xã Cường Lợi'), findsOneWidget);
   });
 
   testWidgets('Khu sơ tán gần nhất: chưa có quyền thì có nút, bấm thì xin quyền rồi hiện khu gần nhất', (tester) async {

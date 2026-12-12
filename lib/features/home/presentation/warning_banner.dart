@@ -7,7 +7,6 @@ import '../../../core/widgets/app_button.dart';
 import '../../warnings/domain/warning.dart';
 import '../../weather/presentation/weather_widgets.dart';
 
-/// "Toàn xã" hoặc danh sách xóm.
 /// Dải cảnh báo đầu Trang chủ: màu theo cấp cao nhất, có nhiều bản tin thì ghi "+N bản tin khác".
 class WarningBanner extends StatelessWidget {
   const WarningBanner({super.key, required this.warnings, required this.onView});
@@ -26,12 +25,13 @@ class WarningBanner extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${w.shortType} · ${w.areaText}',
+          w.shortType,
           style: AppText.h3.copyWith(color: ink),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        Text('${cap.label} · phát ${hhmm(w.issuedAt)}', style: AppText.bodySm.copyWith(color: ink)),
+        // Khu vực nằm ở dòng cấp để luôn hiện đủ khi tiêu đề bị cắt.
+        Text('${cap.label} · ${w.areaText} · phát ${hhmm(w.issuedAt)}', style: AppText.bodySm.copyWith(color: ink)),
         if (more > 0)
           Text(
             '+$more bản tin khác',
