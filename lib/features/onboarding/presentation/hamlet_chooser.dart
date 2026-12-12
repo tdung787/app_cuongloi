@@ -73,8 +73,10 @@ class _HamletChooserState extends ConsumerState<HamletChooser> {
     final name = position == null || areas == null ? null : hamletNameAt(areas, position);
     setState(() {
       _locating = false;
-      if (hamlets.any((h) => h.name == name)) {
-        _selected = name;
+      // Tên trong xom.geojson và trong danh mục so theo sameHamlet; chọn đúng tên của danh mục.
+      final match = name == null ? null : hamlets.where((h) => sameHamlet(h.name, name)).firstOrNull;
+      if (match != null) {
+        _selected = match.name;
         return;
       }
       _notice = switch (access) {

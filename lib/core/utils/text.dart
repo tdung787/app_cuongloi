@@ -26,3 +26,15 @@ String foldVi(String s) {
 
 /// Tên khu vực bỏ phần toạ độ máy chủ gắn ở cuối: "Khu vực 4 (22.296, 106.146)" → "Khu vực 4".
 String areaName(String name) => name.replaceFirst(RegExp(r'\s*\([^()]*\)\s*$'), '');
+
+/// Khoá so tên thôn ở mọi chỗ (danh mục, xom.geojson, điểm thời tiết, khu_vuc của bản tin): bỏ "(…)" ở cuối,
+/// bỏ tiền tố "Thôn " hoặc "Xóm " (giữ "Bản"), gộp khoảng trắng, chữ thường. "Thôn  Bản Cằm (22.28, 106.15)" → "bản cằm".
+String hamletKey(String name) =>
+    areaName(name)
+        .trim()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceFirst(RegExp(r'^(thôn|xóm) ', caseSensitive: false), '')
+        .toLowerCase();
+
+/// Hai tên chỉ cùng một thôn (theo [hamletKey]).
+bool sameHamlet(String a, String b) => hamletKey(a) == hamletKey(b);

@@ -265,6 +265,8 @@ Ví dụ: `/ban-do/do-duong?origin[lat]=22.32&origin[lng]=106.17&destination[lat
 Phía app ghi lại, sau khi chạy bản thật trên máy ảo ngày 12/12/2026. Lúc 15:20 bản tin đang hiệu lực đã trả `khu_vuc` rỗng (toàn xã), nên chưa kiểm được tên khu vực sau khi sửa.
 
 - **`khu_vuc` của `/canh-bao` (và `canh_bao` của `/trang-chu`) trả tên kèm toạ độ**, ví dụ `"Khu vực 4 (22.296, 106.146)"`. Cần trả đúng tên khu vực, không kèm toạ độ, và viết giống hệt `ten` của `/ban-do/thoi-tiet-diem`, vì app ghép bản tin với khu vực của người dùng theo tên này. Trong lúc chờ, app tự bỏ phần `(…)` ở cuối tên. Lúc 15:22, `/ban-do/thoi-tiet-diem` đã đổi sang tên thôn ("Thôn Bản Cằm"…), không còn "Khu vực 1–6": `khu_vuc` của bản tin cũng phải dùng đúng các tên này.
+- **Một thôn chỉ có một tên, viết y hệt ở mọi nơi:** `thon` của `/danh-muc`, `ten` của `xom.geojson`, `ten` của điểm thời tiết (`/thoi-tiet`, `/ban-do/thoi-tiet-diem`) và `khu_vuc` của bản tin. Hiện (15:47 ngày 12/12/2026) danh mục và xom.geojson ghi "Bản Cằm", điểm thời tiết ghi "Thôn Bản Cằm". Trong lúc chờ, app so tên sau khi bỏ "(…)" ở cuối, bỏ tiền tố "Thôn "/"Xóm ", gộp khoảng trắng và không phân biệt hoa thường. Cách này không gỡ được các khác biệt khác như sai chính tả hay khác dấu.
+- **Nên có id thôn dùng chung** cho cả bốn chỗ trên, để app so theo id thay vì theo tên. Hiện id không dùng chung được: xom.geojson có `id` 16–24, điểm của `/thoi-tiet` có `id` 15–23 (lệch nhau, ví dụ Bản Cằm là 19 ở xom.geojson và 18 ở `/thoi-tiet`), `/ban-do/thoi-tiet-diem` và `/danh-muc` không có id.
 - **Xoá dữ liệu thử trước khi phát hành app:**
   - bản tin cảnh báo "THỬ NGHIỆM – không phải cảnh báo thật";
   - các tin có tiêu đề bắt đầu bằng "[MẪU]".

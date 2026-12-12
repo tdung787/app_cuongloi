@@ -217,8 +217,8 @@ void main() {
     golden('10 Bản tin đang hiệu lực, khu vực của bạn', (tester) async {
       phone(tester, dpr: 1);
       final env = TestEnv();
-      // Khuổi Củng: điểm đo gần tâm xóm nhất là Khu vực 5, có trong bản tin mưa lớn (Khu vực 4, 5, 6).
-      await env.user.write(UserKey.hamlet, '[MẪU] Xóm Mẫu Khuổi Củng');
+      // Thôn Nà Tâng có trong bản tin mưa lớn (Thôn Bản Cằm, Nà Tâng, Nà Chè).
+      await env.user.write(UserKey.hamlet, 'Nà Tâng');
       await pumpApp(tester, env);
       await openTab(tester, 'Tin');
       await tapWarning(tester, 11);
@@ -362,7 +362,7 @@ void main() {
       final env = TestEnv();
       env.user.values[UserKey.draft] = ReportForm(
         key: 'k-14',
-        hamletName: '[MẪU] Xóm Mẫu Nà Pài',
+        hamletName: 'Bản Cằm',
         position: (lat: nearKv2.lat, lon: nearKv2.lon, accuracy: 12),
         locatedAt: DateTime(2026, 12, 10, 16, 48),
         text: 'Cây đổ',
@@ -433,7 +433,7 @@ void main() {
           sentAt: DateTime(2026, 12, 5, 9, 12),
           type: const CodeName('cay-do-dien-dut', 'Cây đổ điện đứt'),
           text: 'Cây keo đổ chắn ngang đường liên xóm, kéo đứt dây điện hạ thế. Đã báo trưởng xóm.',
-          place: 'Khu vực 2 · đường liên xóm, gần cầu tràn',
+          place: 'Thôn Vũ Loan · đường liên xóm, gần cầu tràn',
           thumbs: ['k/anh0_t.jpg', 'k/anh1_t.jpg'],
         ).toJson(),
       ];
@@ -517,7 +517,7 @@ void main() {
       }
     }
 
-    TestEnv withHamlet() => TestEnv()..user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Nà Pài';
+    TestEnv withHamlet() => TestEnv()..user.values[UserKey.hamlet] = 'Bản Cằm';
 
     golden('20 Thêm', (tester) async {
       phone(tester, dpr: 1);
@@ -532,7 +532,7 @@ void main() {
           },
         ),
       );
-      env.user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Nà Pài';
+      env.user.values[UserKey.hamlet] = 'Bản Cằm';
       env.api.postError = const ApiException(ApiErrorKind.offline); // phản ánh chờ gửi vẫn chờ
       env.user.values[UserKey.outbox] = [
         ReportForm(
@@ -551,14 +551,14 @@ void main() {
       phone(tester, dpr: 1);
       final env = TestEnv()..firstRun = true;
       await pumpApp(tester, env);
-      await tester.tap(find.text('[MẪU] Xóm Mẫu Nà Pài'));
+      await tester.tap(find.text('Bản Cằm'));
       await tester.pumpAndSettle();
       await shot('onboarding_21_chon_thon');
     });
 
     golden('22 lần mở đầu, ở ngoài xã', (tester) async {
       phone(tester, dpr: 1);
-      final env = TestEnv(location: FakeLocation(position: nearKv2))..firstRun = true;
+      final env = TestEnv(location: FakeLocation(position: outsideCommune))..firstRun = true;
       await pumpApp(tester, env);
       await tester.tap(find.text('Dùng vị trí của tôi'));
       await tester.pumpAndSettle();
@@ -607,7 +607,7 @@ void main() {
       env.api.serverNow = env.now;
       await pumpApp(tester, env);
       await goTo(tester, '/them/tro-ly');
-      await tester.tap(find.text('Đêm nay ở [MẪU] Xóm Mẫu Nà Pài có rét hại không?'));
+      await tester.tap(find.text('Đêm nay ở Bản Cằm có rét hại không?'));
       await tester.pumpAndSettle();
       env
         ..now = DateTime(2026, 12, 8, 16, 54)

@@ -18,8 +18,8 @@ import 'support/review_kit.dart';
 
 const _anh = String.fromEnvironment('ANH', defaultValue: 'sau');
 
-/// Giữa xóm mẫu Nà Pài. Không làm nóng GPS bằng Google Maps: để thấy app tự lấy được vị trí.
-const _naPai = '106.1799 22.32017';
+/// Giữa xóm Bản Cằm. Không làm nóng GPS bằng Google Maps: để thấy app tự lấy được vị trí.
+const _naPai = '106.1594 22.28569'; // trong xóm Bản Cằm (chỗ điểm thời tiết "Thôn Bản Cằm")
 
 Finder field(String label) => find.descendant(
   of: find.byWidgetPredicate((w) => w is AppTextField && w.label == label),
@@ -47,7 +47,7 @@ void main() {
     // ---------- Lỗi 3: thôn chọn ở lần mở đầu là điểm thời tiết ngay ----------
     await r.step('3_lan_dau', () async {
       if (!await r.waitFor(find.text('Chọn thôn của bạn'))) throw StateError('không mở màn chọn thôn');
-      await r.tapText('[MẪU] Xóm Mẫu Nà Pài');
+      await r.tapText('Bản Cằm');
       await r.tapText('Tiếp tục', wait: 4000);
       if (Review.found(find.text('Để sau'))) await r.tapText('Để sau', wait: 3000);
       if (Review.found(find.text('Bỏ qua'))) await r.tapText('Bỏ qua', wait: 3000);

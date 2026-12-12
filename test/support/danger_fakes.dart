@@ -14,8 +14,9 @@ LatLon north(LatLon p, double meters) => (lat: p.lat + meters / _mPerDeg, lon: p
 MapPoint riskPoint(LatLon at, String code, {PointKind kind = PointKind.landslide, int stt = 1}) =>
     MapPoint(kind: kind, id: stt, lat: at.lat, lon: at.lon, props: {'muc_do_nguy_co': code, 'stt': stt});
 
-/// Khu vực của vị trí [me] khi chưa có `khu_vuc_cua_thon`: điểm đo gần nhất (test/data/thoi_tiet_diem.json).
-const myArea = 'Khu vực 2';
+/// Thôn của vị trí [me]: xóm chứa vị trí theo ranh giới thật (test/data/xom.geojson là "Vũ Loan"). Bản tin ghi như
+/// tên điểm thời tiết ("Thôn Vũ Loan"); app so theo sameHamlet.
+const myArea = 'Thôn Vũ Loan';
 
 /// Bản tin dạng máy chủ (`/api/canh-bao`). [kind]: `sat_lo`, `ngap` hoặc `chung`. [areas] rỗng là toàn xã.
 Json warningJson({
@@ -56,29 +57,6 @@ Warning warning({
 const p121 = (lat: 22.331415, lon: 106.141712);
 final me = north(p121, 150);
 
-/// Lớp xóm thay cho dữ liệu mẫu: một vùng (id 2) chứa cả điểm #121 và vị trí máy.
-final xomAroundMe = {
-  'type': 'FeatureCollection',
-  'features': [
-    {
-      'type': 'Feature',
-      'properties': {'id': 2, 'ten': 'Xóm 2'},
-      'geometry': {
-        'type': 'Polygon',
-        'coordinates': [
-          [
-            [106.13, 22.32],
-            [106.15, 22.32],
-            [106.15, 22.34],
-            [106.13, 22.34],
-            [106.13, 22.32],
-          ],
-        ],
-      },
-    },
-  ],
-};
-
 TestEnv dangerEnv({Map<String, Object?> overrides = const {}, LatLon? at}) => TestEnv(
   api: RecordedApi(overrides: overrides),
   location: FakeLocation(state: LocationAccess.granted, position: at ?? me),
@@ -86,7 +64,6 @@ TestEnv dangerEnv({Map<String, Object?> overrides = const {}, LatLon? at}) => Te
 
 /// Bản tin cấp 3 sạt lở đang hiệu lực ở khu vực của máy (gần điểm #121): bật màn khẩn.
 Map<String, Object?> level3() => {
-  '/api/ban-do/lop/xom.geojson': xomAroundMe,
   '/api/canh-bao': {
     'items': [warningJson(id: 30, cap: 3)],
   },
@@ -94,7 +71,6 @@ Map<String, Object?> level3() => {
 
 /// Ở khu vực của máy: bản tin cấp 2 sạt lở (id 31, bật hộp báo) và bản tin cấp 2 chung toàn xã (id 32, chỉ hiện dải).
 Map<String, Object?> level2() => {
-  '/api/ban-do/lop/xom.geojson': xomAroundMe,
   '/api/canh-bao': {
     'items': [warningJson(id: 31), warningJson(id: 32, kind: 'chung', areas: const [])],
   },

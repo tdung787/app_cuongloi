@@ -19,9 +19,9 @@ import 'support/review_kit.dart';
 
 const _pkg = 'vn.edu.girc.pcttcuongloi.demo';
 
-/// Ngoài xã (TP Thái Nguyên), giữa xóm mẫu Nà Pài, cách điểm sạt lở #121 (Cao) 150 m về phía bắc.
+/// _outside: ngoài xã (TP Thái Nguyên); _naPai: trong xóm Bản Cằm; _near121: cách điểm sạt lở #121 (Cao) 150 m về phía bắc.
 const _outside = '105.8442 21.5928';
-const _naPai = '106.1799 22.32017';
+const _naPai = '106.1594 22.28569'; // trong xóm Bản Cằm (chỗ điểm thời tiết "Thôn Bản Cằm")
 const _near121 = '106.141712 22.332764';
 
 Finder field(String label) => find.descendant(
@@ -81,7 +81,7 @@ void main() {
       await r.shot('08_lan_dau_tu_chon_thon');
       final next = find.widgetWithText(AppButton, 'Tiếp tục');
       if (tester.widget<AppButton>(next).onPressed == null) {
-        await r.tapText('[MẪU] Xóm Mẫu Nà Pài'); // không tự chọn được: chọn tay để đi tiếp
+        await r.tapText('Bản Cằm'); // không tự chọn được: chọn tay để đi tiếp
         throw StateError('không tự chọn thôn theo vị trí, đã chọn tay');
       }
     });
@@ -141,7 +141,7 @@ void main() {
       await r.tab('Thời tiết');
       await r.settle(4000);
       await r.shot('03_thoi_tiet');
-      await r.tapText('Khu vực 4');
+      await r.tapText('Thôn Bản Cằm');
       await r.settle(3000);
       await r.shot('03_thoi_tiet_khu_vuc_4');
       await r.scrollTo(find.text('48 giờ'));

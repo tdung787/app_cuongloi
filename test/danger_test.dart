@@ -79,7 +79,7 @@ void main() {
           me,
           [cao],
           [
-            warning(areas: ['Khu vực 3']),
+            warning(areas: ['Thôn Bản Pìn']),
           ],
         ).alert,
         DangerAlert.reminder,
@@ -125,7 +125,7 @@ void main() {
     });
   });
 
-  group('Khu vực của vị trí (tên điểm đo, mục 3.1 của docs/doi-chieu-api.md)', () {
+  group('Thôn của vị trí, so tên thôn', () {
     Json polygon(String name, double w, double s, double e, double n) => {
       'properties': {'ten': name},
       'geometry': {
@@ -142,41 +142,70 @@ void main() {
       },
     };
     final hamlets = {
-      'features': [polygon('Xóm A', 106.13, 22.32, 106.15, 22.34), polygon('Xóm B', 106.17, 22.28, 106.19, 22.30)],
+      'features': [polygon('Nà A', 106.13, 22.32, 106.15, 22.34), polygon('Bản B', 106.17, 22.28, 106.19, 22.30)],
+    };
+    final noBoundaries = {
+      'features': [
+        {
+          'properties': {'ten': 'Nà A'},
+          'geometry': null,
+        },
+      ],
     };
     final border = {
       'features': [polygon('Cường Lợi', 106.10, 22.25, 106.25, 22.40)],
     };
     const points = <AreaPoint>[
-      (name: 'Khu vực 2', lat: 22.33178, lon: 106.14581),
-      (name: 'Khu vực 5', lat: 22.29538, lon: 106.18434),
+      (name: 'Thôn Bản B', lat: 22.33178, lon: 106.14581), // gần [me] nhất, nhưng [me] nằm trong Nà A
+      (name: 'Thôn Nà A', lat: 22.29538, lon: 106.18434),
     ];
 
-    test('có khu_vuc_cua_thon: xóm chứa vị trí theo tên rồi tra khu vực; ngoài mọi xóm là ngoài xã', () {
-      const map = {'Xóm A': 'Khu vực 5', 'Xóm B': 'Khu vực 2'};
-      expect(areaAt(me, areaOfHamlet: map, hamlets: hamlets, border: border, points: points), 'Khu vực 5');
-      expect(
-        areaAt((lat: 22.26, lon: 106.11), areaOfHamlet: map, hamlets: hamlets, border: border, points: points),
-        isNull,
-      );
-      expect(areaOfHamletName('Xóm B', areaOfHamlet: map, hamlets: hamlets, points: points), 'Khu vực 2');
+    test(
+      'chuẩn hoá tên thôn: bỏ "(…)", bỏ "Thôn "/"Xóm " (giữ "Bản"), gộp khoảng trắng, không phân biệt hoa thường',
+      () {
+        expect(hamletKey('Thôn Bản Cằm'), 'bản cằm');
+        expect(hamletKey('Bản Cằm'), 'bản cằm');
+        expect(hamletKey('  thôn   Bản  Cằm (22.28, 106.15) '), 'bản cằm');
+        expect(hamletKey('Xóm Nà Chè'), 'nà chè');
+        expect(hamletKey('THÔN Nà Chè'), 'nà chè');
+        expect(hamletKey('Bản Pìn'), 'bản pìn', reason: '"Bản" là một phần của tên');
+        expect(sameHamlet('Thôn Bản Cằm', 'Bản Cằm'), isTrue);
+        expect(sameHamlet('Thôn Bản Cằm', 'Cằm'), isFalse);
+        expect(sameHamlet('Thôn Nà Chè', 'Nà Nưa'), isFalse);
+      },
+    );
+
+    test('lớp xóm có ranh giới: thôn là xóm chứa vị trí, không theo điểm đo gần nhất; ngoài xã là null', () {
+      expect(areaAt(me, hamlets: hamlets, border: border, points: points), 'Nà A');
+      expect(areaAt((lat: 22.29, lon: 106.18), hamlets: hamlets, border: border, points: points), 'Bản B');
+      expect(areaAt((lat: 21, lon: 105), hamlets: hamlets, border: border, points: points), isNull);
+      // Trong xã mà không thuộc vùng xóm nào (lớp thiếu xóm): điểm đo gần nhất.
+      expect(areaAt((lat: 22.27, lon: 106.2), hamlets: hamlets, border: border, points: points), 'Thôn Nà A');
     });
 
-    test('chưa có khu_vuc_cua_thon: điểm đo gần nhất, chỉ khi ở trong ranh giới xã', () {
-      expect(areaAt(me, areaOfHamlet: null, hamlets: hamlets, border: border, points: points), 'Khu vực 2');
-      expect(areaAt((lat: 21, lon: 105), areaOfHamlet: null, hamlets: hamlets, border: border, points: points), isNull);
-      expect(areaAt(me, areaOfHamlet: null, hamlets: hamlets, border: null, points: points), isNull);
-      // Điểm thời tiết mặc định của xóm: điểm đo gần tâm xóm nhất.
-      expect(areaOfHamletName('Xóm B', areaOfHamlet: null, hamlets: hamlets, points: points), 'Khu vực 5');
-      expect(areaOfHamletName('Xóm lạ', areaOfHamlet: null, hamlets: hamlets, points: points), isNull);
+    test('lớp xóm chưa có ranh giới: điểm đo gần nhất, chỉ khi ở trong ranh giới xã', () {
+      expect(areaAt(me, hamlets: noBoundaries, border: border, points: points), 'Thôn Bản B');
+      expect(areaAt(me, hamlets: null, border: border, points: points), 'Thôn Bản B');
+      expect(areaAt((lat: 21, lon: 105), hamlets: noBoundaries, border: border, points: points), isNull);
+      expect(areaAt(me, hamlets: noBoundaries, border: null, points: points), isNull);
+    });
+
+    test('điểm thời tiết của thôn: điểm cùng tên thôn; không có thì điểm đo gần tâm xóm nhất', () {
+      expect(
+        hamletPointName('Nà A', hamlets: hamlets, points: points),
+        'Thôn Nà A',
+        reason: 'cùng tên, dù ở xa',
+      );
+      expect(hamletPointName('Bản B', hamlets: hamlets, points: points), 'Thôn Bản B');
+      const others = <AreaPoint>[(name: 'Trạm 1', lat: 22.29, lon: 106.18), (name: 'Trạm 2', lat: 22.33, lon: 106.14)];
+      expect(hamletPointName('Bản B', hamlets: hamlets, points: others), 'Trạm 1');
+      expect(hamletPointName('Xóm lạ', hamlets: hamlets, points: others), isNull);
     });
   });
 
   group('Tên khu vực của máy chủ kèm toạ độ', () {
     const kv4 = 'Khu vực 4 (22.296, 106.146)';
     const kv6 = 'Khu vực 6 (22.259, 106.223)';
-    // Điểm đo Khu vực 4 trong test/data/thoi_tiet_diem.json: máy đứng đúng chỗ này là ở Khu vực 4.
-    const atKv4 = (lat: 22.29566, lon: 106.14551);
 
     test('bỏ phần "(…)" ở cuối tên', () {
       expect(areaName(kv4), 'Khu vực 4');
@@ -190,50 +219,107 @@ void main() {
       final w = warning(areas: const [kv4, kv6]);
       expect(warningCovers(w, 'Khu vực 4'), isTrue);
       expect(warningCovers(w, 'Khu vực 5'), isFalse);
-      expect(assessDanger(me: atKv4, points: const [], warnings: [w], area: 'Khu vực 4').alert, DangerAlert.warning);
+      expect(assessDanger(me: me, points: const [], warnings: [w], area: 'Khu vực 4').alert, DangerAlert.warning);
+    });
+  });
+
+  // Dữ liệu thật ngày 12/12/2026 (test/data/danh_muc.json, xom.geojson, thoi_tiet_diem.json): danh mục và xom ghi
+  // "Bản Cằm", điểm thời tiết ghi "Thôn Bản Cằm". Bản tin giả ghi khu_vuc như điểm thời tiết.
+  group('Thôn thật: bản tin khu_vuc ["Thôn Bản Cằm"]', () {
+    // Điểm thời tiết "Thôn Bản Cằm" nằm trong vùng xóm Bản Cằm; điểm "Thôn Văn Học" nằm trong xóm Văn Học.
+    const inBanCam = (lat: 22.28569, lon: 106.1594);
+    const inVanHoc = (lat: 22.27971, lon: 106.14343);
+    final xom = jsonDecode(File('test/data/xom.geojson').readAsStringSync()) as Json;
+    final border = jsonDecode(File('test/data/ranh-gioi.geojson').readAsStringSync()) as Json;
+    final points = [
+      for (final p in (jsonDecode(File('test/data/thoi_tiet_diem.json').readAsStringSync()) as List).cast<Json>())
+        (name: p['ten']! as String, lat: (p['lat']! as num).toDouble(), lon: (p['lon']! as num).toDouble()),
+    ];
+    final catalog = jsonDecode(File('test/data/danh_muc.json').readAsStringSync()) as Json;
+    Json banCamWarning() => warningJson(id: 50, areas: const ['Thôn Bản Cằm']);
+
+    test('tên thôn ở danh mục, xom.geojson và điểm thời tiết ghép được với nhau', () {
+      final names = (catalog['thon']! as List).cast<String>();
+      final xomNames = [
+        for (final f in (xom['features']! as List).cast<Json>()) (f['properties']! as Json)['ten']! as String,
+      ];
+      expect(names, hasLength(9));
+      for (final n in names) {
+        expect(xomNames.where((x) => sameHamlet(x, n)), hasLength(1), reason: 'xom.geojson có $n');
+        expect(points.where((p) => sameHamlet(p.name, n)), hasLength(1), reason: 'điểm thời tiết có $n');
+        expect(hamletPointName(n, hamlets: xom, points: points), 'Thôn $n');
+      }
     });
 
-    testWidgets('trong app: máy ở Khu vực 4, bản tin cấp 2 "$kv4": hộp báo, khu vực hiện không kèm toạ độ', (
-      tester,
-    ) async {
+    test('thôn của vị trí theo ranh giới thật; bản tin "Thôn Bản Cằm" chỉ phủ máy trong Bản Cằm', () {
+      expect(hasBoundaries(xom), isTrue);
+      expect(areaAt(inBanCam, hamlets: xom, border: border, points: points), 'Bản Cằm');
+      expect(areaAt(inVanHoc, hamlets: xom, border: border, points: points), 'Văn Học');
+      expect(areaAt((lat: 21.5928, lon: 105.8442), hamlets: xom, border: border, points: points), isNull);
+      final w = Warning.fromJson(banCamWarning());
+      expect(warningCovers(w, 'Bản Cằm'), isTrue);
+      expect(warningCovers(w, 'Văn Học'), isFalse);
+    });
+
+    for (final (place, at, dialog) in [('Bản Cằm', inBanCam, true), ('Văn Học', inVanHoc, false)]) {
+      testWidgets(
+        'trong app: máy đứng trong thôn $place, bản tin cấp 2 "Thôn Bản Cằm": ${dialog ? '' : 'không '}bật hộp báo',
+        (tester) async {
+          final env = dangerEnv(
+            at: at,
+            overrides: {
+              '/api/danh-muc': catalog,
+              '/api/canh-bao': {
+                'items': [banCamWarning()],
+              },
+            },
+          );
+          phone(tester);
+          await pumpApp(tester, env);
+          expect(find.byType(WarningAlertDialog), dialog ? findsOneWidget : findsNothing);
+          if (dialog) expect(find.text('Nguy cơ sạt lở đất · Thôn Bản Cằm'), findsOneWidget);
+          expect(env.user.values[UserKey.warnedWarnings], dialog ? [50] : isNull);
+        },
+      );
+    }
+
+    testWidgets('màn khẩn: bản tin cấp 3 "Thôn Vũ Loan", máy gần điểm sạt lở #121 trong thôn Vũ Loan', (tester) async {
       final env = dangerEnv(
-        at: atKv4,
         overrides: {
           '/api/canh-bao': {
             'items': [
-              warningJson(id: 41, areas: const [kv4, kv6]),
+              warningJson(id: 51, cap: 3, areas: const ['Thôn Vũ Loan']),
             ],
           },
         },
       );
       phone(tester);
       await pumpApp(tester, env);
-      expect(find.byType(WarningAlertDialog), findsOneWidget);
-      expect(find.text('Nguy cơ sạt lở đất · Khu vực 4, Khu vực 6'), findsOneWidget);
-      expect(find.textContaining('22.296'), findsNothing);
+      expect(find.byType(EmergencyAlertPage), findsOneWidget);
     });
 
-    testWidgets('chi tiết bản tin: khu vực của thôn (Khu vực 4) đứng đầu, không kèm toạ độ', (tester) async {
+    testWidgets('chi tiết bản tin: thôn của người dùng (Bản Cằm) đứng đầu, so theo tên đã chuẩn hoá', (tester) async {
       final env = TestEnv(
         api: RecordedApi(
           overrides: {
+            '/api/danh-muc': catalog,
             '/api/canh-bao': {
               'items': [
-                warningJson(id: 41, cap: 1, areas: const [kv6, kv4]),
+                warningJson(id: 52, cap: 1, areas: const ['Thôn Nà Chè', 'Thôn Bản Cằm (22.286, 106.159)']),
               ],
             },
           },
         ),
-      )..user.values[UserKey.hamlet] = '[MẪU] Xóm Mẫu Bản Chang'; // tâm xóm gần điểm đo Khu vực 4 nhất
+      )..user.values[UserKey.hamlet] = 'Bản Cằm';
       phone(tester);
       await pumpApp(tester, env);
-      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/tin-tuc/canh-bao/41');
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/tin-tuc/canh-bao/52');
       await tester.pumpAndSettle();
-      final mine = find.text('Khu vực 4 - khu vực của bạn');
+      final mine = find.text('Thôn Bản Cằm - thôn của bạn');
       expect(mine, findsOneWidget);
-      final m = tester.getTopLeft(mine), k = tester.getTopLeft(find.text('Khu vực 6'));
-      expect(m.dy < k.dy || (m.dy == k.dy && m.dx < k.dx), isTrue, reason: 'khu vực của bạn đứng trước');
-      expect(find.textContaining('22.296'), findsNothing);
+      final m = tester.getTopLeft(mine), k = tester.getTopLeft(find.text('Thôn Nà Chè'));
+      expect(m.dy < k.dy || (m.dy == k.dy && m.dx < k.dx), isTrue, reason: 'thôn của bạn đứng trước');
+      expect(find.textContaining('22.286'), findsNothing);
     });
   });
 
@@ -364,22 +450,36 @@ void main() {
       expect(find.text('Bạn đang ở gần điểm sạt lở #121'), findsOneWidget);
     });
 
-    testWidgets('danh mục có khu_vuc_cua_thon: báo theo khu vực của xóm chứa vị trí, không theo điểm đo gần nhất', (
-      tester,
-    ) async {
-      // Vị trí trong xóm "Xóm 2" (lớp xóm thay thế); danh mục ghép Xóm 2 với Khu vực 6, bản tin ở Khu vực 6.
-      final catalog = {
-        ...jsonDecode(File('assets/fixtures/danh_muc.json').readAsStringSync()) as Json,
-        'thon': ['Xóm 2'],
-        'khu_vuc_cua_thon': {'Xóm 2': 'Khu vực 6'},
+    testWidgets('lớp xóm có ranh giới: báo theo thôn chứa vị trí, không theo điểm đo gần nhất', (tester) async {
+      // Lớp xóm thay thế: vùng "Nà Chè" bao quanh vị trí máy; điểm đo gần máy nhất vẫn là "Thôn Vũ Loan".
+      final xom = {
+        'type': 'FeatureCollection',
+        'features': [
+          {
+            'type': 'Feature',
+            'properties': {'ten': 'Nà Chè'},
+            'geometry': {
+              'type': 'Polygon',
+              'coordinates': [
+                [
+                  [106.13, 22.32],
+                  [106.15, 22.32],
+                  [106.15, 22.34],
+                  [106.13, 22.34],
+                  [106.13, 22.32],
+                ],
+              ],
+            },
+          },
+        ],
       };
       final env = dangerEnv(
         overrides: {
-          ...level2(),
-          '/api/danh-muc': catalog,
+          '/api/ban-do/lop/xom.geojson': xom,
           '/api/canh-bao': {
             'items': [
-              warningJson(id: 40, areas: const ['Khu vực 6']),
+              warningJson(id: 40, areas: const ['Thôn Nà Chè']),
+              warningJson(id: 41, areas: const ['Thôn Vũ Loan']),
             ],
           },
         },
@@ -416,7 +516,7 @@ void main() {
         phone(tester);
         await pumpApp(tester, env);
         expect(find.byType(WarningAlertDialog), findsOneWidget);
-        expect(find.text('Nguy cơ sạt lở đất · Khu vực 2'), findsOneWidget);
+        expect(find.text('Nguy cơ sạt lở đất · Thôn Vũ Loan'), findsOneWidget);
         expect(env.alarm.starts, [false]);
         expect(env.user.values[UserKey.warnedWarnings], [31]);
         expect(env.user.values[UserKey.dangerAlerts], isNull); // giới hạn 6 giờ chỉ dành cho màn khẩn
@@ -448,7 +548,7 @@ void main() {
     });
 
     testWidgets('chỉ có bản tin chung (rét hại) cấp 2 ở khu vực: không bật hộp báo, không kêu', (tester) async {
-      final env = dangerEnv(overrides: {'/api/ban-do/lop/xom.geojson': xomAroundMe});
+      final env = dangerEnv();
       phone(tester);
       await pumpApp(tester, env);
       expect(find.byType(WarningAlertDialog), findsNothing);

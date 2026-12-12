@@ -15,7 +15,7 @@ void main() {
     await r.launch();
     // Máy mới cài: qua nhanh lần mở đầu.
     if (find.text('Chọn thôn của bạn').evaluate().isNotEmpty) {
-      await r.tap(find.textContaining('Nà Pài'));
+      await r.tap(find.textContaining('Bản Cằm'));
       await r.tapText('Tiếp tục');
       if (find.text('Để sau').evaluate().isNotEmpty) await r.tapText('Để sau');
       if (find.text('Bỏ qua').evaluate().isNotEmpty) await r.tapText('Bỏ qua');

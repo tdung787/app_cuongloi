@@ -1,0 +1,106 @@
+{
+ "thon": [
+  "Bản Cằm",
+  "Bản Pìn",
+  "Hoa Lư",
+  "Nà Chè",
+  "Nà Nưa",
+  "Nà Tâng",
+  "Thống Nhất",
+  "Văn Học",
+  "Vũ Loan"
+ ],
+ "loai_phan_anh": [
+  {
+   "khoa": "sat-lo",
+   "nhan": "Sạt lở đất, đá"
+  },
+  {
+   "khoa": "lu-quet",
+   "nhan": "Lũ quét, lũ ống"
+  },
+  {
+   "khoa": "ngap",
+   "nhan": "Ngập úng"
+  },
+  {
+   "khoa": "giao-thong",
+   "nhan": "Đường bị chia cắt, hư hỏng"
+  },
+  {
+   "khoa": "cay-do",
+   "nhan": "Cây đổ, điện đứt"
+  },
+  {
+   "khoa": "nha-cua",
+   "nhan": "Nhà cửa hư hại"
+  },
+  {
+   "khoa": "khac",
+   "nhan": "Khác"
+  }
+ ],
+ "anh_toi_da": 4,
+ "chuyen_muc": [
+  {
+   "khoa": "thoi-tiet",
+   "nhan": "Tin thời tiết"
+  },
+  {
+   "khoa": "chi-dao",
+   "nhan": "Chỉ đạo, điều hành"
+  },
+  {
+   "khoa": "huong-dan",
+   "nhan": "Hướng dẫn phòng tránh"
+  },
+  {
+   "khoa": "hoat-dong",
+   "nhan": "Hoạt động của xã"
+  }
+ ],
+ "so_khan_cap": [
+  {
+   "so": "112",
+   "nhan": "Cứu nạn, cứu hộ"
+  },
+  {
+   "so": "113",
+   "nhan": "Công an"
+  },
+  {
+   "so": "114",
+   "nhan": "Cứu hoả"
+  },
+  {
+   "so": "115",
+   "nhan": "Cấp cứu y tế"
+  }
+ ],
+ "danh_ba": [
+  {
+   "ten": "Cứu nạn, cứu hộ",
+   "don_vi": "Số khẩn cấp quốc gia",
+   "dien_thoai": "112",
+   "ghi_chu": "Gọi khi có người gặp nạn do thiên tai"
+  },
+  {
+   "ten": "Công an",
+   "don_vi": "Số khẩn cấp quốc gia",
+   "dien_thoai": "113",
+   "ghi_chu": null
+  },
+  {
+   "ten": "Cứu hỏa",
+   "don_vi": "Số khẩn cấp quốc gia",
+   "dien_thoai": "114",
+   "ghi_chu": null
+  },
+  {
+   "ten": "Cấp cứu y tế",
+   "don_vi": "Số khẩn cấp quốc gia",
+   "dien_thoai": "115",
+   "ghi_chu": null
+  }
+ ]
+}

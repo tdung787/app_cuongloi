@@ -16,8 +16,8 @@ import 'support/review_kit.dart';
 
 const _pkg = 'vn.edu.girc.pcttcuongloi.demo';
 
-/// Ngoài xã (TP Thái Nguyên), giữa xóm mẫu Nà Pài, cách điểm sạt lở #121 (Cao) 150 m về phía bắc.
-const _naPai = '106.1799 22.32017';
+/// Trong xóm Bản Cằm.
+const _naPai = '106.1594 22.28569'; // trong xóm Bản Cằm (chỗ điểm thời tiết "Thôn Bản Cằm")
 
 Finder field(String label) => find.descendant(
   of: find.byWidgetPredicate((w) => w is AppTextField && w.label == label),
@@ -43,7 +43,7 @@ void main() {
     await r.launch();
     await r.step('08_lan_dau_chon_tay', () async {
       if (!await r.waitFor(find.text('Chọn thôn của bạn'), ms: 8000)) return;
-      await r.tapText('[MẪU] Xóm Mẫu Nà Pài');
+      await r.tapText('Bản Cằm');
       await r.tapText('Tiếp tục', wait: 3000);
       if (Review.found(find.text('Cho phép'))) {
         await r.tapText('Cho phép', wait: 2500);

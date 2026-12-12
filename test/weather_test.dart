@@ -37,8 +37,21 @@ void main() {
       expect(w.next24hEnd.difference(w.current.time), const Duration(hours: 25));
     });
 
-    test('ô chọn điểm: Toàn xã và Khu vực 1 đến 6, tên bỏ toạ độ', () {
-      expect(weatherChoices(w).map((c) => c.name), ['Toàn xã', for (var i = 1; i <= 6; i++) 'Khu vực $i']);
+    test('ô chọn điểm: Toàn xã và 9 thôn của máy chủ', () {
+      expect(weatherChoices(w).map((c) => c.name), [
+        'Toàn xã',
+        ...[
+          'Thôn Hoa Lư',
+          'Thôn Vũ Loan',
+          'Thôn Bản Pìn',
+          'Thôn Bản Cằm',
+          'Thôn Nà Tâng',
+          'Thôn Văn Học',
+          'Thôn Nà Chè',
+          'Thôn Thống Nhất',
+          'Thôn Nà Nưa',
+        ],
+      ]);
       expect(weatherChoices(w).first.id, isNull);
     });
 
@@ -113,11 +126,11 @@ void main() {
 
     await tester.fling(mainList(), const Offset(0, 5000), 5000);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Khu vực 2').hitTestable().first);
+    await tester.tap(find.text('Thôn Vũ Loan').hitTestable().first);
     await tester.pumpAndSettle();
-    expect((env.user.values[UserKey.settings]! as Map)['diem_thoi_tiet'], 10);
-    expect(env.api.calls, contains('/api/thoi-tiet?diem=10'));
-    expect(find.text('Bây giờ · Khu vực 2'), findsOneWidget);
+    expect((env.user.values[UserKey.settings]! as Map)['diem_thoi_tiet'], 16);
+    expect(env.api.calls, contains('/api/thoi-tiet?diem=16'));
+    expect(find.text('Bây giờ · Thôn Vũ Loan'), findsOneWidget);
   });
 
   testWidgets('Biểu đồ: mới mở thì chọn giờ hiện tại; chạm vào thì hiện số liệu giờ đó', (tester) async {

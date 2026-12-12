@@ -166,8 +166,8 @@ Map<String, Object?> calmHome() => {
   'danh_gia_luc': '2026-12-10T15:00:00+07:00',
   'tinh_hinh': {
     'cap': {'sat_lo': 0, 'ngap': 0},
-    'rain': {'ten': 'Khu vực 1', 'mm': 0},
-    'gust': {'ten': 'Khu vực 6', 'kmh': 18},
+    'rain': {'ten': 'Thôn Hoa Lư', 'mm': 0},
+    'gust': {'ten': 'Thôn Nà Chè', 'kmh': 18},
     'risk': null,
   },
   'so_lieu': {'sat_lo': 131, 'lu_quet': 4, 'ngap': 9, 'so_tan': 6},
@@ -193,7 +193,10 @@ Future<void> scrollThrough(WidgetTester tester, {int times = 16}) async {
   }
 }
 
-/// Gần "Nhà văn hoá Khu vực 2" trong ảnh thiết kế: điểm thời tiết Khu vực 2.
+/// Ngoài xã (TP Thái Nguyên).
+const outsideCommune = (lat: 21.5928, lon: 105.8442);
+
+/// Chỗ điểm thời tiết cũ "Khu vực 2" (nay nằm trong thôn Vũ Loan).
 const nearKv2 = (lat: 22.33178, lon: 106.14581);
 
 /// Mở một tab theo nhãn trên thanh tab.

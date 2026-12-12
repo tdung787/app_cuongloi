@@ -16,12 +16,11 @@ final dangerProvider = Provider<DangerState?>((ref) {
   final location = ref.watch(userLocationProvider).value;
   if (location is! LocationFound) return null;
   final points = ref.watch(mapPointsProvider);
-  final catalog = ref.watch(catalogProvider);
   final xom = ref.watch(layerGeojsonProvider('xom'));
   final border = ref.watch(layerGeojsonProvider('ranh-gioi'));
   final areaPoints = ref.watch(areaPointsProvider);
   // Chờ dữ liệu tải xong (hoặc lỗi): đánh giá khi mới có một phần thì có thể báo cấp 2 rồi mới bật màn khẩn.
-  final inputs = [points, catalog, xom, border, areaPoints, ref.watch(warningsProvider)];
+  final inputs = [points, xom, border, areaPoints, ref.watch(warningsProvider)];
   if (inputs.any((a) => !a.hasValue && !a.hasError)) return null;
   return assessDanger(
     me: location.position,
@@ -29,7 +28,6 @@ final dangerProvider = Provider<DangerState?>((ref) {
     warnings: ref.watch(activeWarningsProvider),
     area: areaAt(
       location.position,
-      areaOfHamlet: catalog.value?.data.areaOfHamlet,
       hamlets: xom.value?.data,
       border: border.value?.data,
       points: areaPoints.value ?? const [],

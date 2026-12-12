@@ -30,7 +30,7 @@ void main() {
     // Câu tình hình app tự ghép, cấp đứng trước; các ô theo tinh_hinh.
     expect(find.text('Theo dõi: sạt lở'), findsOneWidget);
     expect(find.text('Mưa lớn nhất 24 giờ (đã qua và dự báo)'), findsOneWidget);
-    expect(find.text('0,4 mm · Khu vực 3'), findsOneWidget);
+    expect(find.text('0,4 mm · Thôn Bản Pìn'), findsOneWidget);
     expect(find.text('Điểm nguy cơ ở khu vực đang có cảnh báo'), findsOneWidget);
     expect(find.text('12 điểm · 2 thôn'), findsOneWidget);
   });

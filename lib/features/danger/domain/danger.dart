@@ -1,5 +1,6 @@
 import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/text.dart';
 import '../../map/domain/map_point.dart';
 import '../../map/domain/shelters.dart';
 import '../../warnings/domain/warning.dart';
@@ -59,12 +60,13 @@ class DangerState {
   String? get pointKey => alert == DangerAlert.emergency ? 'diem:${near!.point.key}' : null;
 }
 
-/// Bản tin có phủ khu vực [area] không (`khu_vuc` là tên khu vực; rỗng là toàn xã).
+/// Bản tin có phủ thôn [area] không (`khu_vuc` là tên thôn, so theo [sameHamlet]; rỗng là toàn xã).
 /// Ngoài xã ([area] null) thì không bản tin nào phủ, kể cả bản tin toàn xã.
-bool warningCovers(Warning w, String? area) => area != null && (w.wholeCommune || w.areas.contains(area));
+bool warningCovers(Warning w, String? area) =>
+    area != null && (w.wholeCommune || w.areas.any((a) => sameHamlet(a, area)));
 
 /// Đánh giá vị trí [me]. [warnings]: bản tin, trạng thái do máy chủ tính (không theo đồng hồ máy).
-/// [area]: khu vực của [me] ([areaAt]); null khi ngoài xã.
+/// [area]: thôn của [me] ([areaAt]); null khi ngoài xã.
 DangerState assessDanger({
   required LatLon me,
   required Iterable<MapPoint> points,

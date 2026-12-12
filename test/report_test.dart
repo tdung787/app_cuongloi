@@ -120,7 +120,7 @@ void main() {
         key: 'abc',
         type: const CodeName('ngap-ung', 'Ngập úng'),
         text: ' Nước ngập qua đường ',
-        hamletName: '[MẪU] Xóm Mẫu Nà Pài',
+        hamletName: 'Bản Cằm',
         position: (lat: 22.33, lon: 106.14, accuracy: 9.5),
         place: 'Gần cầu',
         phone: '0912 345 678',
@@ -130,12 +130,12 @@ void main() {
       expect(back.key, 'abc');
       expect(back.position, (lat: 22.33, lon: 106.14, accuracy: 9.5));
       expect(back.photos, ['abc/1.jpg']);
-      expect(back.placeText, '[MẪU] Xóm Mẫu Nà Pài · Gần cầu');
+      expect(back.placeText, 'Bản Cằm · Gần cầu');
       // Trường gửi đi theo máy chủ: `noi_dung`, `thon` (tên xóm); không bao giờ có `website` (ô bẫy chặn bot).
       expect(back.fields(), {
         'loai': 'ngap-ung',
         'noi_dung': 'Nước ngập qua đường',
-        'thon': '[MẪU] Xóm Mẫu Nà Pài',
+        'thon': 'Bản Cằm',
         'lat': '22.33',
         'lon': '106.14',
         'vi_tri_mo_ta': 'Gần cầu',
@@ -438,7 +438,7 @@ void main() {
     expect(find.text('16:40, 07/12'), findsOneWidget); // mốc Đã xử lý lấy giờ cập nhật cuối
     expect(find.text('09:12, 05/12'), findsOneWidget); // mốc Đã tiếp nhận lấy giờ gửi
     // Không gửi từ máy này: không có ảnh, chỉ có địa điểm.
-    expect(find.text('Khu vực 2 · đường liên xóm, gần cầu tràn'), findsOneWidget);
+    expect(find.text('Thôn Vũ Loan · đường liên xóm, gần cầu tràn'), findsOneWidget);
   });
 
   testWidgets('ngày gửi lưu trên máy theo giờ máy chủ; đang tải và mất mạng vẫn hiện ngày đó', (tester) async {

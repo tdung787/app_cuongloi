@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/share.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/text.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_tag.dart';
@@ -35,7 +36,7 @@ class WarningDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warnings = ref.watch(warningsProvider);
-    final myArea = ref.watch(myAreaProvider).value;
+    final myHamlet = ref.watch(myHamletProvider).value;
     final list = warnings.value?.data.items;
     final w = list?.where((w) => w.id == id).firstOrNull;
     const back = BackLink(label: 'Tin và cảnh báo', fallback: '/tin-tuc');
@@ -81,7 +82,7 @@ class WarningDetailPage extends ConsumerWidget {
                       const SizedBox(height: AppSpace.card),
                       Text('Khu vực', style: AppText.fieldLabel.copyWith(color: AppColors.ink2)),
                       const SizedBox(height: AppSpace.gap),
-                      _Areas(w, myArea: myArea),
+                      _Areas(w, myHamlet: myHamlet),
                       const SizedBox(height: AppSpace.card),
                       _Advice(w),
                       const SizedBox(height: AppSpace.section),
@@ -237,18 +238,19 @@ class _Validity extends StatelessWidget {
   );
 }
 
-/// Chip tên khu vực (điểm đo thời tiết); khu vực của thôn người dùng đứng đầu, tô nền cap-N-soft.
+/// Chip tên khu vực (thôn); thôn của người dùng ([sameHamlet]) đứng đầu, tô nền cap-N-soft.
 /// Bản tin toàn xã: một chip "Toàn xã".
 class _Areas extends StatelessWidget {
-  const _Areas(this.w, {required this.myArea});
+  const _Areas(this.w, {required this.myHamlet});
 
   final Warning w;
-  final String? myArea;
+  final String? myHamlet;
 
   @override
   Widget build(BuildContext context) {
-    final mine = w.areas.where((a) => a == myArea);
-    final others = w.wholeCommune ? const ['Toàn xã'] : w.areas.where((a) => a != myArea);
+    bool isMine(String a) => myHamlet != null && sameHamlet(a, myHamlet!);
+    final mine = w.areas.where(isMine);
+    final others = w.wholeCommune ? const ['Toàn xã'] : w.areas.where((a) => !isMine(a));
     final active = w.status == WarningStatus.active;
     Widget chip(String text, {bool highlight = false}) => Container(
       constraints: const BoxConstraints(minHeight: AppSize.controlSm),
@@ -275,7 +277,7 @@ class _Areas extends StatelessWidget {
       spacing: AppSpace.gap,
       runSpacing: AppSpace.gap,
       children: [
-        for (final a in mine) chip('$a - khu vực của bạn', highlight: active),
+        for (final a in mine) chip('$a - thôn của bạn', highlight: active),
         for (final a in others) chip(a),
       ],
     );

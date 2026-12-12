@@ -27,13 +27,13 @@
    "cap": 1,
    "cap_nhan": "Cấp 1 – Cần chú ý",
    "mau": "#eab308",
-   "tieu_de": "Cảnh báo mưa lớn cục bộ ở Khu vực 4, 5, 6",
+   "tieu_de": "Cảnh báo mưa lớn cục bộ ở Thôn Bản Cằm, Nà Tâng, Nà Chè",
    "noi_dung": "Đêm 08/12 và ngày 09/12 có mưa vừa, có nơi mưa to cục bộ ở phía nam xã. Lượng mưa phổ biến 20 đến 40 mm.",
    "khuyen_cao": "Không đi qua ngầm, tràn khi nước dâng.\nTheo dõi các taluy sát nhà, thấy nứt hoặc đất chảy thì báo ngay cho trưởng xóm.",
    "khu_vuc": [
-    "Khu vực 4",
-    "Khu vực 5",
-    "Khu vực 6"
+    "Thôn Bản Cằm",
+    "Thôn Nà Tâng",
+    "Thôn Nà Chè"
    ],
    "hieu_luc_tu": "2026-12-09T20:00:00+07:00",
    "hieu_luc_den": "2026-12-11T20:00:00+07:00",
@@ -50,12 +50,12 @@
    "cap": 1,
    "cap_nhan": "Cấp 1 – Cần chú ý",
    "mau": "#eab308",
-   "tieu_de": "Cảnh báo nguy cơ ngập úng cục bộ ở Khu vực 5, 6",
-   "noi_dung": "Dự báo đêm 11/12 có mưa vừa, có nơi mưa to ở Khu vực 5, 6.\nVùng trũng ven suối có thể ngập úng cục bộ.",
+   "tieu_de": "Cảnh báo nguy cơ ngập úng cục bộ ở Thôn Nà Tâng, Nà Chè",
+   "noi_dung": "Dự báo đêm 11/12 có mưa vừa, có nơi mưa to ở Thôn Nà Tâng, Nà Chè.\nVùng trũng ven suối có thể ngập úng cục bộ.",
    "khuyen_cao": "Khơi thông rãnh thoát nước quanh nhà.\nKhông đi qua ngầm, tràn khi nước chảy xiết.\nTheo dõi bản tin trên app và loa truyền thanh của xã.",
    "khu_vuc": [
-    "Khu vực 5",
-    "Khu vực 6"
+    "Thôn Nà Tâng",
+    "Thôn Nà Chè"
    ],
    "hieu_luc_tu": "2026-12-11T18:00:00+07:00",
    "hieu_luc_den": "2026-12-12T18:00:00+07:00",
@@ -72,12 +72,12 @@
    "cap": 2,
    "cap_nhan": "Cấp 2 – Nguy cơ cao",
    "mau": "#f97316",
-   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
+   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Thôn Vũ Loan và Thôn Bản Pìn",
    "noi_dung": "Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.",
    "khuyen_cao": "Không ở trong nhà sát taluy khi trời mưa to.\nChuẩn bị sẵn đồ dùng thiết yếu để sơ tán khi có yêu cầu.\nKhông đi qua đoạn đường đã cắm biển cảnh báo.",
    "khu_vuc": [
-    "Khu vực 2",
-    "Khu vực 3"
+    "Thôn Vũ Loan",
+    "Thôn Bản Pìn"
    ],
    "hieu_luc_tu": "2026-12-06T06:00:00+07:00",
    "hieu_luc_den": "2026-12-10T06:00:00+07:00",

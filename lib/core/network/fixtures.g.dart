@@ -30,13 +30,13 @@ const fixtureFiles = <String, String>{
    "cap": 1,
    "cap_nhan": "Cấp 1 – Cần chú ý",
    "mau": "#eab308",
-   "tieu_de": "Cảnh báo mưa lớn cục bộ ở Khu vực 4, 5, 6",
+   "tieu_de": "Cảnh báo mưa lớn cục bộ ở Thôn Bản Cằm, Nà Tâng, Nà Chè",
    "noi_dung": "Đêm 08/12 và ngày 09/12 có mưa vừa, có nơi mưa to cục bộ ở phía nam xã. Lượng mưa phổ biến 20 đến 40 mm.",
    "khuyen_cao": "Không đi qua ngầm, tràn khi nước dâng.\nTheo dõi các taluy sát nhà, thấy nứt hoặc đất chảy thì báo ngay cho trưởng xóm.",
    "khu_vuc": [
-    "Khu vực 4",
-    "Khu vực 5",
-    "Khu vực 6"
+    "Thôn Bản Cằm",
+    "Thôn Nà Tâng",
+    "Thôn Nà Chè"
    ],
    "hieu_luc_tu": "2026-12-09T20:00:00+07:00",
    "hieu_luc_den": "2026-12-11T20:00:00+07:00",
@@ -53,12 +53,12 @@ const fixtureFiles = <String, String>{
    "cap": 1,
    "cap_nhan": "Cấp 1 – Cần chú ý",
    "mau": "#eab308",
-   "tieu_de": "Cảnh báo nguy cơ ngập úng cục bộ ở Khu vực 5, 6",
-   "noi_dung": "Dự báo đêm 11/12 có mưa vừa, có nơi mưa to ở Khu vực 5, 6.\nVùng trũng ven suối có thể ngập úng cục bộ.",
+   "tieu_de": "Cảnh báo nguy cơ ngập úng cục bộ ở Thôn Nà Tâng, Nà Chè",
+   "noi_dung": "Dự báo đêm 11/12 có mưa vừa, có nơi mưa to ở Thôn Nà Tâng, Nà Chè.\nVùng trũng ven suối có thể ngập úng cục bộ.",
    "khuyen_cao": "Khơi thông rãnh thoát nước quanh nhà.\nKhông đi qua ngầm, tràn khi nước chảy xiết.\nTheo dõi bản tin trên app và loa truyền thanh của xã.",
    "khu_vuc": [
-    "Khu vực 5",
-    "Khu vực 6"
+    "Thôn Nà Tâng",
+    "Thôn Nà Chè"
    ],
    "hieu_luc_tu": "2026-12-11T18:00:00+07:00",
    "hieu_luc_den": "2026-12-12T18:00:00+07:00",
@@ -75,12 +75,12 @@ const fixtureFiles = <String, String>{
    "cap": 2,
    "cap_nhan": "Cấp 2 – Nguy cơ cao",
    "mau": "#f97316",
-   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
+   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Thôn Vũ Loan và Thôn Bản Pìn",
    "noi_dung": "Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.",
    "khuyen_cao": "Không ở trong nhà sát taluy khi trời mưa to.\nChuẩn bị sẵn đồ dùng thiết yếu để sơ tán khi có yêu cầu.\nKhông đi qua đoạn đường đã cắm biển cảnh báo.",
    "khu_vuc": [
-    "Khu vực 2",
-    "Khu vực 3"
+    "Thôn Vũ Loan",
+    "Thôn Bản Pìn"
    ],
    "hieu_luc_tu": "2026-12-06T06:00:00+07:00",
    "hieu_luc_den": "2026-12-10T06:00:00+07:00",
@@ -114,12 +114,15 @@ const fixtureFiles = <String, String>{
 ''',
   'danh_muc': r'''{
  "thon": [
-  "[MẪU] Xóm Mẫu Đồng Tâm",
-  "[MẪU] Xóm Mẫu Nà Pài",
-  "[MẪU] Xóm Mẫu Khuổi Củng",
-  "[MẪU] Xóm Mẫu Bản Chang",
-  "[MẪU] Xóm Mẫu Phiêng Luông",
-  "[MẪU] Xóm Mẫu Còn Thiếu"
+  "Bản Cằm",
+  "Bản Pìn",
+  "Hoa Lư",
+  "Nà Chè",
+  "Nà Nưa",
+  "Nà Tâng",
+  "Thống Nhất",
+  "Văn Học",
+  "Vũ Loan"
  ],
  "loai_phan_anh": [
   {
@@ -205,7 +208,7 @@ const fixtureFiles = <String, String>{
    "tu_khoa": [
     "ret"
    ],
-   "tra_loi": "Có. Theo bản tin cảnh báo phát lúc 11:30 hôm nay, toàn xã đang rét hại, Cấp 2 - Nguy cơ cao, hiệu lực đến 18:00 ngày 18/12. Đêm nay ở Khu vực 2 nhiệt độ thấp nhất khoảng 5°. [1]",
+   "tra_loi": "Có. Theo bản tin cảnh báo phát lúc 11:30 hôm nay, toàn xã đang rét hại, Cấp 2 - Nguy cơ cao, hiệu lực đến 18:00 ngày 18/12. Đêm nay ở Thôn Vũ Loan nhiệt độ thấp nhất khoảng 5°. [1]",
    "nguon": [
     {
      "so": 1,
@@ -300,7 +303,7 @@ const fixtureFiles = <String, String>{
    "loai_nhan": "Đường bị chia cắt",
    "trang_thai": "moi",
    "trang_thai_nhan": "Đã tiếp nhận",
-   "vi_tri_mo_ta": "Ngầm tràn đầu Khu vực 5",
+   "vi_tri_mo_ta": "Ngầm tràn đầu Thôn Nà Tâng",
    "gui_luc": "2026-12-08T07:40:00+07:00",
    "cap_nhat_luc": null,
    "tra_loi": null
@@ -311,7 +314,7 @@ const fixtureFiles = <String, String>{
    "loai_nhan": "Cây đổ điện đứt",
    "trang_thai": "dang-xu-ly",
    "trang_thai_nhan": "Đang xử lý",
-   "vi_tri_mo_ta": "Khu vực 1, gần nhà văn hoá",
+   "vi_tri_mo_ta": "Thôn Hoa Lư, gần nhà văn hoá",
    "gui_luc": "2026-12-07T18:05:00+07:00",
    "cap_nhat_luc": "2026-12-08T08:15:00+07:00",
    "tra_loi": "Xã đã báo điện lực, đội sửa chữa sẽ tới trong ngày."
@@ -322,7 +325,7 @@ const fixtureFiles = <String, String>{
    "loai_nhan": "Cây đổ điện đứt",
    "trang_thai": "da-xu-ly",
    "trang_thai_nhan": "Đã xử lý",
-   "vi_tri_mo_ta": "Khu vực 2 · đường liên xóm, gần cầu tràn",
+   "vi_tri_mo_ta": "Thôn Vũ Loan · đường liên xóm, gần cầu tràn",
    "gui_luc": "2026-12-05T09:12:00+07:00",
    "cap_nhat_luc": "2026-12-07T16:40:00+07:00",
    "tra_loi": "Điện lực đã nối lại đường dây. Tổ công tác xã đã dọn cây đổ, đường liên xóm đi lại bình thường."
@@ -345,7 +348,7 @@ const fixtureFiles = <String, String>{
  "items": [
   {
    "slug": "dien-tap-ung-pho-sat-lo-khu-vuc-4",
-   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026",
+   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Thôn Bản Cằm năm 2026",
    "mo_ta": null,
    "ngay": "2026-12-04",
    "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/sat-lo/2026/11/d14a2137-f807-4720-a935-665dfc5c462f.jpg",
@@ -947,7 +950,7 @@ const fixtureFiles = <String, String>{
   },
   {
    "slug": "gia-co-taluy-khu-vuc-2",
-   "tieu_de": "Gia cố taluy đường liên xóm Khu vực 2",
+   "tieu_de": "Gia cố taluy đường liên xóm Thôn Vũ Loan",
    "mo_ta": null,
    "ngay": "2026-10-15",
    "anh_bia": "https://atm360253-s3user.vcos.cloudstorage.com.vn/thientai_cuongloi_thainguyen/public/khao-sat/so-tan/2026/11/18807f12-4d3c-4541-aa08-15db0e158123.jpg",
@@ -1164,7 +1167,7 @@ const fixtureFiles = <String, String>{
   },
   {
    "slug": "canh-bao-nguy-co-sat-lo-khu-vuc-2-3",
-   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
+   "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Thôn Vũ Loan và Thôn Bản Pìn",
    "tom_tat": "Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.",
    "chuyen_muc": "thien-tai",
    "chuyen_muc_nhan": "Tin thiên tai",
@@ -1181,8 +1184,8 @@ const fixtureFiles = <String, String>{
   },
   {
    "slug": "dien-tap-ung-pho-sat-lo-khu-vuc-4",
-   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026",
-   "tom_tat": "Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Khu vực 4.",
+   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Thôn Bản Cằm năm 2026",
+   "tom_tat": "Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Thôn Bản Cằm.",
    "chuyen_muc": "hoat-dong",
    "chuyen_muc_nhan": "Hoạt động của xã",
    "noi_bat": false,
@@ -1191,7 +1194,7 @@ const fixtureFiles = <String, String>{
    "anh_nho": null,
    "url": "https://pcttcuongloi.girc.edu.vn/tin-tuc/dien-tap-ung-pho-sat-lo-khu-vuc-4",
    "doan_van": [
-    "Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Khu vực 4."
+    "Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Thôn Bản Cằm."
    ],
    "nguon": "UBND xã Cường Lợi",
    "tep_dinh_kem": []
@@ -1370,11 +1373,11 @@ const fixtureFiles = <String, String>{
    "ngap": 0
   },
   "rain": {
-   "ten": "Khu vực 3",
+   "ten": "Thôn Bản Pìn",
    "mm": 0.4
   },
   "gust": {
-   "ten": "Khu vực 6",
+   "ten": "Thôn Nà Chè",
    "kmh": 32
   },
   "risk": {
@@ -1402,7 +1405,7 @@ const fixtureFiles = <String, String>{
   },
   {
    "id": 2,
-   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4",
+   "tieu_de": "Diễn tập ứng phó sạt lở đất tại Thôn Bản Cằm",
    "mo_ta": null,
    "ngay": "2026-12-04",
    "youtube_id": "pcttVideo02",

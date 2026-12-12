@@ -1,1 +1,83 @@
-[{"ten":"Trung t\u00e2m x\u00e3","lon":106.15753,"lat":22.31748,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":16,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2},{"ten":"Khu v\u1ef1c 1","lon":106.18495,"lat":22.36763,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.1},{"ten":"Khu v\u1ef1c 2","lon":106.14581,"lat":22.33178,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2},{"ten":"Khu v\u1ef1c 3","lon":106.18464,"lat":22.33151,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2},{"ten":"Khu v\u1ef1c 4","lon":106.14551,"lat":22.29566,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2},{"ten":"Khu v\u1ef1c 5","lon":106.18434,"lat":22.29538,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2},{"ten":"Khu v\u1ef1c 6","lon":106.22285,"lat":22.25896,"icon":"https:\/\/pcttcuongloi.girc.edu.vn\/images\/thoi-tiet\/drizzle.svg","nhiet_do":15,"tinh_trang":"M\u01b0a ph\u00f9n","mua":0.2}]
+[
+ {
+  "ten": "Thôn Hoa Lư",
+  "lon": 106.1823,
+  "lat": 22.35109,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 16,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Vũ Loan",
+  "lon": 106.14221,
+  "lat": 22.32499,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Bản Pìn",
+  "lon": 106.18195,
+  "lat": 22.29971,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 16,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Bản Cằm",
+  "lon": 106.1594,
+  "lat": 22.28569,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Nà Tâng",
+  "lon": 106.19538,
+  "lat": 22.28075,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Văn Học",
+  "lon": 106.14343,
+  "lat": 22.27971,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Nà Chè",
+  "lon": 106.21213,
+  "lat": 22.27811,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.1
+ },
+ {
+  "ten": "Thôn Thống Nhất",
+  "lon": 106.18781,
+  "lat": 22.2659,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.2
+ },
+ {
+  "ten": "Thôn Nà Nưa",
+  "lon": 106.22797,
+  "lat": 22.26561,
+  "icon": "https://pcttcuongloi.girc.edu.vn/images/thoi-tiet/drizzle.svg",
+  "nhiet_do": 17,
+  "tinh_trang": "Mưa phùn",
+  "mua": 0.1
+ }
+]

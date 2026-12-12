@@ -122,7 +122,7 @@ void main() {
     expect(env.api.calls.where((c) => c.startsWith('/api/tin-tuc')), isEmpty, reason: 'không hỏi tin theo chuyên mục');
     // Mọi bản tin theo thứ tự máy chủ, cả bản chưa tới giờ hiệu lực (nhãn trung tính "Hiệu lực từ").
     expect(tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id), [12, 11, 13, 10, 9]);
-    expect(find.text('Khu vực 5, Khu vực 6 · Hiệu lực từ 18:00 11/12'), findsOneWidget);
+    expect(find.text('Thôn Nà Tâng, Thôn Nà Chè · Hiệu lực từ 18:00 11/12'), findsOneWidget);
 
     await tester.ensureVisible(find.widgetWithText(AppChip, 'Chỉ đạo, điều hành'));
     await tester.pumpAndSettle();
@@ -232,14 +232,14 @@ void main() {
   testWidgets('Chi tiết bản tin: khu vực (tên điểm đo) của thôn người dùng đứng đầu', (tester) async {
     phone(tester);
     final env = TestEnv();
-    // Khuổi Củng: điểm đo gần tâm xóm nhất là Khu vực 5 (chưa có khu_vuc_cua_thon).
-    await env.user.write(UserKey.hamlet, '[MẪU] Xóm Mẫu Khuổi Củng');
+    // Thôn Nà Tâng có trong bản tin mưa lớn (Thôn Bản Cằm, Nà Tâng, Nà Chè).
+    await env.user.write(UserKey.hamlet, 'Nà Tâng');
     await pumpApp(tester, env);
     await openTab(tester, 'Tin');
-    await tester.tap(find.text('Cảnh báo mưa lớn cục bộ ở Khu vực 4, 5, 6').first);
+    await tester.tap(find.text('Cảnh báo mưa lớn cục bộ ở Thôn Bản Cằm, Nà Tâng, Nà Chè').first);
     await tester.pumpAndSettle();
-    final mine = tester.getTopLeft(find.text('Khu vực 5 - khu vực của bạn'));
-    final first = tester.getTopLeft(find.text('Khu vực 4'));
+    final mine = tester.getTopLeft(find.text('Thôn Nà Tâng - thôn của bạn'));
+    final first = tester.getTopLeft(find.text('Thôn Bản Cằm'));
     expect(mine.dy < first.dy || (mine.dy == first.dy && mine.dx < first.dx), isTrue);
   });
 

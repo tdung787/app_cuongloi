@@ -21,12 +21,12 @@ import 'report_test.dart' show goTo, hideKeyboard, tapText;
 import 'support/fakes.dart';
 import 'support/harness.dart';
 
-/// Trong vùng thôn 2 của lớp `xom` ghi từ máy chủ (test/data/xom.geojson).
-const inHamlet2 = (lat: 22.32, lon: 106.18);
+/// Trong vùng xóm Bản Cằm của lớp `xom` ghi từ máy chủ (test/data/xom.geojson): chỗ điểm thời tiết "Thôn Bản Cằm".
+const inHamlet2 = (lat: 22.28569, lon: 106.1594);
 
-/// Thôn trong danh mục giả, trùng tên vùng (id 2) của lớp xom.geojson; Khuổi Củng là vùng id 3.
-const naPai = '[MẪU] Xóm Mẫu Nà Pài';
-const khuoiCung = '[MẪU] Xóm Mẫu Khuổi Củng';
+/// Thôn trong danh mục (dữ liệu giả theo danh mục thật), trùng tên vùng của lớp xom.geojson.
+const naPai = 'Bản Cằm';
+const khuoiCung = 'Bản Pìn';
 
 Map<Object?, Object?> settingsOf(TestEnv env) => env.user.values[UserKey.settings]! as Map;
 
@@ -118,8 +118,8 @@ void main() {
       expect(find.byType(AppTabBar), findsOneWidget, reason: 'xong thì vào Trang chủ');
       expect(env.user.values[UserKey.hamlet], naPai, reason: 'lưu thôn theo tên');
       expect(settingsOf(env)['da_mo_lan_dau'], isTrue);
-      // Chưa có khu_vuc_cua_thon: điểm đo gần tâm xóm nhất (Khu vực 3, id 11) là điểm thời tiết mặc định.
-      expect(settingsOf(env)['diem_thoi_tiet'], 11, reason: 'thôn là điểm thời tiết mặc định');
+      // Điểm thời tiết cùng tên thôn ("Thôn Bản Cằm", id 18) là điểm mặc định.
+      expect(settingsOf(env)['diem_thoi_tiet'], 18, reason: 'thôn là điểm thời tiết mặc định');
       expect(await isFirstRun(env.user), isFalse);
     });
 
@@ -139,17 +139,17 @@ void main() {
       expect(find.byType(AppTabBar), findsOneWidget);
       final card = find.byType(HomeWeatherCard);
       expect(
-        find.descendant(of: card, matching: find.text('Khu vực 3')),
+        find.descendant(of: card, matching: find.text('Thôn Bản Cằm')),
         findsOneWidget,
         reason: 'không cần mở lại app',
       );
       expect(find.descendant(of: card, matching: find.text('Toàn xã')), findsNothing);
-      expect(env.api.calls, contains('/api/thoi-tiet?diem=11'));
+      expect(env.api.calls, contains('/api/thoi-tiet?diem=18'));
 
-      // Mở lại app khi mất mạng: thẻ thời tiết dùng số liệu đã lưu của Khu vực 3, không báo lỗi.
+      // Mở lại app khi mất mạng: thẻ thời tiết dùng số liệu đã lưu của Thôn Bản Cằm, không báo lỗi.
       env.api.offline = true;
       await pumpApp(tester, env);
-      expect(find.descendant(of: card, matching: find.text('Khu vực 3')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Thôn Bản Cằm')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('Thử lại')), findsNothing);
     });
 
@@ -171,7 +171,7 @@ void main() {
 
     testWidgets('ở ngoài xã: báo và để người dùng chọn tay', (tester) async {
       phone(tester);
-      final env = TestEnv(location: FakeLocation(position: nearKv2))..firstRun = true;
+      final env = TestEnv(location: FakeLocation(position: outsideCommune))..firstRun = true;
       await pumpApp(tester, env);
       await tester.tap(find.text('Dùng vị trí của tôi'));
       await tester.pumpAndSettle();
@@ -585,7 +585,7 @@ void main() {
       await tester.tap(find.text('Thư viện ảnh'));
       await tester.pumpAndSettle();
       expect(find.text('Ảnh và video'), findsOneWidget);
-      await tester.tap(find.text('Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026'));
+      await tester.tap(find.text('Diễn tập ứng phó sạt lở đất tại Thôn Bản Cằm năm 2026'));
       await tester.pumpAndSettle();
       expect(find.text('24 ảnh · đăng 04/12/2026'), findsOneWidget);
 
