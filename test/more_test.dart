@@ -13,6 +13,7 @@ import 'package:pcttcuongloi/features/assistant/domain/chat.dart';
 import 'package:pcttcuongloi/features/assistant/presentation/assistant_page.dart' show fallbackNote;
 import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
 import 'package:pcttcuongloi/features/emergency/emergency_sheet.dart';
+import 'package:pcttcuongloi/features/home/presentation/home_weather_card.dart';
 import 'package:pcttcuongloi/features/onboarding/presentation/onboarding_page.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 
@@ -120,6 +121,36 @@ void main() {
       // Chưa có khu_vuc_cua_thon: điểm đo gần tâm xóm nhất (Khu vực 3, id 11) là điểm thời tiết mặc định.
       expect(settingsOf(env)['diem_thoi_tiet'], 11, reason: 'thôn là điểm thời tiết mặc định');
       expect(await isFirstRun(env.user), isFalse);
+    });
+
+    testWidgets('Trang chủ ngay sau lần mở đầu: thời tiết là điểm của thôn, số liệu đã lưu để dùng khi mất mạng', (
+      tester,
+    ) async {
+      phone(tester);
+      final env = TestEnv()..firstRun = true;
+      await pumpApp(tester, env);
+      await tester.tap(find.text(naPai));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tiếp tục'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bỏ qua'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppTabBar), findsOneWidget);
+      final card = find.byType(HomeWeatherCard);
+      expect(
+        find.descendant(of: card, matching: find.text('Khu vực 3')),
+        findsOneWidget,
+        reason: 'không cần mở lại app',
+      );
+      expect(find.descendant(of: card, matching: find.text('Toàn xã')), findsNothing);
+      expect(env.api.calls, contains('/api/thoi-tiet?diem=11'));
+
+      // Mở lại app khi mất mạng: thẻ thời tiết dùng số liệu đã lưu của Khu vực 3, không báo lỗi.
+      env.api.offline = true;
+      await pumpApp(tester, env);
+      expect(find.descendant(of: card, matching: find.text('Khu vực 3')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Thử lại')), findsNothing);
     });
 
     testWidgets('Dùng vị trí của tôi: tự chọn thôn chứa vị trí, bỏ qua bước vị trí vì đã có quyền', (tester) async {

@@ -25,7 +25,17 @@ typedef GpsFix = ({double lat, double lon, double accuracy});
 
 /// Vị trí khi đang dùng app (không xin vị trí nền). Tách lớp để test thay bằng bản giả.
 class LocationService {
-  const LocationService();
+  const LocationService({
+    this.getPosition = Geolocator.getCurrentPosition,
+    this.lastKnown = Geolocator.getLastKnownPosition,
+  });
+
+  /// Geolocator, thay được trong test.
+  final Future<Position> Function({LocationSettings? locationSettings}) getPosition;
+  final Future<Position?> Function({bool forceAndroidLocationManager}) lastKnown;
+
+  /// Mỗi lần thử lấy vị trí chờ tối đa chừng này.
+  static const attemptLimit = Duration(seconds: 15);
 
   Future<LocationAccess> access() async {
     if (!await Geolocator.isLocationServiceEnabled()) return LocationAccess.serviceOff;
@@ -54,14 +64,18 @@ class LocationService {
   }
 
   /// Như [current], kèm sai số để ghi vào phản ánh.
+  /// Độ chính xác trung bình trước (nhanh, ít pin). Hết giờ thì thử thêm một lần độ chính xác cao: có máy chỉ bật GPS
+  /// khi có app xin độ chính xác cao, nên lần đầu không bao giờ có vị trí. Vẫn không được thì dùng vị trí biết gần nhất.
   Future<GpsFix?> fix() async {
+    Future<Position> at(LocationAccuracy accuracy) => getPosition(
+      locationSettings: LocationSettings(accuracy: accuracy, timeLimit: attemptLimit),
+    );
     try {
-      final p = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 15)),
-      );
+      final p = await at(LocationAccuracy.medium)
+          .catchError((Object _) => at(LocationAccuracy.high), test: (e) => e is TimeoutException);
       return (lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
     } catch (_) {
-      final p = await Geolocator.getLastKnownPosition();
+      final p = await lastKnown();
       return p == null ? null : (lat: p.latitude, lon: p.longitude, accuracy: p.accuracy);
     }
   }

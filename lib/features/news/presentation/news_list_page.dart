@@ -23,24 +23,29 @@ import 'news_card.dart';
 import 'news_pager.dart';
 import 'search_field.dart';
 
-/// Chuyên mục khi chưa có danh mục (mất mạng lần đầu): đúng thứ tự trong đặc tả.
+/// Chip "Cảnh báo" do app tạo, đứng ngay sau "Tất cả": danh sách lấy từ `/api/canh-bao`, không từ `/api/tin-tuc`.
+/// Máy chủ không có chuyên mục này trong `chuyen_muc` của `/api/danh-muc`.
+const warningCategory = CodeName('canh-bao', 'Cảnh báo');
+
+/// Chuyên mục khi chưa có danh mục (mất mạng lần đầu): đúng khoá và thứ tự của `/api/danh-muc`.
 const _fallbackCategories = [
-  CodeName('canh-bao', 'Cảnh báo'),
-  CodeName('du-bao', 'Dự báo'),
-  CodeName('chi-dao', 'Chỉ đạo'),
-  CodeName('bao-cao', 'Báo cáo'),
-  CodeName('hoat-dong', 'Hoạt động'),
-  CodeName('huong-dan', 'Cẩm nang'),
+  CodeName('thoi-tiet', 'Tin thời tiết'),
+  CodeName('thien-tai', 'Tin thiên tai'),
+  CodeName('chi-dao', 'Chỉ đạo, điều hành'),
+  CodeName('bao-cao', 'Văn bản báo cáo'),
+  CodeName('huong-dan', 'Hướng dẫn phòng tránh'),
+  CodeName('hoat-dong', 'Hoạt động của xã'),
 ];
 
 /// Câu khi chuyên mục chưa có tin.
 String emptyNewsText(String? category) => switch (category) {
   'canh-bao' => 'Bản tin cảnh báo sẽ được đăng tại đây.',
-  'du-bao' => 'Bản tin dự báo sẽ được đăng tại đây.',
-  'chi-dao' => 'Văn bản chỉ đạo sẽ được đăng tại đây.',
+  'thoi-tiet' => 'Tin thời tiết sẽ được đăng tại đây.',
+  'thien-tai' => 'Tin thiên tai sẽ được đăng tại đây.',
+  'chi-dao' => 'Văn bản chỉ đạo, điều hành sẽ được đăng tại đây.',
   'bao-cao' => 'Văn bản báo cáo sẽ được đăng tại đây.',
-  'hoat-dong' => 'Tin hoạt động sẽ được đăng tại đây.',
-  'huong-dan' => 'Bài cẩm nang sẽ được đăng tại đây.',
+  'huong-dan' => 'Bài hướng dẫn phòng tránh sẽ được đăng tại đây.',
+  'hoat-dong' => 'Tin hoạt động của xã sẽ được đăng tại đây.',
   _ => 'Tin sẽ được đăng tại đây.',
 };
 
@@ -99,7 +104,11 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
     if (q.isNotEmpty) _runSearch();
   }
 
+  bool get _warningsOnly => _category == warningCategory.key;
+
   Future<void> _runSearch() async {
+    // Chip Cảnh báo lọc bản tin ngay trên máy, không gọi tìm tin.
+    if (_warningsOnly) return;
     final category = _category, query = _query;
     setState(() {
       _searchFirst = const AsyncLoading();
@@ -117,6 +126,7 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
   Future<void> _refresh() async {
     setState(() => _pager = null);
     if (_query.isNotEmpty) return _runSearch();
+    if (_warningsOnly) return ref.read(warningsProvider.notifier).refresh();
     await Future.wait([
       ref.read(newsFirstPageProvider(_category).notifier).refresh(),
       ref.read(warningsProvider.notifier).refresh(),
@@ -134,10 +144,16 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ref.watch(catalogProvider).value?.data.newsCategories ?? _fallbackCategories;
+    final categories = [
+      warningCategory,
+      ...(ref.watch(catalogProvider).value?.data.newsCategories ?? _fallbackCategories).where(
+        (c) => c.key != warningCategory.key,
+      ),
+    ];
     final searching = _query.isNotEmpty;
-    final browse = searching ? null : ref.watch(newsFirstPageProvider(_category));
-    final first = searching ? _searchFirst : browse!.whenData((c) => c.data);
+    final warningsOnly = _warningsOnly;
+    final browse = searching || warningsOnly ? null : ref.watch(newsFirstPageProvider(_category));
+    final first = warningsOnly ? null : (searching ? _searchFirst : browse!.whenData((c) => c.data));
     final warnings = ref.watch(warningsProvider);
     final shown = _warningsFor(warnings.value?.data.items ?? const []);
     final offline = [browse?.value, warnings.value].whereType<Cached<Object>>().where((c) => c.offline);
@@ -150,7 +166,18 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
         WarningCard(warning: w, onPressed: () => context.go('/tin-tuc/canh-bao/${w.id}')),
         const SizedBox(height: AppSpace.cardGap),
       ],
-      if (pager != null) ...[
+      if (warningsOnly) ...[
+        if (warnings.value != null) ...[
+          if (shown.isEmpty)
+            EmptyState(
+              searching ? 'Không tìm thấy bản tin nào khớp “$_query”.' : emptyNewsText(warningCategory.key),
+              icon: searching ? LucideIcons.searchX : LucideIcons.fileText,
+            ),
+        ] else if (warnings.hasError)
+          ErrorRetry(onRetry: _refresh)
+        else
+          ..._skeletons,
+      ] else if (pager != null) ...[
         if (pager.items.isEmpty && shown.isEmpty)
           EmptyState(
             searching ? 'Không tìm thấy tin nào khớp “$_query”.' : emptyNewsText(_category),
@@ -164,7 +191,7 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
       ] else if (first is AsyncError)
         ErrorRetry(onRetry: _refresh)
       else
-        for (var i = 0; i < 3; i++) ...[const NewsCardSkeleton(), const SizedBox(height: AppSpace.cardGap)],
+        ..._skeletons,
     ];
 
     return NotificationListener<ScrollNotification>(
@@ -257,6 +284,10 @@ class _CategoryChips extends StatelessWidget {
     );
   }
 }
+
+final _skeletons = [
+  for (var i = 0; i < 3; i++) ...const [NewsCardSkeleton(), SizedBox(height: AppSpace.cardGap)],
+];
 
 /// Hàng chip cao bằng vùng chạm 44, chip chỉ cao 36: trừ phần dư để khoảng trông thấy vẫn là 12.
 const _aroundChips = AppSpace.cardGap - (AppSize.touch - AppSize.chip) / 2;

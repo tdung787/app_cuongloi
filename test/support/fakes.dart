@@ -261,8 +261,12 @@ class FakePhotos extends ReportPhotos {
     return name;
   }
 
+  /// Gọi đúng lúc chuyển ảnh, trước khi tệp nằm ở chỗ mới.
+  void Function(String name)? onCommit;
+
   @override
   Future<void> commit(String tempName, String name) async {
+    onCommit?.call(name);
     files
       ..remove(tempName)
       ..add(name);

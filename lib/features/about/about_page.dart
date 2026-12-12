@@ -45,7 +45,7 @@ class AboutPage extends StatelessWidget {
       children: [
         const BackLink(label: 'Thêm', fallback: '/them'),
         const SizedBox(height: AppSpace.section),
-        const Center(child: ExcludeSemantics(child: Pending.communeLogo ?? _LogoPlaceholder())),
+        Center(child: ExcludeSemantics(child: Pending.communeLogo)),
         const SizedBox(height: AppSpace.card),
         Semantics(
           header: true,
@@ -134,22 +134,5 @@ class _LinkRow extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-/// Vòng tròn nét liền màu line, giữ chỗ cho logo xã.
-class _LogoPlaceholder extends StatelessWidget {
-  const _LogoPlaceholder();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: AppSize.logo,
-    height: AppSize.logo,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: AppColors.cham50,
-      border: Border.all(color: AppColors.cham200),
-    ),
-    child: const Icon(LucideIcons.landmark, size: AppSize.resultIconGlyph, color: AppColors.cham500),
   );
 }

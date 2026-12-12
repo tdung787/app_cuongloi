@@ -189,13 +189,15 @@ void main() {
         TestEnv(
           api: RecordedApi(
             overrides: {
-              '/api/tin-tuc': {'data': <Object>[], 'trang': 1, 'so_trang': 1, 'tong': 0},
+              '/api/tin-tuc': {'items': <Object>[], 'trang': 1, 'so_trang': 1, 'tong': 0},
             },
           ),
         ),
       );
       await openTab(tester, 'Tin');
-      await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo'));
+      await tester.ensureVisible(find.widgetWithText(AppChip, 'Chỉ đạo, điều hành'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo, điều hành'));
       await tester.pumpAndSettle();
       await shot('news_08_chi_dao_trong');
     });
@@ -391,6 +393,20 @@ void main() {
       await pumpApp(tester, TestEnv());
       await goTo(tester, '/them/phan-anh-da-luu?luc=2026-12-08T16:52:00&anh=2');
       await shot('report_16_da_luu');
+    });
+
+    golden('15 gửi xong, cỡ chữ 200%, bản thử: hai nút ghim ở đáy', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv()..demo = true);
+      await goTo(tester, '/them/phan-anh-xong?ma=R8MQ4TZH');
+      await shot('report_15_da_gui_200_ban_thu');
+    });
+
+    golden('16 đã lưu, cỡ chữ 200%, bản thử: hai nút ghim ở đáy', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv()..demo = true);
+      await goTo(tester, '/them/phan-anh-da-luu?luc=2026-12-08T16:52:00&anh=2');
+      await shot('report_16_da_luu_200_ban_thu');
     });
 
     golden('17 Phản ánh của tôi', (tester) async {
@@ -684,6 +700,25 @@ void main() {
       await pumpApp(tester, withHamlet());
       await goTo(tester, '/them/tro-ly');
       await shot('ai_200');
+    });
+
+    golden('cỡ chữ 200%: bảng Gọi khẩn cấp', (tester) async {
+      phone(tester, dpr: 1, scale: 2);
+      await pumpApp(tester, TestEnv());
+      await tester.tap(find.bySemanticsLabel('Gọi khẩn cấp'));
+      await tester.pumpAndSettle();
+      await shot('home_05_khan_cap_200');
+    });
+
+    golden('cỡ chữ 200%: danh bạ dưới câu trả lời của trợ lý', (tester) async {
+      phone(tester, dpr: 1, height: 1400, scale: 2);
+      await pumpApp(tester, withHamlet());
+      await goTo(tester, '/them/tro-ly');
+      await tester.enterText(find.byType(TextField).hitTestable(), 'Thấy dấu hiệu sạt lở thì làm gì?');
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel('Gửi câu hỏi'));
+      await tester.pumpAndSettle();
+      await shot('ai_30_danh_ba_200');
     });
   });
 

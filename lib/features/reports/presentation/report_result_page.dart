@@ -28,7 +28,7 @@ class ReportResultPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = this.code;
-    return ListView(
+    final content = ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.section, AppSpace.screen, AppSpace.section),
       children: [
         if (code != null) ...[
@@ -99,11 +99,28 @@ class ReportResultPage extends StatelessWidget {
             style: AppText.body.copyWith(color: AppColors.ink2),
           ),
         ],
-        // Ảnh 16 để khoảng trống lớn trên hai nút, để nút nằm cùng chỗ với ảnh 15.
-        SizedBox(height: code == null ? AppSpace.section * 5 : AppSpace.section + AppSpace.cardGap),
-        AppButton(label: 'Xem phản ánh của tôi', onPressed: () => context.go('/them/phan-anh-cua-toi')),
-        const SizedBox(height: AppSpace.xs),
-        AppButton(label: 'Về Trang chủ', variant: AppButtonVariant.text, onPressed: () => context.go('/')),
+      ],
+    );
+    // Hai nút ghim ở đáy màn, luôn thấy mà không cần cuộn (cả khi chữ to, khi có dải bản thử).
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: content),
+        MediaQuery.withClampedTextScaling(
+          // Như thanh nút của chi tiết bản tin: ở cỡ chữ 200% hai nút không chiếm hết chỗ của mã phản ánh.
+          maxScaleFactor: AppSize.barTextScaleMax,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.screen, AppSpace.gap, AppSpace.screen, AppSpace.card),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(label: 'Xem phản ánh của tôi', onPressed: () => context.go('/them/phan-anh-cua-toi')),
+                const SizedBox(height: AppSpace.xs),
+                AppButton(label: 'Về Trang chủ', variant: AppButtonVariant.text, onPressed: () => context.go('/')),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Android 12 trở lên: màn khởi động của hệ thống, chỉ có biểu tượng app trên nền cham-900.
-         Không làm thêm màn khởi động bằng Flutter. Biểu tượng tạm, chờ quyết định 6. -->
+         Không làm thêm màn khởi động bằng Flutter. Biểu tượng là logo xã (quyết định 6, người dùng chọn). -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/cham900</item>

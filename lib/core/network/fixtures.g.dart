@@ -15,8 +15,8 @@ const fixtureFiles = <String, String>{
    "noi_dung": "Do ảnh hưởng của không khí lạnh tăng cường, từ chiều tối 08/12 xã Cường Lợi có rét hại.\nNhiệt độ trung bình ngày 6 đến 8°, thấp nhất 4 đến 5°. Đợt rét có thể kéo dài trên 10 ngày.",
    "khuyen_cao": "Giữ ấm cho người già, trẻ nhỏ và người ốm. Hạn chế ra ngoài lúc sáng sớm và ban đêm.\nKhông đốt than, củi để sưởi trong phòng kín.\nChe chắn chuồng trại, cho trâu bò ăn đủ. Không thả gia súc trên núi cao.\nTheo dõi bản tin trên app và loa truyền thanh của xã.",
    "khu_vuc": [],
-   "hieu_luc_tu": "2026-12-08T18:00:00+07:00",
-   "hieu_luc_den": "2026-12-18T18:00:00+07:00",
+   "hieu_luc_tu": "2026-12-09T18:00:00+07:00",
+   "hieu_luc_den": "2026-12-15T18:00:00+07:00",
    "phat_luc": "2026-12-08T11:30:00+07:00",
    "thu_hoi_luc": null,
    "nguon": "UBND xã Cường Lợi",
@@ -38,8 +38,8 @@ const fixtureFiles = <String, String>{
     "Khu vực 5",
     "Khu vực 6"
    ],
-   "hieu_luc_tu": "2026-12-08T20:00:00+07:00",
-   "hieu_luc_den": "2026-12-09T20:00:00+07:00",
+   "hieu_luc_tu": "2026-12-09T20:00:00+07:00",
+   "hieu_luc_den": "2026-12-11T20:00:00+07:00",
    "phat_luc": "2026-12-08T14:10:00+07:00",
    "thu_hoi_luc": null,
    "nguon": "UBND xã Cường Lợi",
@@ -62,7 +62,7 @@ const fixtureFiles = <String, String>{
    ],
    "hieu_luc_tu": "2026-12-11T18:00:00+07:00",
    "hieu_luc_den": "2026-12-12T18:00:00+07:00",
-   "phat_luc": "2026-12-10T09:00:00+07:00",
+   "phat_luc": "2026-12-09T09:00:00+07:00",
    "thu_hoi_luc": null,
    "nguon": "UBND xã Cường Lợi",
    "trang_thai": "chua_hieu_luc",
@@ -154,28 +154,28 @@ const fixtureFiles = <String, String>{
  "anh_toi_da": 4,
  "chuyen_muc": [
   {
-   "khoa": "canh-bao",
-   "nhan": "Cảnh báo"
+   "khoa": "thoi-tiet",
+   "nhan": "Tin thời tiết"
   },
   {
-   "khoa": "du-bao",
-   "nhan": "Dự báo"
+   "khoa": "thien-tai",
+   "nhan": "Tin thiên tai"
   },
   {
    "khoa": "chi-dao",
-   "nhan": "Chỉ đạo"
+   "nhan": "Chỉ đạo, điều hành"
   },
   {
    "khoa": "bao-cao",
-   "nhan": "Báo cáo"
-  },
-  {
-   "khoa": "hoat-dong",
-   "nhan": "Hoạt động"
+   "nhan": "Văn bản báo cáo"
   },
   {
    "khoa": "huong-dan",
-   "nhan": "Cẩm nang"
+   "nhan": "Hướng dẫn phòng tránh"
+  },
+  {
+   "khoa": "hoat-dong",
+   "nhan": "Hoạt động của xã"
   }
  ],
  "so_khan_cap": [
@@ -1102,8 +1102,8 @@ const fixtureFiles = <String, String>{
    "slug": "ban-tin-du-bao-thoi-tiet-3-ngay-toi",
    "tieu_de": "Bản tin dự báo thời tiết 3 ngày tới cho xã Cường Lợi",
    "tom_tat": "Do ảnh hưởng của không khí lạnh tăng cường, từ chiều tối 08/12 xã Cường Lợi trời rét hại. Nhiệt độ thấp nhất 4 đến 6°, vùng núi cao có nơi dưới 4°.",
-   "chuyen_muc": "du-bao",
-   "chuyen_muc_nhan": "Dự báo",
+   "chuyen_muc": "thoi-tiet",
+   "chuyen_muc_nhan": "Tin thời tiết",
    "noi_bat": true,
    "xuat_ban_luc": "2026-12-08T14:30:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/du-bao.jpg",
@@ -1130,7 +1130,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "UBND xã chỉ đạo phòng, chống rét cho người và gia súc",
    "tom_tat": "UBND xã yêu cầu các xóm rà soát hộ nghèo, người già neo đơn để hỗ trợ chăn, áo ấm.",
    "chuyen_muc": "chi-dao",
-   "chuyen_muc_nhan": "Chỉ đạo",
+   "chuyen_muc_nhan": "Chỉ đạo, điều hành",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-08T11:20:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/chi-dao.jpg",
@@ -1148,7 +1148,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Cách chăm sóc trâu bò trong những ngày rét đậm, rét hại",
    "tom_tat": "Che kín chuồng bằng bạt hoặc phên tre, để hở phía trên cho thoáng khí.",
    "chuyen_muc": "huong-dan",
-   "chuyen_muc_nhan": "Cẩm nang",
+   "chuyen_muc_nhan": "Hướng dẫn phòng tránh",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-06T08:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/huong-dan.jpg",
@@ -1166,8 +1166,8 @@ const fixtureFiles = <String, String>{
    "slug": "canh-bao-nguy-co-sat-lo-khu-vuc-2-3",
    "tieu_de": "Cảnh báo nguy cơ sạt lở đất tại Khu vực 2 và Khu vực 3",
    "tom_tat": "Mưa kéo dài nhiều ngày làm đất đá trên các taluy dọc đường liên xóm bị ngấm nước, có nguy cơ sạt lở.",
-   "chuyen_muc": "canh-bao",
-   "chuyen_muc_nhan": "Cảnh báo",
+   "chuyen_muc": "thien-tai",
+   "chuyen_muc_nhan": "Tin thiên tai",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-06T05:45:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/canh-bao.jpg",
@@ -1184,7 +1184,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Diễn tập ứng phó sạt lở đất tại Khu vực 4 năm 2026",
    "tom_tat": "Sáng 04/12, xã tổ chức diễn tập sơ tán 35 hộ dân khỏi vùng nguy cơ sạt lở tại Khu vực 4.",
    "chuyen_muc": "hoat-dong",
-   "chuyen_muc_nhan": "Hoạt động",
+   "chuyen_muc_nhan": "Hoạt động của xã",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-04T16:05:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/hoat-dong.jpg",
@@ -1201,7 +1201,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Báo cáo tình hình thiên tai tháng 11 năm 2026",
    "tom_tat": "Trong tháng 11, trên địa bàn xã xảy ra 2 điểm sạt lở taluy dương, không có thiệt hại về người.",
    "chuyen_muc": "bao-cao",
-   "chuyen_muc_nhan": "Báo cáo",
+   "chuyen_muc_nhan": "Văn bản báo cáo",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-01T17:40:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/bao-cao.jpg",
@@ -1224,8 +1224,8 @@ const fixtureFiles = <String, String>{
    "slug": "nhan-dinh-xu-the-thoi-tiet-thang-12",
    "tieu_de": "Nhận định xu thế thời tiết tháng 12 năm 2026",
    "tom_tat": "Tháng 12 có khả năng xuất hiện 3 đến 4 đợt không khí lạnh, trong đó có 1 đến 2 đợt gây rét đậm, rét hại.",
-   "chuyen_muc": "du-bao",
-   "chuyen_muc_nhan": "Dự báo",
+   "chuyen_muc": "thoi-tiet",
+   "chuyen_muc_nhan": "Tin thời tiết",
    "noi_bat": false,
    "xuat_ban_luc": "2026-12-01T10:15:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/du-bao.jpg",
@@ -1242,7 +1242,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Chuẩn bị túi đồ khẩn cấp cho gia đình mùa mưa bão",
    "tom_tat": "Túi đồ khẩn cấp gồm: nước uống, lương khô, đèn pin, pin dự phòng, thuốc thông dụng, giấy tờ quan trọng bọc nilon.",
    "chuyen_muc": "huong-dan",
-   "chuyen_muc_nhan": "Cẩm nang",
+   "chuyen_muc_nhan": "Hướng dẫn phòng tránh",
    "noi_bat": false,
    "xuat_ban_luc": "2026-11-28T09:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/huong-dan.jpg",
@@ -1259,7 +1259,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Nhận biết dấu hiệu sắp xảy ra sạt lở đất",
    "tom_tat": "Mặt đất, tường nhà xuất hiện vết nứt mới; cây cối, cột điện nghiêng; nước suối đột ngột đục hoặc cạn.",
    "chuyen_muc": "huong-dan",
-   "chuyen_muc_nhan": "Cẩm nang",
+   "chuyen_muc_nhan": "Hướng dẫn phòng tránh",
    "noi_bat": false,
    "xuat_ban_luc": "2026-11-20T08:30:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/huong-dan.jpg",
@@ -1277,7 +1277,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Kiện toàn Ban Chỉ huy phòng chống thiên tai và tìm kiếm cứu nạn xã",
    "tom_tat": "UBND xã ban hành quyết định kiện toàn Ban Chỉ huy phòng chống thiên tai và tìm kiếm cứu nạn năm 2026.",
    "chuyen_muc": "chi-dao",
-   "chuyen_muc_nhan": "Chỉ đạo",
+   "chuyen_muc_nhan": "Chỉ đạo, điều hành",
    "noi_bat": false,
    "xuat_ban_luc": "2026-11-15T14:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/chi-dao.jpg",
@@ -1294,7 +1294,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Tập huấn phòng chống thiên tai cho cán bộ xóm",
    "tom_tat": "40 cán bộ xóm tham gia tập huấn kỹ năng cảnh báo sớm và sơ cứu ban đầu.",
    "chuyen_muc": "hoat-dong",
-   "chuyen_muc_nhan": "Hoạt động",
+   "chuyen_muc_nhan": "Hoạt động của xã",
    "noi_bat": false,
    "xuat_ban_luc": "2026-11-10T08:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/hoat-dong.jpg",
@@ -1311,7 +1311,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Báo cáo tình hình thiên tai tháng 10 năm 2026",
    "tom_tat": "Tháng 10 không xảy ra thiên tai gây thiệt hại trên địa bàn xã.",
    "chuyen_muc": "bao-cao",
-   "chuyen_muc_nhan": "Báo cáo",
+   "chuyen_muc_nhan": "Văn bản báo cáo",
    "noi_bat": false,
    "xuat_ban_luc": "2026-11-01T17:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/bao-cao.jpg",
@@ -1327,8 +1327,8 @@ const fixtureFiles = <String, String>{
    "slug": "du-bao-mua-vua-mua-to",
    "tieu_de": "Dự báo mưa vừa, mưa to trên địa bàn xã từ đêm nay đến hết ngày mai",
    "tom_tat": "Từ đêm 20/10 đến hết ngày 21/10, xã có mưa vừa, mưa to, lượng mưa phổ biến 30 đến 60 mm.",
-   "chuyen_muc": "du-bao",
-   "chuyen_muc_nhan": "Dự báo",
+   "chuyen_muc": "thoi-tiet",
+   "chuyen_muc_nhan": "Tin thời tiết",
    "noi_bat": false,
    "xuat_ban_luc": "2026-10-20T16:30:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/du-bao.jpg",
@@ -1345,7 +1345,7 @@ const fixtureFiles = <String, String>{
    "tieu_de": "Kiểm tra khu sơ tán tập trung trước mùa mưa",
    "tom_tat": "Đoàn công tác của xã kiểm tra 17 khu sơ tán tập trung, bổ sung đèn, nước và nhà vệ sinh.",
    "chuyen_muc": "hoat-dong",
-   "chuyen_muc_nhan": "Hoạt động",
+   "chuyen_muc_nhan": "Hoạt động của xã",
    "noi_bat": false,
    "xuat_ban_luc": "2026-05-12T09:00:00+07:00",
    "anh": "https://pcttcuongloi.girc.edu.vn/images/minh-hoa/hoat-dong.jpg",

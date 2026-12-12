@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -135,7 +136,9 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('cache_song_song');
     addTearDown(() => dir.deleteSync(recursive: true));
     final cache = JsonCache(dir);
-    await Future.wait([for (var i = 0; i < 8; i++) cache.write('/api/ban-do/lop', {'lan': i})]);
+    await Future.wait([
+      for (var i = 0; i < 8; i++) cache.write('/api/ban-do/lop', {'lan': i}),
+    ]);
     expect(((await cache.read('/api/ban-do/lop'))!.body! as Map)['lan'], isA<int>());
     expect(dir.listSync().where((f) => f.path.endsWith('.tmp')), isEmpty, reason: 'không để sót tệp tạm');
   });
@@ -381,6 +384,38 @@ void main() {
     final w = WarningFeed.fromJson((await FixtureJsonApi().get('/api/canh-bao'))! as Json).items.first;
     expect(w.adviceSteps.length, 4);
     expect(w.level, CapLevel.c2);
+  });
+
+  group('Dữ liệu giả theo ngày chạy', () {
+    for (final now in [
+      DateTime.utc(2026, 12, 10, 7, 15), // đúng ngày của tệp mẫu, 14:15 giờ VN: không dời
+      DateTime.utc(2027, 3, 4, 17, 30), // 00:30 giờ VN
+      DateTime.utc(2027, 3, 4, 1), // 08:00
+      DateTime.utc(2027, 3, 4, 16, 59), // 23:59
+    ]) {
+      test('lúc $now: bản đang hiệu lực bao quanh giờ chạy, bản chưa hiệu lực từ ngày mai, giờ phát đã qua', () async {
+        final feed = WarningFeed.fromJson((await FixtureJsonApi(now: () => now).get('/api/canh-bao'))! as Json);
+        final byStatus = <WarningStatus, List<Warning>>{};
+        for (final w in feed.items) {
+          (byStatus[w.status] ??= []).add(w);
+          expect(w.issuedAt.isAfter(now), isFalse, reason: 'bản ${w.id} phát lúc ${w.issuedAt}');
+        }
+        final today = now.toUtc().add(const Duration(hours: 7));
+        final tomorrow = DateTime.utc(today.year, today.month, today.day + 1).subtract(const Duration(hours: 7));
+        for (final w in byStatus[WarningStatus.active]!) {
+          expect(w.validFrom!.isBefore(now) && w.validTo!.isAfter(now), isTrue, reason: 'bản ${w.id}');
+        }
+        int dayOf(DateTime t) => t.toUtc().add(const Duration(hours: 7)).difference(DateTime.utc(2026)).inDays;
+        expect(byStatus[WarningStatus.active]!.map((w) => dayOf(w.validTo!) - dayOf(now)).reduce(max), 5);
+        expect(byStatus[WarningStatus.active]!.map((w) => dayOf(now) - dayOf(w.validFrom!)), everyElement(1));
+        for (final w in byStatus[WarningStatus.upcoming]!) {
+          expect(w.validFrom!.isBefore(tomorrow), isFalse, reason: 'bản ${w.id} bắt đầu từ ngày mai');
+        }
+        for (final w in byStatus[WarningStatus.expired]!) {
+          expect(w.validTo!.isBefore(now), isTrue, reason: 'bản ${w.id}');
+        }
+      });
+    }
   });
 
   test('foldVi bỏ dấu', () {

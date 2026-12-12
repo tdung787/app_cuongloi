@@ -51,7 +51,8 @@ Future<T> _readOnce<T>(WidgetRef ref, ProviderListenable<Future<T>> provider) as
   }
 }
 
-/// Lưu thôn đã chọn. Thôn là điểm thời tiết mặc định (mục 8): thời tiết chuyển sang điểm đo của khu vực của thôn.
+/// Lưu thôn đã chọn. Thôn là điểm thời tiết mặc định (mục 8): thời tiết chuyển ngay sang điểm đo của khu vực của thôn,
+/// và tải sẵn số liệu điểm đó vào bộ nhớ đệm để mất mạng vẫn có dữ liệu cũ.
 Future<void> saveHamlet(WidgetRef ref, Hamlet hamlet) async {
   await ref.read(userStoreProvider).write(UserKey.hamlet, hamlet.name);
   ref.invalidate(myHamletProvider);
@@ -62,5 +63,7 @@ Future<void> saveHamlet(WidgetRef ref, Hamlet hamlet) async {
     weatherProvider(null).future,
   ).then<WeatherReport?>((c) => c.data, onError: (_) => null);
   final point = report?.points.where((p) => p.name == area).firstOrNull;
-  if (point != null) await ref.read(selectedPointProvider.notifier).select(point.id);
+  if (point == null) return;
+  await ref.read(selectedPointProvider.notifier).select(point.id);
+  await _readOnce(ref, weatherProvider(point.id).future).then((_) {}, onError: (_) {});
 }

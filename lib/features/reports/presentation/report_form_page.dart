@@ -274,12 +274,13 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
       try {
         final temp = await _photos.store(f.key, r);
         if (!mounted) return;
-        // Bản nháp ghi tên mới trước, rồi mới chuyển ảnh: tắt app ở giữa thì ảnh chỉ sót trong thư mục tạm.
+        // Chuyển ảnh xong mới ghi tên vào bản nháp và vẽ ô ảnh: ô ảnh không bao giờ đọc một tệp chưa có.
+        // shortcut: tắt app đúng giữa hai bước thì ảnh sót trong thư mục của phản ánh, không ai dọn; thêm dọn nếu gặp.
         final name = _photos.finalName(f.key, temp);
+        await _photos.commit(temp, name);
         f.photos.add(name);
         _save?.cancel();
         await _saveNow();
-        await _photos.commit(temp, name);
         if (mounted) setState(() {});
       } catch (_) {
         if (mounted) showAppSnackBar(context, 'Không đọc được một ảnh. Chọn ảnh khác.');

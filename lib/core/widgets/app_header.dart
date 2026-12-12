@@ -1,5 +1,3 @@
-import 'dart:ui' show PathMetric;
-
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,10 +52,7 @@ class AppHeader extends StatelessWidget {
 
                   return Row(
                     children: [
-                      GestureDetector(
-                        onLongPress: onMarkLongPress,
-                        child: Pending.headerMark ?? const _MarkPlaceholder(),
-                      ),
+                      GestureDetector(onLongPress: onMarkLongPress, child: Pending.headerMark),
                       const SizedBox(width: _markGap),
                       Expanded(
                         child: Column(
@@ -128,34 +123,4 @@ class AppHeader extends StatelessWidget {
     painter.dispose();
     return w;
   }
-}
-
-/// Ô nét đứt 32 giữ chỗ cho biểu tượng app (chờ quyết định 6).
-class _MarkPlaceholder extends StatelessWidget {
-  const _MarkPlaceholder();
-
-  @override
-  Widget build(BuildContext context) => const CustomPaint(size: Size.square(AppSize.iconBox), painter: _DashedRRect());
-}
-
-class _DashedRRect extends CustomPainter {
-  const _DashedRRect();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), const Radius.circular(AppRadius.badge)));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = AppColors.cham200;
-    for (final PathMetric m in path.computeMetrics()) {
-      for (double d = 0; d < m.length; d += 6) {
-        canvas.drawPath(m.extractPath(d, d + 3), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRect old) => false;
 }

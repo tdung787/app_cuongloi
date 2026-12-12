@@ -10,6 +10,7 @@ import 'package:pcttcuongloi/app.dart';
 import 'package:pcttcuongloi/core/data/cached_loader.dart';
 import 'package:pcttcuongloi/core/data/providers.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
+import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/platform/alarm.dart';
@@ -126,13 +127,14 @@ Future<void> pumpApp(WidgetTester tester, TestEnv env, {Key? key}) async {
   await precacheWeatherImages(tester);
 }
 
-/// Ảnh asset giải mã ngoài fake async, không thì ảnh nền thẻ thời tiết trống trong ảnh golden.
+/// Ảnh asset giải mã ngoài fake async, không thì ảnh nền thẻ thời tiết và logo xã trống trong ảnh golden.
 Future<void> precacheWeatherImages(WidgetTester tester) async {
   final context = tester.element(find.byType(App));
   await tester.runAsync(() async {
     for (final n in ['nang', 'may', 'mua']) {
       await precacheImage(AssetImage('assets/images/weather/$n.webp'), context);
     }
+    await precacheImage(const AssetImage(Pending.communeLogoAsset), context);
   });
   await tester.pumpAndSettle();
 }

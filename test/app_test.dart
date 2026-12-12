@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/theme/app_theme.dart';
@@ -88,6 +89,18 @@ void main() {
     expect(dialed, ['113', '115']);
     expect(find.text('Không mở được ứng dụng gọi điện. Hãy bấm số 115 trên máy.'), findsOneWidget);
   });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('cỡ chữ ${(scale * 100).round()}%: cột số của bảng Gọi khẩn cấp nở theo, số không xuống dòng', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(const EmergencyList(), scale: scale));
+      for (final e in emergencyNumbers) {
+        final p = tester.renderObject<RenderParagraph>(find.text(e.number));
+        expect(p.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(p.size.width), reason: '${e.number} vừa cột');
+      }
+    });
+  }
 
   group('Thanh tiêu đề theo cỡ chữ', () {
     for (final (scale, subtitle, label) in [(1.0, true, true), (1.3, false, false), (2.0, false, false)]) {

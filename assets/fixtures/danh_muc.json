@@ -40,28 +40,28 @@
  "anh_toi_da": 4,
  "chuyen_muc": [
   {
-   "khoa": "canh-bao",
-   "nhan": "Cảnh báo"
+   "khoa": "thoi-tiet",
+   "nhan": "Tin thời tiết"
   },
   {
-   "khoa": "du-bao",
-   "nhan": "Dự báo"
+   "khoa": "thien-tai",
+   "nhan": "Tin thiên tai"
   },
   {
    "khoa": "chi-dao",
-   "nhan": "Chỉ đạo"
+   "nhan": "Chỉ đạo, điều hành"
   },
   {
    "khoa": "bao-cao",
-   "nhan": "Báo cáo"
-  },
-  {
-   "khoa": "hoat-dong",
-   "nhan": "Hoạt động"
+   "nhan": "Văn bản báo cáo"
   },
   {
    "khoa": "huong-dan",
-   "nhan": "Cẩm nang"
+   "nhan": "Hướng dẫn phòng tránh"
+  },
+  {
+   "khoa": "hoat-dong",
+   "nhan": "Hoạt động của xã"
   }
  ],
  "so_khan_cap": [

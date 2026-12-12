@@ -37,6 +37,8 @@ flutter:
   assets:
     # Ảnh nền thẻ thời tiết, lấy từ trang web của xã (images/giao-dien/thoi-tiet-*.webp).
     - assets/images/weather/
+    # Logo xã "Cường Lợi Ngày Mới": thanh tiêu đề, màn Giới thiệu (biểu tượng app nằm ở android/ và ios/).
+    - assets/images/logo_xa.png
     # Giấy phép của phông, hiện trong trang "Giấy phép mã nguồn mở".
     - assets/fonts/OFL.txt
     # Nền nhạt cho Google Maps (style JSON, không dùng Map ID vì Map ID bị tính phí).

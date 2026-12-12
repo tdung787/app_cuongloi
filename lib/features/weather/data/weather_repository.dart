@@ -45,6 +45,8 @@ class SelectedPoint extends AsyncNotifier<int?> {
   }
 
   Future<void> select(int? point) async {
+    // Lần đầu dùng provider ngay trong select (lần mở đầu): đợi build() đọc xong, kẻo nó ghi đè điểm mới bằng giá trị cũ.
+    await future.then((_) {}, onError: (_) {});
     state = AsyncData(point);
     final settings = await _store.read(UserKey.settings);
     await _store.write(UserKey.settings, {if (settings is Map) ...settings, _key: point});

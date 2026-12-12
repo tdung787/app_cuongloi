@@ -44,7 +44,8 @@ class FixtureJsonApi implements JsonApi {
   static const _newsPerPage = 12;
   static const _codeChars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 ký tự, bỏ chữ dễ nhầm
 
-  Future<Object?> _load(String name) async => _files[name] ??= jsonDecode(fixtureFiles[name]!);
+  Future<Object?> _load(String name) async =>
+      _files[name] ??= shiftFixtureDays(jsonDecode(fixtureFiles[name]!), _now());
 
   Future<List<Map<String, Object?>>> _list(String name) async =>
       (((await _load(name))! as Map)['items'] as List).cast<Map<String, Object?>>();
@@ -191,4 +192,30 @@ class RoutedJsonApi implements JsonApi {
   @override
   Future<Object?> post(String path, {Object? data, Map<String, String>? headers, Duration? timeout}) =>
       _pick(path).post(path, data: data, headers: headers, timeout: timeout);
+}
+
+/// Ngày mà mọi mốc giờ trong `assets/fixtures/` lấy làm "hôm nay" (`bay_gio` của tệp).
+final fixtureDay = DateTime.utc(2026, 12, 10);
+
+final _vnTime = RegExp(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+07:00$');
+
+/// Dời mọi mốc giờ (dạng `…+07:00`) trong [json] đi trọn số ngày từ [fixtureDay] tới ngày của [now]:
+/// bản thử luôn đúng trạng thái (bản tin đang hiệu lực từ hôm qua, chưa hiệu lực từ ngày mai), giữ nguyên giờ trong ngày.
+/// Tệp mẫu đặt bản đang hiệu lực từ hôm trước tới hôm sau, nên đúng ở mọi giờ trong ngày.
+Object? shiftFixtureDays(Object? json, DateTime now) {
+  final vn = now.toUtc().add(const Duration(hours: 7));
+  final days = DateTime.utc(vn.year, vn.month, vn.day).difference(fixtureDay).inDays;
+  if (days == 0) return json;
+  String shift(String s) {
+    final t = DateTime.parse('${s.substring(0, 19)}Z').add(Duration(days: days)); // giờ VN viết như UTC
+    return '${t.toIso8601String().substring(0, 19)}+07:00';
+  }
+
+  Object? walk(Object? v) => switch (v) {
+    final String s when _vnTime.hasMatch(s) => shift(s),
+    final Map<String, Object?> m => {for (final e in m.entries) e.key: walk(e.value)},
+    final List<Object?> l => [for (final x in l) walk(x)],
+    _ => v,
+  };
+  return walk(json);
 }

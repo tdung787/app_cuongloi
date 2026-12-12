@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -18,6 +20,9 @@ const emergencyNumbers = [
 
 /// Số ngắn như 112 nằm trong cột số bên trái.
 const _shortNumber = 4;
+
+/// Bề rộng tối thiểu của cột số (cỡ chữ 100%); chữ to thì cột nở theo số rộng nhất để số không xuống dòng.
+const _numberColumn = 60.0;
 
 Future<void> showEmergencySheet(BuildContext context) => showAppSheet(
   context,
@@ -47,6 +52,18 @@ class EmergencyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final numberStyle = AppText.h2.copyWith(color: AppColors.error);
+    final scaler = MediaQuery.textScalerOf(context);
+    var numberWidth = _numberColumn;
+    for (final e in numbers.where((e) => e.number.length <= _shortNumber)) {
+      final tp = TextPainter(
+        text: TextSpan(text: e.number, style: numberStyle),
+        textScaler: scaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      numberWidth = max(numberWidth, tp.width + AppSpace.cardGap);
+      tp.dispose();
+    }
     return Column(
       children: [
         for (final e in numbers) ...[
@@ -62,8 +79,8 @@ class EmergencyList extends StatelessWidget {
                 children: [
                   if (e.number.length <= _shortNumber) ...[
                     SizedBox(
-                      width: 60,
-                      child: Text(e.number, style: AppText.h2.copyWith(color: AppColors.error)),
+                      width: numberWidth,
+                      child: Text(e.number, style: numberStyle, maxLines: 1, softWrap: false),
                     ),
                     Expanded(child: Text(e.name, style: AppText.body)),
                   ] else
@@ -73,7 +90,7 @@ class EmergencyList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(e.name, style: AppText.body),
-                          Text(e.number, style: AppText.h2.copyWith(color: AppColors.error)),
+                          Text(e.number, style: numberStyle),
                         ],
                       ),
                     ),

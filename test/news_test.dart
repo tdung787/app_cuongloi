@@ -7,6 +7,7 @@ import 'package:pcttcuongloi/features/news/domain/news.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
 import 'package:pcttcuongloi/core/widgets/app_header.dart';
 import 'package:pcttcuongloi/features/news/presentation/news_card.dart';
+import 'package:pcttcuongloi/features/news/presentation/news_list_page.dart' show emptyNewsText;
 import 'package:pcttcuongloi/features/warnings/presentation/warning_card.dart';
 
 import 'support/fakes.dart';
@@ -88,7 +89,7 @@ void main() {
     await openTab(tester, 'Tin');
     final cards = tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id);
     expect(cards, [12, 11]); // bản đã thu hồi, bản chưa hiệu lực không có ở Tất cả
-    expect(find.text('Toàn xã · Hiệu lực đến 18:00 18/12'), findsOneWidget);
+    expect(find.text('Toàn xã · Hiệu lực đến 18:00 15/12'), findsOneWidget);
     expect(find.byType(NewsCard), findsWidgets);
   });
 
@@ -103,18 +104,55 @@ void main() {
     expect(find.byType(NewsCardSkeleton), findsNothing); // hết trang thì bỏ khung xương cuối
   });
 
-  testWidgets('Chip Cảnh báo: mọi bản tin, cả bản đã thu hồi; chuyên mục trống thì có câu riêng', (tester) async {
+  testWidgets('Chip Cảnh báo do app tạo, ngay sau Tất cả, lấy từ /api/canh-bao: mọi bản tin, cả bản đã thu hồi', (
+    tester,
+  ) async {
     phone(tester);
-    await pumpApp(tester, TestEnv(api: RecordedApi(overrides: {'/api/tin-tuc': emptyNews})));
+    final env = TestEnv(api: RecordedApi(overrides: {'/api/tin-tuc': emptyNews}));
+    await pumpApp(tester, env);
     await openTab(tester, 'Tin');
+    // Danh mục của máy chủ không có chuyên mục canh-bao.
+    final chips = tester.widgetList<AppChip>(find.byType(AppChip)).map((c) => c.label).toList();
+    expect(chips.take(3), ['Tất cả', 'Cảnh báo', 'Tin thời tiết']);
+    expect(chips.where((l) => l == 'Cảnh báo'), hasLength(1));
+
+    env.api.calls.clear();
     await tester.tap(find.widgetWithText(AppChip, 'Cảnh báo'));
     await tester.pumpAndSettle();
+    expect(env.api.calls.where((c) => c.startsWith('/api/tin-tuc')), isEmpty, reason: 'không hỏi tin theo chuyên mục');
     // Mọi bản tin theo thứ tự máy chủ, cả bản chưa tới giờ hiệu lực (nhãn trung tính "Hiệu lực từ").
     expect(tester.widgetList<WarningCard>(find.byType(WarningCard)).map((c) => c.warning.id), [12, 11, 13, 10, 9]);
     expect(find.text('Khu vực 5, Khu vực 6 · Hiệu lực từ 18:00 11/12'), findsOneWidget);
-    await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo'));
+
+    await tester.ensureVisible(find.widgetWithText(AppChip, 'Chỉ đạo, điều hành'));
     await tester.pumpAndSettle();
-    expect(find.text('Văn bản chỉ đạo sẽ được đăng tại đây.'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppChip, 'Chỉ đạo, điều hành'));
+    await tester.pumpAndSettle();
+    expect(find.text('Văn bản chỉ đạo, điều hành sẽ được đăng tại đây.'), findsOneWidget);
+  });
+
+  testWidgets('Chip Cảnh báo, chưa có bản tin nào: câu trống riêng', (tester) async {
+    phone(tester);
+    await pumpApp(
+      tester,
+      TestEnv(
+        api: RecordedApi(
+          overrides: {
+            '/api/canh-bao': {'items': <Object>[]},
+          },
+        ),
+      ),
+    );
+    await openTab(tester, 'Tin');
+    await tester.tap(find.widgetWithText(AppChip, 'Cảnh báo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bản tin cảnh báo sẽ được đăng tại đây.'), findsOneWidget);
+  });
+
+  test('câu trống theo khoá chuyên mục thật của máy chủ', () {
+    for (final k in ['thoi-tiet', 'thien-tai', 'chi-dao', 'bao-cao', 'huong-dan', 'hoat-dong']) {
+      expect(emptyNewsText(k), isNot(emptyNewsText(null)), reason: k);
+    }
   });
 
   testWidgets('Tìm tin: lọc theo chữ (máy chủ tìm phân biệt dấu); không có kết quả thì nói rõ', (tester) async {
@@ -177,7 +215,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Cấp 2 - Nguy cơ cao'), findsOneWidget);
     expect(find.text('Đang hiệu lực'), findsOneWidget);
-    expect(find.text('Từ 18:00 08/12 đến 18:00 18/12'), findsOneWidget);
+    expect(find.text('Từ 18:00 09/12 đến 18:00 15/12'), findsOneWidget);
     expect(find.text('Phát lúc 11:30, 08/12 · UBND xã Cường Lợi'), findsOneWidget);
     expect(find.text('Toàn xã'), findsOneWidget); // khu_vuc rỗng
     await scrollTo(tester, find.text('4'));

@@ -6,8 +6,10 @@ import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
+import 'package:pcttcuongloi/core/widgets/app_tab_bar.dart';
 import 'package:pcttcuongloi/core/widgets/app_text_field.dart';
 import 'package:pcttcuongloi/features/reports/domain/report.dart';
+import 'package:pcttcuongloi/features/reports/presentation/report_widgets.dart';
 
 import 'support/fakes.dart';
 import 'support/harness.dart';
@@ -499,12 +501,21 @@ void main() {
     expect(outboxOf(env), isEmpty);
   });
 
-  testWidgets('ảnh nén vào thư mục tạm, lưu bản nháp xong mới chuyển; mở app thì dọn thư mục tạm', (tester) async {
+  testWidgets('ảnh nén vào thư mục tạm, chuyển xong mới ghi bản nháp và vẽ ô ảnh; mở app thì dọn thư mục tạm', (
+    tester,
+  ) async {
     phone(tester);
     final env = TestEnv();
     await pumpApp(tester, env);
     expect(env.photos.sweeps, 1);
+    final commits = <String>[];
+    env.photos.onCommit = (name) {
+      commits.add(name);
+      expect((draftOf(env)!['anh']! as List), isNot(contains(name)), reason: 'chưa chuyển xong thì chưa ghi bản nháp');
+      expect(find.byWidgetPredicate((w) => w is ReportPhoto && w.name == name), findsNothing, reason: 'chưa vẽ ô ảnh');
+    };
     await fillForm(tester, env);
+    expect(commits, hasLength(2));
     final key = draftOf(env)!['key']! as String;
     expect(draftOf(env)!['anh'], ['$key/anh0.jpg', '$key/anh1.jpg']);
     expect(env.photos.files, {'$key/anh0.jpg', '$key/anh1.jpg'});
@@ -520,6 +531,20 @@ void main() {
     expect(draftOf(env)!['anh'], ['k-5/anh0.jpg']);
     expect(find.text('Đã chọn 1/4 ảnh. App nén ảnh trước khi gửi.'), findsOneWidget);
   });
+
+  for (final path in ['/them/phan-anh-xong?ma=R8MQ4TZH', '/them/phan-anh-da-luu?luc=2026-12-08T16:52:00&anh=2']) {
+    testWidgets('màn kết quả $path: hai nút ghim ở đáy, thấy ngay ở cỡ chữ 200% có dải bản thử', (tester) async {
+      phone(tester, scale: 2);
+      await pumpApp(tester, TestEnv()..demo = true);
+      await goTo(tester, path);
+      final tabTop = tester.getTopLeft(find.byType(AppTabBar)).dy;
+      for (final label in ['Xem phản ánh của tôi', 'Về Trang chủ']) {
+        final b = find.widgetWithText(AppButton, label);
+        expect(b.hitTestable(), findsOneWidget, reason: label);
+        expect(tester.getBottomLeft(b).dy, lessThanOrEqualTo(tabTop), reason: '$label nằm trên thanh tab');
+      }
+    });
+  }
 
   testWidgets('tra mã không có: báo không tìm thấy', (tester) async {
     phone(tester);

@@ -277,11 +277,19 @@ abstract final class Pending {
   static const timelinePad = 16.0;
   static const timelineExpanded = timelineRow + timelineDayRow + timelineRow + timelinePad;
 
-  /// Quyết định 6: biểu tượng app trên thanh tiêu đề. Chưa có hình, vẽ ô nét đứt giữ chỗ.
-  static const Widget? headerMark = null;
+  /// Quyết định 6: biểu tượng app trên thanh tiêu đề. Người dùng đã chọn logo xã (cũng là biểu tượng app).
+  static final Widget headerMark = Image.asset(
+    communeLogoAsset,
+    width: AppSize.iconBox,
+    height: AppSize.iconBox,
+    filterQuality: FilterQuality.medium,
+  );
 
-  /// Logo xã cỡ 96 trên màn Giới thiệu. Chưa có tệp ảnh trong app, vẽ vòng tròn giữ chỗ.
-  static const Widget? communeLogo = null;
+  /// Logo xã cỡ 96 trên màn Giới thiệu.
+  static final Widget communeLogo = Image.asset(communeLogoAsset, width: AppSize.logo, height: AppSize.logo);
+
+  /// Logo xã "Cường Lợi Ngày Mới", cắt tròn, nền trong suốt.
+  static const communeLogoAsset = 'assets/images/logo_xa.png';
 
   /// Trang chính sách quyền riêng tư (bắt buộc khi lên Google Play và App Store). Đường dẫn đoán, chờ xã xác nhận.
   static final privacyPolicy = Uri.parse('https://pcttcuongloi.girc.edu.vn/chinh-sach-quyen-rieng-tu');
