@@ -63,3 +63,7 @@ key.properties
 
 # APK đã build để cài thử
 /dist/
+
+# Ảnh và gói của đợt kiểm thử, không đưa vào git
+/review/
+/review-*.zip
