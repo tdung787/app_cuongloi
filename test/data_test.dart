@@ -131,6 +131,15 @@ void main() {
     });
   });
 
+  test('JsonCache: hai lần ghi cùng khoá chạy song song không lỗi, đọc ra một trong hai bản', () async {
+    final dir = Directory.systemTemp.createTempSync('cache_song_song');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final cache = JsonCache(dir);
+    await Future.wait([for (var i = 0; i < 8; i++) cache.write('/api/ban-do/lop', {'lan': i})]);
+    expect(((await cache.read('/api/ban-do/lop'))!.body! as Map)['lan'], isA<int>());
+    expect(dir.listSync().where((f) => f.path.endsWith('.tmp')), isEmpty, reason: 'không để sót tệp tạm');
+  });
+
   test('JsonCache ghi đọc tệp thật; tệp hỏng coi như chưa lưu', () async {
     final dir = Directory.systemTemp.createTempSync();
     addTearDown(() => dir.deleteSync(recursive: true));

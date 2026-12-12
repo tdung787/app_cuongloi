@@ -20,6 +20,8 @@ class JsonCache {
 
   final Directory dir;
 
+  static var _tmpSeq = 0;
+
   File _file(String key) => File('${dir.path}/${base64Url.encode(utf8.encode(key))}.json');
 
   /// Xoá toàn bộ bộ nhớ đệm. App vẫn chạy, chỉ phải tải lại.
@@ -52,7 +54,9 @@ class JsonCache {
   Future<void> write(String key, Object? body, {String? version, DateTime? savedAt}) async {
     await dir.create(recursive: true);
     final file = _file(key);
-    final tmp = File('${file.path}.tmp');
+    // Mỗi lần ghi một tệp tạm riêng: hai lượt tải cùng địa chỉ chạy song song (lần mở đầu, bộ nhớ đệm trống)
+    // không đổi tên cùng một tệp tạm. Lượt ghi sau cùng thắng.
+    final tmp = File('${file.path}.${_tmpSeq++}.tmp');
     final text = jsonEncode({
       'saved_at': (savedAt ?? DateTime.now()).toIso8601String(),
       'version': version,
