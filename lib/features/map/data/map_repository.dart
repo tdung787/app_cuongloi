@@ -46,17 +46,20 @@ final geojsonLayersProvider = Provider<List<MapLayer>>(
   (ref) => ref.watch(mapIndexProvider).value?.data.geojsonLayers.toList() ?? const [],
 );
 
-/// Khoá các lớp geojson đang hiện: lựa chọn của người dùng, không có thì `visible` của máy chủ.
+/// Khoá của lớp "Thời tiết hiện tại" (icon, nhiệt độ tại điểm đo; không phải lớp của `/api/ban-do/lop`), bật mặc
+/// định như web.
+const weatherLayerKey = 'thoi-tiet';
+
+/// Khoá các lớp đang hiện: lớp geojson theo lựa chọn của người dùng, không có thì `visible` của máy chủ; cùng lớp
+/// [weatherLayerKey].
 final shownLayersProvider = Provider<Set<String>>((ref) {
   final prefs = ref.watch(mapPrefsProvider).value ?? const MapPrefs();
   final layers = ref.watch(geojsonLayersProvider);
-  if (layers.isEmpty) {
-    return {
+  return {
+    if (prefs.shows(weatherLayerKey, defaultOn: true)) weatherLayerKey,
+    if (layers.isEmpty)
       for (final k in defaultVisibleLayers)
         if (prefs.shows(k, defaultOn: true)) k,
-    };
-  }
-  return {
     for (final l in layers)
       if (prefs.shows(l.key, defaultOn: l.visible)) l.key,
   };

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Color;
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/location/location_service.dart';
 import '../../../core/utils/json.dart';
 
 /// Kỳ của lớp dự báo: mỗi giờ, mỗi ngày hoặc mỗi tuần một tệp giá trị.
@@ -129,6 +130,10 @@ class ForecastIndex {
 /// Ô không có số liệu (ngoài vùng tính, hoặc lớp không tính cho loại đất đó).
 const noValue = -0x80000000;
 
+/// Giá trị thật của ô [cell] (đã chia [ForecastLayer.scale]); null khi ngoài lưới hoặc ô không có số liệu.
+double? cellValue(Int32List values, int cell, ForecastLayer layer) =>
+    cell < 0 || cell >= values.length || values[cell] == noValue ? null : values[cell] / layer.scale;
+
 /// Đọc mảng giá trị của lớp [key] trong tệp giá trị; null thành [noValue].
 Int32List? parseValues(Object? json, String key) {
   final list = ((json as Json?)?['lop'] as Json?)?[key] as List?;
@@ -185,6 +190,22 @@ class ForecastGrid {
   final Float32List corners;
 
   int get length => corners.length ~/ 8;
+
+  /// Ô chứa [p]; -1 khi ngoài lưới.
+  int cellAt(LatLon p) {
+    final x = p.lon - west, y = p.lat - south;
+    final c = corners;
+    for (var i = 0; i < length; i++) {
+      final o = i * 8;
+      var inside = false;
+      for (var k = 0, j = 3; k < 4; j = k++) {
+        final (xk, yk, xj, yj) = (c[o + k * 2], c[o + k * 2 + 1], c[o + j * 2], c[o + j * 2 + 1]);
+        if ((yk > y) != (yj > y) && x < (xj - xk) * (y - yk) / (yj - yk) + xk) inside = !inside;
+      }
+      if (inside) return i;
+    }
+    return -1;
+  }
 }
 
 /// Thiên tai theo thứ tự và tên ngắn của đặc tả, kèm khoá lớp lưới. Chỉ hiện những thiên tai có lớp trong

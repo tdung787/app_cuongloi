@@ -44,7 +44,8 @@ class _MapSearchPageState extends ConsumerState<MapSearchPage> {
     final points = ref.watch(mapPointsProvider);
     final hamlets = ref.watch(pointHamletsProvider);
     final q = _query.text.trim();
-    final hits = searchMap(q, points.value ?? const []);
+    final xom = ref.watch(layerGeojsonProvider('xom')).value?.data;
+    final hits = searchMap(q, points.value ?? const [], hamlets: hamletsOf(xom));
 
     final Widget body;
     if (q.length < searchMinChars) {
@@ -73,6 +74,12 @@ class _MapSearchPageState extends ConsumerState<MapSearchPage> {
                 symbol: PointSymbol(kind: point.kind, level: point.level),
                 title: point.searchTitle,
                 subtitle: [point.kind.label, hamlets[point.key]].whereType<String>().join(' · '),
+                onPressed: () => Navigator.of(context).pop(h),
+              ),
+              HamletHit(:final name) => _Row(
+                symbol: const Icon(LucideIcons.house, size: AppSize.icon, color: AppColors.primary),
+                title: 'Thôn $name',
+                subtitle: 'Thôn, xem cả thôn',
                 onPressed: () => Navigator.of(context).pop(h),
               ),
               CoordHit(:final position) => _Row(
@@ -120,7 +127,7 @@ class _MapSearchPageState extends ConsumerState<MapSearchPage> {
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         isDense: true,
-                        hintText: 'Tìm điểm, số hiệu, toạ độ',
+                        hintText: 'Tìm thôn, điểm, số hiệu, toạ độ',
                         hintStyle: AppText.body.copyWith(color: AppColors.muted),
                       ),
                     ),

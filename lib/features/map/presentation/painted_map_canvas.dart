@@ -8,6 +8,7 @@ import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/map_index.dart';
 import '../domain/map_point.dart';
+import '../domain/risk.dart';
 import 'map_canvas.dart';
 import 'map_symbols.dart';
 
@@ -56,8 +57,15 @@ class PaintedMapCanvasState extends State<PaintedMapCanvas> implements MapCanvas
     return _middle + Offset((lon - c.lon) * s, -(lat - c.lat) * s / k);
   }
 
-  MapCamera _fit() {
-    final e = _scene.extent;
+  /// Toạ độ của điểm ảnh [at] (ngược với [_project]).
+  LatLon _unproject(Offset at) {
+    final c = _camera!, s = _pxPerDegree, k = math.cos(c.lat * math.pi / 180);
+    final d = at - _middle;
+    return (lat: c.lat - d.dy * k / s, lon: c.lon + d.dx / s);
+  }
+
+  MapCamera _fit([GeoBounds? bounds]) {
+    final e = bounds ?? _scene.extent;
     final lat = (e.south + e.north) / 2;
     final k = math.cos(lat * math.pi / 180);
     final w = math.max(1.0, _size.width - _pad.horizontal - 32), h = math.max(1.0, _size.height - _pad.vertical - 32);
@@ -68,6 +76,9 @@ class PaintedMapCanvasState extends State<PaintedMapCanvas> implements MapCanvas
 
   @override
   Future<void> showExtent() async => setState(() => _camera = _fit());
+
+  @override
+  Future<void> fitBounds(GeoBounds bounds) async => setState(() => _camera = _fit(bounds));
 
   @override
   Future<void> moveTo(LatLon p, [double? zoom]) async =>
@@ -81,6 +92,9 @@ class PaintedMapCanvasState extends State<PaintedMapCanvas> implements MapCanvas
       if (d <= bestD) (best, bestD) = (p, d);
     }
     if (best != null) return widget.args.onTapPoint(best);
+    for (final w in _scene.weather) {
+      if ((_project(w.lon, w.lat) - at).distance <= _hit) return widget.args.onTapWeather(w);
+    }
     // Điểm của lớp vẽ theo kiểu máy chủ (chấm dân cư không chạm được).
     (OverlayLayer, OverlayFeature)? hit;
     for (final o in _scene.overlays.where((o) => !o.dots)) {
@@ -91,7 +105,7 @@ class PaintedMapCanvasState extends State<PaintedMapCanvas> implements MapCanvas
         }
       }
     }
-    hit != null ? widget.args.onTapFeature(hit.$1, hit.$2) : widget.args.onTapMap();
+    hit != null ? widget.args.onTapFeature(hit.$1, hit.$2) : widget.args.onTapMap(_unproject(at));
   }
 
   @override
@@ -172,24 +186,25 @@ class _ScenePainter extends CustomPainter {
       }
     }
 
+    for (final w in scene.weather) {
+      final at = project(w.lon, w.lat);
+      if (view.contains(at)) paintWeatherPin(canvas, at, w.icon, w.temp);
+    }
     for (final p in scene.points) {
       final at = project(p.lon, p.lat);
       if (!view.contains(at)) continue;
-      if (p.kind == PointKind.shelter) {
-        paintShelter(canvas, at);
-      } else {
-        paintRiskPoint(canvas, at, AppSize.mapPoint, p.level!, shape: pointShapeOf(p.kind.layer));
-      }
+      p.kind == PointKind.shelter
+          ? paintShelter(canvas, at)
+          : paintPoint(canvas, at, AppSize.mapPoint, p.kind, p.level);
     }
     if (scene.selected case final s?) {
       final at = project(s.lon, s.lat);
       paintSelection(canvas, at, s.kind == PointKind.shelter ? AppSize.mapPin : AppSize.mapPoint);
-      if (s.kind == PointKind.shelter) {
-        paintShelter(canvas, at);
-      } else {
-        paintRiskPoint(canvas, at, AppSize.mapPoint, s.level!, shape: pointShapeOf(s.kind.layer));
-      }
+      s.kind == PointKind.shelter
+          ? paintShelter(canvas, at)
+          : paintPoint(canvas, at, AppSize.mapPoint, s.kind, s.level);
     }
+    if (scene.probe case final p?) paintProbe(canvas, project(p.lon, p.lat));
     if (scene.user case final u?) paintUser(canvas, project(u.lon, u.lat), ring: scene.userLevel?.solid);
   }
 

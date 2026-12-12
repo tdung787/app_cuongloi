@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
+import 'package:pcttcuongloi/features/map/domain/shelters.dart';
+import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
+import 'package:pcttcuongloi/core/location/location_service.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/format.dart';
@@ -872,6 +876,183 @@ void main() {
 
       await tapLabel(tester, 'Chú giải');
       expect(find.text('Điểm lũ quét (tam giác)'), findsOneWidget);
+    });
+  });
+
+  group('Bản đồ: giá trị ô lưới, thời tiết hiện tại, tìm thôn, chi tiết điểm', () {
+    /// Tâm của ô [i].
+    LatLon cellCenter(ForecastGrid g, int i) {
+      final c = g.corners, o = i * 8;
+      var (x, y) = (0.0, 0.0);
+      for (var k = 0; k < 4; k++) {
+        x += c[o + k * 2];
+        y += c[o + k * 2 + 1];
+      }
+      return (lat: g.south + y / 4, lon: g.west + x / 4);
+    }
+
+    /// Chỗ cách mọi điểm trên bản đồ hơn [meters] mét (chạm không trúng ghim).
+    bool farFromPoints(WidgetTester tester, LatLon p, {double meters = 80}) =>
+        scene(tester).points.every((q) => distanceMeters(p.lat, p.lon, q.lat, q.lon) > meters);
+
+    Future<void> tapAtPosition(WidgetTester tester, LatLon p) async {
+      await canvas(tester).moveTo(p, pointZoom);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(find.byType(PaintedMapCanvas)) + canvas(tester).offsetOf(p));
+      await tester.pumpAndSettle();
+    }
+
+    test('ô lưới chứa một toạ độ; ngoài lưới là -1', () {
+      final g = ForecastGrid(
+        106.0,
+        22.0,
+        Float32List.fromList([0, 0, 0.01, 0, 0.01, 0.01, 0, 0.01, 0.01, 0, 0.02, 0, 0.02, 0.01, 0.01, 0.01]),
+      );
+      expect(g.cellAt((lat: 22.005, lon: 106.005)), 0);
+      expect(g.cellAt((lat: 22.005, lon: 106.015)), 1);
+      expect(g.cellAt((lat: 22.02, lon: 106.005)), -1);
+    });
+
+    testWidgets(
+      'bật lớp lưới, chạm chỗ trống: thẻ giá trị của ô (mức, giờ đang xem, thôn); chạm ghim vẫn mở chi tiết',
+      (tester) async {
+        await openMap(tester, TestEnv());
+        await tap(tester, chip('Sạt lở'));
+        final grid = scene(tester).grid!;
+        // Ô có mức và cách xa mọi ghim.
+        final i = [
+          for (var i = 0; i < grid.grid.length; i += 37)
+            if (grid.layer.levelOf(cellValue(grid.values, i, grid.layer)) != null &&
+                farFromPoints(tester, cellCenter(grid.grid, i)))
+              i,
+        ].first;
+        final at = cellCenter(grid.grid, i);
+        await tapAtPosition(tester, at);
+        expect(scene(tester).probe, isNotNull);
+        final level = grid.layer.levelOf(cellValue(grid.values, i, grid.layer))!;
+        expect(find.text('Sạt lở: ${level.label}'), findsOneWidget);
+        final xom = jsonDecode(File('test/data/xom.geojson').readAsStringSync()) as Map<String, Object?>;
+        expect(find.textContaining('14:00 hôm nay, 10/12 · Thôn ${hamletNameAt(xom, at)}'), findsOneWidget);
+        await tapLabel(tester, 'Đóng giá trị ô');
+        expect(find.textContaining('Sạt lở: '), findsNothing);
+        expect(scene(tester).probe, isNull);
+
+        // Chạm trúng ghim: mở chi tiết điểm, không hiện thẻ giá trị.
+        await tapPoint(tester, point(tester, 122));
+        expect(find.text('Điểm sạt lở #122'), findsOneWidget);
+        expect(find.textContaining('Sạt lở: '), findsNothing);
+      },
+    );
+
+    testWidgets('lớp đầu vào: thẻ giá trị là số kèm đơn vị; chưa bật lớp lưới thì chạm bản đồ không hiện gì', (
+      tester,
+    ) async {
+      await openMap(tester, TestEnv());
+      final empty = (lat: 22.30, lon: 106.20);
+      await tapAtPosition(tester, empty);
+      expect(scene(tester).probe, isNull);
+
+      await tapLabel(tester, 'Lớp bản đồ');
+      await tap(tester, inSheet('Đầu vào'));
+      await tap(tester, inSheet('Nhiệt độ'));
+      final grid = scene(tester).grid!;
+      final i = [
+        for (var i = 0; i < grid.grid.length; i += 37)
+          if (cellValue(grid.values, i, grid.layer) != null && farFromPoints(tester, cellCenter(grid.grid, i))) i,
+      ].first;
+      await tapAtPosition(tester, cellCenter(grid.grid, i));
+      expect(find.text('Nhiệt độ: ${fmtNum(cellValue(grid.values, i, grid.layer)!)} °C'), findsOneWidget);
+    });
+
+    testWidgets('Thời tiết hiện tại: bật mặc định, icon và nhiệt độ tại 9 điểm; chạm mở màn Thời tiết của điểm đó', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await openMap(tester, env);
+      final pins = scene(tester).weather;
+      expect(pins.map((p) => p.name), contains('Thôn Bản Cằm'));
+      expect(pins, hasLength(9));
+      final pin = pins.firstWhere((p) => farFromPoints(tester, p.position, meters: 60));
+      final report = jsonDecode(File('test/data/thoi_tiet.json').readAsStringSync()) as Map<String, Object?>;
+      final id = (report['diem']! as List).cast<Map<String, Object?>>().firstWhere((d) => d['ten'] == pin.name)['id'];
+
+      await tapAtPosition(tester, pin.position);
+      expect((env.user.values[UserKey.settings]! as Map)['diem_thoi_tiet'], id);
+      expect(find.text('Bây giờ · ${pin.name}'), findsOneWidget);
+
+      await openTab(tester, 'Bản đồ');
+      await tapLabel(tester, 'Lớp bản đồ');
+      await tap(tester, inSheet('Nền'));
+      await tap(tester, inSheet('Thời tiết hiện tại'));
+      expect(scene(tester).weather, isEmpty);
+      expect(savedMap(env)['an'], ['thoi-tiet']);
+    });
+
+    testWidgets('tìm tên thôn (không dấu, có hoặc không "Thôn"): chọn thì bản đồ vừa khung bao của thôn', (
+      tester,
+    ) async {
+      final xom = jsonDecode(File('test/data/xom.geojson').readAsStringSync()) as Map<String, Object?>;
+      final hamlets = hamletsOf(xom);
+      expect(hamlets, hasLength(9));
+      for (final q in ['ban cam', 'Thôn Bản Cằm', 'BẢN CẰM']) {
+        final hits = searchMap(q, const [], hamlets: hamlets);
+        expect(hits.whereType<HamletHit>().single.name, 'Bản Cằm', reason: q);
+      }
+
+      final env = TestEnv();
+      env.user.values[UserKey.settings] = {
+        'ban_do': {
+          'an': ['xom'],
+        },
+      };
+      await openMap(tester, env);
+      await tapLabel(tester, 'Tìm kiếm');
+      await tester.enterText(find.byType(TextField).hitTestable(), 'ban cam');
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Thôn Bản Cằm'));
+      final b = hamlets.firstWhere((h) => h.name == 'Bản Cằm').bounds;
+      final box = Offset.zero & tester.getSize(find.byType(PaintedMapCanvas));
+      for (final corner in [(lat: b.south, lon: b.west), (lat: b.north, lon: b.east)]) {
+        expect(box.contains(canvas(tester).offsetOf(corner)), isTrue, reason: 'thấy cả thôn');
+      }
+      expect(scene(tester).hamlets, isNotEmpty, reason: 'bật lại lớp ranh giới thôn');
+    });
+
+    testWidgets('chi tiết điểm: Sao chép toạ độ; điểm ngoài ranh giới xã có ghi chú; điểm ngập không có mức', (
+      tester,
+    ) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await openMap(tester, TestEnv());
+
+      final outside = point(tester, 16);
+      expect(outside.outsideCommune, isTrue);
+      await tapPoint(tester, outside);
+      expect(find.text('Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Sao chép toạ độ'),
+        200,
+        scrollable: find.descendant(of: find.byType(PointDetail), matching: find.byType(Scrollable)).first,
+      );
+      await tap(tester, find.text('Sao chép toạ độ'));
+      expect(copied, [coordText(outside.position)]);
+      expect(find.text('Đã sao chép toạ độ.'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(PointDetail))).pop();
+      await tester.pumpAndSettle();
+
+      await tapPoint(tester, point(tester, 122));
+      expect(find.textContaining('ngoài ranh giới'), findsNothing);
+      Navigator.of(tester.element(find.text('Điểm sạt lở #122'))).pop();
+      await tester.pumpAndSettle();
+
+      final flood = point(tester, 132, PointKind.flood);
+      expect(flood.level, isNull, reason: 'dữ liệu thật không có mức cho điểm ngập');
+      await tapPoint(tester, flood);
+      expect(find.textContaining('Mức nguy cơ'), findsNothing);
     });
   });
 }

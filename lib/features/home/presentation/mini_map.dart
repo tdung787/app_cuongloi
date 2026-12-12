@@ -10,6 +10,7 @@ import '../../../core/utils/json.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../map/data/map_repository.dart';
 import '../../map/data/shelter_repository.dart';
+import '../../map/domain/map_point.dart';
 import '../../map/domain/risk.dart';
 import '../../map/domain/shelters.dart';
 import '../../map/presentation/map_symbols.dart';
@@ -171,7 +172,9 @@ class _MiniMapPainter extends CustomPainter {
     for (final pt in points) {
       final p = project(Offset(pt.lon, pt.lat));
       if (!(Offset.zero & size).inflate(d).contains(p)) continue;
-      paintRiskPoint(canvas, p, d, pt.level, shape: pointShapeOf(pt.layer));
+      pt.layer == PointKind.flood.layer
+          ? paintShape(canvas, p, d, pointShapeOf(pt.layer), Pending.floodPointColor)
+          : paintRiskPoint(canvas, p, d, pt.level, shape: pointShapeOf(pt.layer));
     }
     if (me case final me?) paintUser(canvas, project(Offset(me.lon, me.lat)));
     if (nearest case final s?) paintShelter(canvas, project(Offset(s.lon, s.lat)));

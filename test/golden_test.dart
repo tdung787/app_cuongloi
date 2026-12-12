@@ -15,6 +15,10 @@ import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/widgets/app_button.dart';
 import 'package:pcttcuongloi/core/widgets/app_chip.dart';
 import 'package:pcttcuongloi/features/map/domain/map_point.dart';
+import 'package:pcttcuongloi/features/map/presentation/map_canvas.dart';
+import 'package:pcttcuongloi/features/map/presentation/point_sheet.dart';
+import 'package:pcttcuongloi/features/map/domain/shelters.dart';
+import 'package:pcttcuongloi/features/map/domain/forecast.dart';
 import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 import 'package:pcttcuongloi/features/permissions/permission_page.dart';
 import 'package:pcttcuongloi/features/reports/domain/report.dart';
@@ -841,6 +845,72 @@ void main() {
       await tester.drag(find.text('Điểm sạt lở #122'), const Offset(0, -500));
       await tester.pumpAndSettle();
       await shot('ban_do_08_chi_tiet_toan_man');
+    });
+
+    MapScene sceneOf(WidgetTester tester) => tester.widget<PaintedMapCanvas>(find.byType(PaintedMapCanvas)).args.scene;
+
+    Future<void> tapAt(WidgetTester tester, LatLon p, {double zoom = 15}) async {
+      final c = tester.state<PaintedMapCanvasState>(find.byType(PaintedMapCanvas));
+      await c.moveTo(p, zoom);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getTopLeft(find.byType(PaintedMapCanvas)) + c.offsetOf(p));
+      await tester.pumpAndSettle();
+    }
+
+    golden('12 giá trị ô lưới tại chỗ chạm', (tester) async {
+      await openMap(tester, TestEnv());
+      await tap(tester, chip('Sạt lở'));
+      final s = sceneOf(tester);
+      final g = s.grid!;
+      // Ô có mức, cách mọi ghim hơn 300 m (nhìn ở mức phóng 15 không chạm nhầm ghim).
+      LatLon center(int i) {
+        final c = g.grid.corners, o = i * 8;
+        return (
+          lat: g.grid.south + (c[o + 1] + c[o + 3] + c[o + 5] + c[o + 7]) / 4,
+          lon: g.grid.west + (c[o] + c[o + 2] + c[o + 4] + c[o + 6]) / 4,
+        );
+      }
+
+      final i = [
+        for (var i = 0; i < g.grid.length; i += 37)
+          if ((g.layer.levelOf(cellValue(g.values, i, g.layer))?.label ?? '') == 'Trung bình' &&
+              s.points.every((q) => distanceMeters(center(i).lat, center(i).lon, q.lat, q.lon) > 300))
+            i,
+      ].first;
+      await tapAt(tester, center(i));
+      await shot('ban_do_12_gia_tri_o');
+    });
+
+    golden('13 lớp Thời tiết hiện tại', (tester) async {
+      await openMap(tester, TestEnv());
+      final c = tester.state<PaintedMapCanvasState>(find.byType(PaintedMapCanvas));
+      await c.moveTo((lat: 22.29, lon: 106.18), 13);
+      await tester.pumpAndSettle();
+      await shot('ban_do_13_thoi_tiet_hien_tai');
+    });
+
+    golden('14 tìm tên thôn', (tester) async {
+      await openMap(tester, TestEnv());
+      await search(tester, 'ban cam');
+      await shot('ban_do_14_tim_thon');
+      await tap(tester, find.text('Thôn Bản Cằm'));
+      await shot('ban_do_14_tim_thon_vua_khung');
+    });
+
+    golden('15 chi tiết điểm ngoài ranh giới xã, sao chép toạ độ', (tester) async {
+      await openMap(tester, TestEnv());
+      await openPoint(tester, 16);
+      await shot('ban_do_15_ngoai_ranh_gioi');
+      await tester.drag(find.text('Điểm sạt lở #16'), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await shot('ban_do_15_ngoai_ranh_gioi_toan_man');
+      await tester.scrollUntilVisible(
+        find.text('Sao chép toạ độ'),
+        200,
+        scrollable: find.descendant(of: find.byType(PointDetail), matching: find.byType(Scrollable)).first,
+      );
+      await tester.pumpAndSettle();
+      await shot('ban_do_15_sao_chep_toa_do');
     });
 
     golden('09 chưa bật lớp lưới', (tester) async {

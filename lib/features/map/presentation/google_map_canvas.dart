@@ -11,6 +11,7 @@ import '../../../core/theme/tokens.dart';
 import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/map_point.dart';
+import '../domain/risk.dart';
 import 'map_canvas.dart';
 import 'map_symbols.dart';
 import 'painted_map_canvas.dart';
@@ -54,9 +55,10 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
   Set<Circle> _zones = const {};
   Set<Polyline> _zoneLines = const {};
   Set<Marker> _extraMarkers = const {};
+  Set<Marker> _weatherMarkers = const {};
   Set<Polygon> _extraPolygons = const {};
   Set<Polyline> _extraLines = const {};
-  Object? _markersFor, _linesFor, _gridFor, _zonesFor, _extraFor;
+  Object? _markersFor, _linesFor, _gridFor, _zonesFor, _extraFor, _weatherFor;
 
   MapScene get _scene => widget.args.scene;
 
@@ -88,6 +90,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
 
   static String _riskKey(String level, String shape, bool selected) => 'r/$level/$shape/$selected';
   static String _shelterKey(bool selected) => 's/$selected';
+  static String _floodKey(bool selected) => 'f/$selected';
   static String _ringKey(CapLevel cap) => 'u/${cap.name}';
 
   static const _riskBox = Size.square(AppSize.mapPoint * 2);
@@ -114,10 +117,17 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
         }
       }
     }
+    jobs.add(add('probe', const Size.square(20), (c, at) => paintProbe(c, at)));
     for (final cap in CapLevel.values) {
       jobs.add(add(_ringKey(cap), _ringBox, (c, at) => paintUserRing(c, at, cap.solid)));
     }
     for (final selected in [false, true]) {
+      jobs.add(
+        add(_floodKey(selected), _riskBox, (c, at) {
+          if (selected) paintSelection(c, at, AppSize.mapPoint);
+          paintPoint(c, at, AppSize.mapPoint, PointKind.flood, null);
+        }),
+      );
       jobs.add(
         add(_shelterKey(selected), _shelterBox, (c, at) {
           if (selected) paintSelection(c, at, AppSize.mapPin);
@@ -158,6 +168,10 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       _zonesFor = zonesFor;
       _buildZones(s);
     }
+    if (s.weather != _weatherFor && _dpr > 0) {
+      _weatherFor = s.weather;
+      _buildWeather(s.weather);
+    }
     if (s.overlays != _extraFor && _dpr > 0) {
       _extraFor = s.overlays;
       _buildOverlays(s.overlays);
@@ -179,7 +193,12 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     for (final p in s.points) {
       final selected = p.key == s.selected?.key;
       final shelter = p.kind == PointKind.shelter;
-      final icon = _icons[shelter ? _shelterKey(selected) : _riskKey(p.level!, pointShapeOf(p.kind.layer), selected)]!;
+      final icon =
+          _icons[switch (p.kind) {
+            PointKind.shelter => _shelterKey(selected),
+            PointKind.flood => _floodKey(selected),
+            _ => _riskKey(p.level!, pointShapeOf(p.kind.layer), selected),
+          }]!;
       out.add(
         Marker(
           markerId: MarkerId(p.key),
@@ -188,8 +207,10 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
           anchor: const Offset(0.5, 0.5),
           consumeTapEvents: true,
           // TalkBack đọc tiêu đề của ghim.
-          infoWindow: InfoWindow(title: shelter ? p.title : '${p.title}, mức nguy cơ ${p.level}'),
-          zIndexInt: selected ? 20 : (shelter ? 1 : 2 + Pending.pointRisk.keys.toList().indexOf(p.level!)),
+          infoWindow: InfoWindow(title: p.level == null ? p.title : '${p.title}, mức nguy cơ ${p.level}'),
+          zIndexInt: selected
+              ? 20
+              : (shelter ? 1 : (p.level == null ? 2 : 3 + Pending.pointRisk.keys.toList().indexOf(p.level!))),
           onTap: () => widget.args.onTapPoint(p),
         ),
       );
@@ -363,6 +384,47 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     });
   }
 
+  /// Nhãn thời tiết tại điểm đo: ảnh dựng một lần cho mỗi (icon, nhiệt độ).
+  Future<void> _buildWeather(List<WeatherPin> pins) async {
+    final out = <Marker>{};
+    for (final (i, w) in pins.indexed) {
+      final key = 'w/${w.icon.codePoint}/${w.temp.round()}';
+      var icon = _icons[key];
+      if (icon == null) {
+        const box = Size(72, 30);
+        final bytes = await renderPng(box, _dpr, (c) => paintWeatherPin(c, box.center(Offset.zero), w.icon, w.temp));
+        icon = _icons[key] = BytesMapBitmap(bytes, imagePixelRatio: _dpr);
+      }
+      out.add(
+        Marker(
+          markerId: MarkerId('thoi-tiet/$i'),
+          position: LatLng(w.lat, w.lon),
+          icon: icon,
+          anchor: const Offset(0.5, 0.5),
+          consumeTapEvents: true,
+          infoWindow: InfoWindow(title: '${w.name}, ${w.temp.round()} độ'),
+          zIndexInt: 1,
+          onTap: () => widget.args.onTapWeather(w),
+        ),
+      );
+    }
+    if (!mounted || _weatherFor != pins) return;
+    setState(() => _weatherMarkers = out);
+  }
+
+  Marker? _probeMarker(MapScene s) {
+    final p = s.probe, icon = _icons['probe'];
+    if (p == null || icon == null) return null;
+    return Marker(
+      markerId: const MarkerId('cham'),
+      position: LatLng(p.lat, p.lon),
+      icon: icon,
+      anchor: const Offset(0.5, 0.5),
+      consumeTapEvents: true,
+      zIndexInt: 25,
+    );
+  }
+
   Future<BitmapDescriptor> _shapeIcon(String shape, Color color) async {
     final key = 'o/$shape/${color.toARGB32()}';
     if (_icons[key] case final icon?) return icon;
@@ -419,6 +481,14 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
   Future<void> showExtent() async => _map?.animateCamera(CameraUpdate.newLatLngBounds(_extent, AppSpace.screen));
 
   @override
+  Future<void> fitBounds(GeoBounds b) async => _map?.animateCamera(
+    CameraUpdate.newLatLngBounds(
+      LatLngBounds(southwest: LatLng(b.south, b.west), northeast: LatLng(b.north, b.east)),
+      AppSpace.section * 2,
+    ),
+  );
+
+  @override
   Future<void> moveTo(LatLon p, [double? zoom]) async => _map?.animateCamera(
     zoom == null
         ? CameraUpdate.newLatLng(LatLng(p.lat, p.lon))
@@ -459,7 +529,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
             },
       style: s.base == MapBase.road ? _lightStyle : null,
       padding: widget.args.padding,
-      markers: {..._extraMarkers, ..._markers, ?_userRing(s)},
+      markers: {..._extraMarkers, ..._weatherMarkers, ..._markers, ?_userRing(s), ?_probeMarker(s)},
       polygons: _extraPolygons,
       polylines: {..._extraLines, ..._lines, ..._zoneLines},
       circles: _zones,
@@ -475,7 +545,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       buildingsEnabled: false,
       indoorViewEnabled: false,
       minMaxZoomPreference: const MinMaxZoomPreference(minZoom, maxZoom),
-      onTap: (_) => widget.args.onTapMap(),
+      onTap: (p) => widget.args.onTapMap((lat: p.latitude, lon: p.longitude)),
       onCameraMove: (p) => _camera = p,
       onCameraIdle: () {
         if (_camera case final p?) {

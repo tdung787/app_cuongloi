@@ -252,6 +252,10 @@ abstract final class Pending {
   /// thoi. Đặc tả cũ ghi điểm ngập hình tam giác "giống web"; web đã đổi tam giác cho lũ quét.
   static const pointShapes = {'diem-sat-lo': 'circle', 'diem-lu-quet': 'triangle', 'diem-ngap': 'diamond'};
 
+  /// Điểm ngập vẽ một màu như web (`style.color` của diem-ngap): máy chủ không có mức nguy cơ cho điểm ngập
+  /// (12/12/2026: 33/33 điểm `muc_do_nguy_co` null).
+  static const floodPointColor = Color(0xFF0284C7);
+
   // Quyết định 7: cảnh báo vùng nguy hiểm khi app đang mở (đặc tả mục 19).
   /// Bán kính vùng nguy hiểm quanh điểm sạt lở, điểm ngập, mét.
   static const dangerRadius = 300.0;

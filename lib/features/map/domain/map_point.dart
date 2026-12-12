@@ -20,7 +20,12 @@ enum PointKind {
 class MapPoint {
   MapPoint({required this.kind, required this.id, required this.lat, required this.lon, required this.props})
     : stt = (props['stt'] as num?)?.toInt(),
-      level = kind == PointKind.shelter ? null : riskLabel(props['muc_do_nguy_co']);
+      level = switch (kind) {
+        PointKind.shelter => null,
+        // Điểm ngập: máy chủ chưa có mức (null); có thì vẫn đọc để mục 19 tính như cũ, nhưng ghim vẫn một màu.
+        PointKind.flood => props['muc_do_nguy_co'] == null ? null : riskLabel(props['muc_do_nguy_co']),
+        _ => riskLabel(props['muc_do_nguy_co']),
+      };
 
   final PointKind kind;
   final Object? id;
@@ -31,8 +36,12 @@ class MapPoint {
   /// Số hiệu hiện trên web (#122).
   final int? stt;
 
-  /// Nhãn mức nguy cơ (khoá của `Pending.pointRisk`); khu sơ tán không có.
+  /// Nhãn mức nguy cơ (khoá của `Pending.pointRisk`); khu sơ tán không có, điểm ngập chỉ có khi máy chủ ghi mức
+  /// (ghim điểm ngập luôn một màu như web).
   final String? level;
+
+  /// Điểm ngoài ranh giới xã (`ngoai_ranh_gioi`), toạ độ đang chờ kiểm tra lại.
+  bool get outsideCommune => props['ngoai_ranh_gioi'] == true;
 
   LatLon get position => (lat: lat, lon: lon);
 
@@ -107,6 +116,41 @@ class CoordHit extends MapSearchHit {
   final LatLon position;
 }
 
+/// Một thôn (lớp `xom`): chọn thì bản đồ vừa khung bao của thôn.
+class HamletHit extends MapSearchHit {
+  const HamletHit(this.name, this.bounds);
+  final String name;
+  final GeoBounds bounds;
+}
+
+/// Thôn có ranh giới trong lớp `xom` kèm khung bao, để tìm theo tên.
+List<HamletHit> hamletsOf(Json? xom) => [
+  for (final f in ((xom?['features'] as List?) ?? const []).whereType<Json>())
+    if ((f['properties'] as Json?)?['ten'] case final String name)
+      if (_bounds(f['geometry'] as Json?) case final b?) HamletHit(name, b),
+];
+
+GeoBounds? _bounds(Json? g) {
+  final c = g?['coordinates'];
+  if (c is! List) return null;
+  final polys = switch (g!['type']) {
+    'Polygon' => [c],
+    'MultiPolygon' => c,
+    _ => const <Object?>[],
+  };
+  var (w, s, e, n) = (double.infinity, double.infinity, -double.infinity, -double.infinity);
+  for (final poly in polys) {
+    for (final p in ((poly as List).firstOrNull as List?) ?? const []) {
+      final lon = ((p as List)[0] as num).toDouble(), lat = (p[1] as num).toDouble();
+      if (lon < w) w = lon;
+      if (lon > e) e = lon;
+      if (lat < s) s = lat;
+      if (lat > n) n = lat;
+    }
+  }
+  return w.isFinite ? (west: w, south: s, east: e, north: n) : null;
+}
+
 const searchMinChars = 2;
 const searchMaxRows = 12;
 
@@ -126,11 +170,14 @@ LatLon? parseCoord(String q) {
 
 /// Tìm theo mục 11: từ 2 ký tự, không phân biệt dấu. Số hiệu ("#122", "122") đưa điểm đó lên đầu;
 /// toạ độ thì có dòng "Đến toạ độ …". Tối đa [searchMaxRows] dòng.
-List<MapSearchHit> searchMap(String query, List<MapPoint> points) {
+List<MapSearchHit> searchMap(String query, List<MapPoint> points, {List<HamletHit> hamlets = const []}) {
   final raw = query.trim();
   if (raw.length < searchMinChars) return const [];
   final out = <MapSearchHit>[];
   if (parseCoord(raw) case final c?) out.add(CoordHit(c));
+  // Tên thôn đứng trước điểm (chỉ vài thôn); so không dấu, bỏ "Thôn ", "Xóm " ở đầu chữ tìm.
+  final qHamlet = foldVi(hamletKey(raw));
+  if (qHamlet.length >= searchMinChars) out.addAll(hamlets.where((h) => foldVi(hamletKey(h.name)).contains(qHamlet)));
   final number = int.tryParse(_number.firstMatch(raw)?[1] ?? '');
   if (number != null) out.addAll(points.where((p) => p.stt == number).map(PointHit.new));
   final q = foldVi(raw);

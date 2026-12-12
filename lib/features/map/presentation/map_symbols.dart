@@ -54,6 +54,63 @@ void paintShape(Canvas canvas, Offset at, double d, String shape, Color color, {
   if (hollow) canvas.drawPath(path(d - AppSize.mapPointHollow * 2), Paint()..color = AppColors.base100);
 }
 
+/// Ghim của một điểm trên bản đồ: khu sơ tán, điểm ngập (hình thoi một màu), điểm có mức nguy cơ.
+void paintPoint(Canvas canvas, Offset at, double d, PointKind kind, String? level) => switch (kind) {
+  PointKind.shelter => paintShelter(canvas, at, size: d + 2),
+  PointKind.flood => paintShape(canvas, at, d, pointShapeOf(kind.layer), Pending.floodPointColor),
+  _ => paintRiskPoint(canvas, at, d, level ?? 'Chưa đánh giá', shape: pointShapeOf(kind.layer)),
+};
+
+/// Nhãn thời tiết tại điểm đo: viên thuốc trắng viền line, icon thời tiết và nhiệt độ, tâm ở [at].
+/// Trả về khung đã vẽ (để chạm).
+Rect paintWeatherPin(Canvas canvas, Offset at, IconData icon, double temp) {
+  final iconTp = TextPainter(
+    text: TextSpan(
+      text: String.fromCharCode(icon.codePoint),
+      style: TextStyle(
+        fontFamily: icon.fontFamily,
+        package: icon.fontPackage,
+        fontSize: AppSize.chipIcon,
+        color: AppColors.primary,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final textTp = TextPainter(
+    text: TextSpan(
+      text: '${temp.round()}°',
+      style: AppText.chip.copyWith(color: AppColors.ink, fontWeight: FontWeight.w600),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  const padX = 6.0, gap = 3.0;
+  final w = padX * 2 + iconTp.width + gap + textTp.width;
+  final h = math.max(iconTp.height, textTp.height) + 6;
+  final box = Rect.fromCenter(center: at, width: w, height: h);
+  final r = RRect.fromRectAndRadius(box, Radius.circular(h / 2));
+  canvas
+    ..drawRRect(r.inflate(1), Paint()..color = AppColors.line)
+    ..drawRRect(r, Paint()..color = AppColors.base100);
+  iconTp.paint(canvas, Offset(box.left + padX, at.dy - iconTp.height / 2));
+  textTp.paint(canvas, Offset(box.left + padX + iconTp.width + gap, at.dy - textTp.height / 2));
+  iconTp.dispose();
+  textTp.dispose();
+  return box;
+}
+
+/// Dấu chỗ vừa chạm để xem giá trị ô lưới: vòng màu chính viền trắng.
+void paintProbe(Canvas canvas, Offset at) {
+  canvas.drawCircle(at, 9, Paint()..color = AppColors.base100);
+  canvas.drawCircle(
+    at,
+    7,
+    Paint()
+      ..color = AppColors.primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3,
+  );
+}
+
 /// Vòng chọn quanh điểm đang mở chi tiết (ảnh 03).
 void paintSelection(Canvas canvas, Offset at, double d) {
   canvas.drawCircle(at, d / 2 + 7, Paint()..color = AppColors.base100);
@@ -226,12 +283,7 @@ class _SymbolPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final at = size.center(Offset.zero);
-    if (kind == PointKind.shelter) {
-      paintShelter(canvas, at, size: d + 2);
-    } else {
-      paintRiskPoint(canvas, at, d, level ?? 'Chưa đánh giá', shape: pointShapeOf(kind.layer));
-    }
+    paintPoint(canvas, size.center(Offset.zero), d, kind, level);
   }
 
   @override

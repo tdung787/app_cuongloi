@@ -83,7 +83,7 @@ Thang màu điểm hiện tại xung đột với thang cấp cảnh báo. Đi�
 | Cao | #DC2626 | #F97316 | Cấp 2 “Nguy cơ cao” |
 | Rất cao | #7E22CE | #DC2626 | Cấp 3 “Rất cao” |
 
-Chấm điểm đường kính 16, có viền trắng ngoài 2 để nổi trên mọi bản đồ nền. Mức “Thấp” dùng chấm rỗng (ruột trắng, viền màu 3), không tô xanh lá, để không bị hiểu là an toàn. “Thấp” và “Trung bình” cùng màu vàng, chỉ khác nhau ở ruột rỗng hay đặc, nên chú giải phải vẽ đúng cả hai kiểu chấm. Hình dạng phân biệt loại điểm: sạt lở hình tròn, điểm ngập hình tam giác, giống web. Chú giải luôn ghi rõ “Mức nguy cơ của điểm (theo khảo sát)”, tách khỏi “Cấp độ rủi ro (theo bản tin)”.
+Chấm điểm đường kính 16, có viền trắng ngoài 2 để nổi trên mọi bản đồ nền. Mức “Thấp” dùng chấm rỗng (ruột trắng, viền màu 3), không tô xanh lá, để không bị hiểu là an toàn. “Thấp” và “Trung bình” cùng màu vàng, chỉ khác nhau ở ruột rỗng hay đặc, nên chú giải phải vẽ đúng cả hai kiểu chấm. Hình dạng phân biệt loại điểm, giống web: sạt lở hình tròn, lũ quét hình tam giác, điểm ngập hình thoi. Điểm ngập vẽ một màu #0284C7 như web, không tô theo mức, vì máy chủ chưa có mức nguy cơ cho điểm ngập (12/12/2026: cả 33 điểm đều trống). Giá trị đặt ở `Pending.pointShapes`, `Pending.floodPointColor`. Chú giải luôn ghi rõ “Mức nguy cơ của điểm (theo khảo sát)”, tách khỏi “Cấp độ rủi ro (theo bản tin)”.
 
 Nếu duyệt, web phải đổi theo ở `config/map.php` để hai bên thống nhất. Khi đó 60 điểm sạt lở mức “Cao” sẽ chuyển từ đỏ sang cam. Hiện chưa có điểm nào mức “Thấp” hay “Rất cao”.
 
@@ -226,21 +226,26 @@ Kéo xuống để tải lại toàn bộ màn hình.
 
 Bản đồ chiếm trọn màn hình giữa thanh tiêu đề và thanh tab.
 
-- **Trên cùng:** dải chip chọn thiên tai, vuốt ngang được. Thứ tự: Sạt lở, Lũ lụt, Lũ quét lũ ống, Cháy rừng, Rét, Nắng nóng, Hạn hán. Mỗi lúc chỉ bật một lớp lưới; chạm lại chip đang chọn thì tắt.
+- **Trên cùng:** dải chip chọn thiên tai, vuốt ngang được. Chỉ hiện thiên tai có lớp trong `/api/ban-do/du-bao`, theo thứ tự: Sạt lở, Lũ lụt, Lũ quét lũ ống, Cháy rừng, Rét, Nắng nóng, Hạn hán; thiên tai chưa có lớp dự báo thì ẩn chip (12/12/2026: chưa có lũ quét và nắng nóng). Lớp thiên tai máy chủ thêm sau (không thuộc nhóm “Thời tiết”) có chip mang tên của máy chủ, đứng cuối. Mỗi lúc chỉ bật một lớp lưới; chạm lại chip đang chọn thì tắt.
 - **Cột nút nổi bên phải**, mỗi nút 44: lớp bản đồ, chú giải, vị trí của tôi, xem toàn xã. Nút tìm kiếm nằm trên thanh tiêu đề (mục 11). Bỏ nút phóng to và thu nhỏ vì đã có thao tác chụm ngón tay.
 - **Bảng lớp** trượt từ dưới lên, có 3 thẻ:
   - Thiên tai: các lớp dự báo, mức hiện tại ở bên phải;
-  - Nền: bản đồ đường, vệ tinh, địa hình, cùng các lớp đối tượng (xóm, điểm sạt lở, điểm ngập, khu sơ tán…) bật bằng công tắc;
+  - Nền: bản đồ đường, vệ tinh, địa hình; lớp “Thời tiết hiện tại”; cùng các lớp đối tượng bật bằng công tắc. Danh sách lớp đối tượng lấy từ `/api/ban-do/lop` (lớp geojson: tên, nhóm, bật mặc định), chia nhóm như máy chủ (Hành chính, Điểm nguy cơ, Ứng phó…). Lớp chưa có đối tượng nào thì không bật được. Lớp máy chủ thêm sau vẽ theo `style` của máy chủ;
   - Đầu vào: mưa, mưa 24 giờ, nhiệt độ, độ ẩm, gió, CMI.
+- **Chạm vào bản đồ khi đang bật lớp lưới** (không trúng ghim): đánh dấu chỗ chạm và hiện thẻ giá trị của ô tại đó, trên thanh thời gian: tên lớp kèm mức (lớp thiên tai) hoặc số kèm đơn vị (lớp đầu vào), giờ đang xem, tên thôn. Thẻ đổi theo giờ trên thanh thời gian; có nút đóng.
+- **Thời tiết hiện tại:** icon và nhiệt độ tại các điểm của `/api/ban-do/thoi-tiet-diem`, bật mặc định như web, vẽ dưới các ghim điểm. Chạm vào thì mở màn Thời tiết ở điểm đó.
 - **Thanh thời gian** ở đáy bản đồ, chỉ hiện khi có lớp lưới đang bật. Gồm tên lớp, giờ đang xem và nút phát. Dòng ngày có vạch màu theo mức cao nhất trong ngày. Dòng 24 ô giờ vuốt ngang được. Có tốc độ 1x, 2x, 4x.
 - **Chạm vào một điểm** thì mở bảng chi tiết trượt từ dưới lên, kéo được từ nửa màn hình lên toàn màn hình. Với điểm sạt lở, bảng gồm:
   - nhãn mức nguy cơ;
   - taluy, độ dốc, lớp phủ;
   - hiện trạng, đối tượng ảnh hưởng;
   - băng ảnh khảo sát vuốt ngang, chạm vào thì xem toàn màn hình;
+  - ghi chú “Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.” khi điểm có `ngoai_ranh_gioi`;
   - ghi chú;
+  - toạ độ và nút “Sao chép toạ độ” (vĩ độ, kinh độ, 6 chữ số thập phân);
   - nút “Chỉ đường”, mở ứng dụng bản đồ của máy.
 - Lớp đang bật, bản đồ nền và vị trí xem cuối được lưu trên máy.
+- **Để giai đoạn 2:** 7 lớp vector tile (MVT) của web: hiện trạng sử dụng đất, thổ nhưỡng, độ dốc, độ cao, đường giao thông, sông suối hồ, đới đứt gãy. Bản đầu không vẽ và không liệt kê các lớp này.
 
 #### Bố cục màn Bản đồ
 
@@ -359,7 +364,7 @@ Bản tin đã thu hồi: dải cấp chuyển sang nền base-200, chữ muted,
 
 - **Tìm kiếm:**
   - Chạm kính lúp trên thanh tiêu đề thì ô tìm thay chỗ thanh tiêu đề, bàn phím mở ngay. Nút “Huỷ” đóng ô tìm.
-  - Gõ từ 2 ký tự. App tìm trong tên, mô tả vị trí, hiện trạng và ghi chú của mọi điểm, không phân biệt dấu. Gõ số hiệu (ví dụ “#122”) thì điểm đó lên đầu. Gõ toạ độ (ví dụ “22.33, 106.14”) thì có dòng “Đến toạ độ …”.
+  - Gõ từ 2 ký tự. App tìm tên thôn (lớp `xom`, có hay không chữ “Thôn”) và tên, mô tả vị trí, hiện trạng, ghi chú của mọi điểm, không phân biệt dấu. Thôn đứng trước điểm; chọn thôn thì bản đồ vừa khung bao của thôn và bật lớp ranh giới thôn nếu đang tắt. Gõ số hiệu (ví dụ “#122”) thì điểm đó lên đầu. Gõ toạ độ (ví dụ “22.33, 106.14”) thì có dòng “Đến toạ độ …”.
   - Kết quả hiện tối đa 12 dòng, cao 52. Mỗi dòng gồm chấm màu mức nguy cơ, tên điểm và tên lớp (12 muted).
   - Chọn một dòng thì ô tìm đóng, bản đồ bay tới điểm ở mức phóng 17, tự bật lớp nếu đang tắt và mở chi tiết điểm.
   - Không có kết quả: “Không tìm thấy kết quả phù hợp”.
@@ -535,7 +540,7 @@ Mọi số liệu thời tiết và cảnh báo luôn kèm giờ cập nhật.
 
 ### Ngoại tuyến
 
-- **Lưu sẵn trên máy:** lớp ranh giới xã, xóm, điểm sạt lở, điểm ngập, khu sơ tán; bản tin cảnh báo gần nhất; số khẩn cấp.
+- **Lưu sẵn trên máy:** lớp ranh giới xã, xóm, điểm sạt lở, điểm lũ quét, điểm ngập, khu sơ tán; bản tin cảnh báo gần nhất; số khẩn cấp.
 - **Bản đồ nền** Google không lưu được để dùng khi mất mạng. Khi mất mạng, app vẽ các điểm, ranh giới xóm và khu sơ tán đã lưu trên nền trống, ẩn lớp dự báo và hiện dải “Không có mạng. Bản đồ nền không tải được”.
 - **Phản ánh gửi lúc mất mạng** được xếp hàng chờ, kèm ảnh. Có mạng lại thì app tự gửi, rồi báo mã phản ánh.
 

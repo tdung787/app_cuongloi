@@ -103,6 +103,19 @@ class OverlayLayer {
   }
 }
 
+/// Nhãn thời tiết hiện tại tại một điểm đo (`/api/ban-do/thoi-tiet-diem`): icon và nhiệt độ.
+class WeatherPin {
+  const WeatherPin({required this.name, required this.lat, required this.lon, required this.temp, required this.icon});
+
+  final String name;
+  final double lat;
+  final double lon;
+  final double temp;
+  final IconData icon;
+
+  LatLon get position => (lat: lat, lon: lon);
+}
+
 /// Lớp lưới đang xem: lưới, giá trị của mốc đang chọn, thang màu của lớp.
 class GridLayer {
   const GridLayer(this.grid, this.values, this.layer);
@@ -122,6 +135,8 @@ class MapScene {
     this.hamlets = const [],
     this.points = const [],
     this.overlays = const [],
+    this.weather = const [],
+    this.probe,
     this.selected,
     this.grid,
     this.user,
@@ -141,6 +156,12 @@ class MapScene {
 
   /// Lớp vẽ theo kiểu máy chủ (dân cư, lớp mới), theo thứ tự của máy chủ.
   final List<OverlayLayer> overlays;
+
+  /// Lớp "Thời tiết hiện tại" (rỗng khi tắt).
+  final List<WeatherPin> weather;
+
+  /// Chỗ vừa chạm để xem giá trị ô lưới.
+  final LatLon? probe;
   final MapPoint? selected;
   final GridLayer? grid;
   final LatLon? user;
@@ -163,6 +184,9 @@ abstract interface class MapCanvasController {
 
   /// Đưa [p] vào giữa phần bản đồ không bị che; [zoom] null thì giữ mức phóng.
   Future<void> moveTo(LatLon p, [double? zoom]);
+
+  /// Vừa khung [bounds] (khung bao một thôn).
+  Future<void> fitBounds(GeoBounds bounds);
 }
 
 /// Tham số dựng lớp vẽ bản đồ.
@@ -173,6 +197,7 @@ class MapCanvasArgs {
     required this.onCreated,
     required this.onTapPoint,
     required this.onTapFeature,
+    required this.onTapWeather,
     required this.onTapMap,
     required this.onCameraIdle,
     this.initialCamera,
@@ -188,7 +213,12 @@ class MapCanvasArgs {
 
   /// Chạm vào điểm của một lớp vẽ theo kiểu máy chủ.
   final void Function(OverlayLayer layer, OverlayFeature feature) onTapFeature;
-  final VoidCallback onTapMap;
+
+  /// Chạm vào nhãn thời tiết của một điểm đo.
+  final ValueChanged<WeatherPin> onTapWeather;
+
+  /// Chạm vào chỗ trống trên bản đồ (không trúng ghim), kèm toạ độ chỗ chạm.
+  final ValueChanged<LatLon> onTapMap;
   final ValueChanged<MapCamera> onCameraIdle;
 }
 

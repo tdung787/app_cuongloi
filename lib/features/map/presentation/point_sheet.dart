@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_button.dart';
@@ -72,19 +74,33 @@ class PointDetail extends StatelessWidget {
             children: [
               SheetHeader(p.title, subtitle: subtitle.isEmpty ? null : subtitle),
               const SizedBox(height: AppSpace.cardGap),
-              if (!shelter || p.surveyedAt != null)
+              if (p.level != null || p.surveyedAt != null)
                 Wrap(
                   spacing: AppSpace.gap,
                   runSpacing: AppSpace.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    if (!shelter) _RiskTag(p.level!),
+                    if (p.level case final level?) _RiskTag(level),
                     Text(
                       p.surveyedAt == null ? 'Theo khảo sát' : 'Theo khảo sát ${ddmmyyyy(p.surveyedAt!)}',
                       style: AppText.caption.copyWith(color: AppColors.muted),
                     ),
                   ],
                 ),
+              if (p.outsideCommune) ...[
+                const SizedBox(height: AppSpace.cardGap),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.cardGap, vertical: AppSpace.gap),
+                  decoration: BoxDecoration(
+                    color: CapLevel.c1.soft,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
+                  child: Text(
+                    'Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.',
+                    style: AppText.bodySm.copyWith(color: CapLevel.c1.ink, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
               if (top.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.cardGap),
                 if (wide)
@@ -134,6 +150,24 @@ class PointDetail extends StatelessWidget {
                 ),
               ],
               if (p.note != null) ...[const SizedBox(height: AppSpace.section), _Field('Ghi chú', p.note!, long: true)],
+              const SizedBox(height: AppSpace.cardGap),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpace.gap,
+                children: [
+                  _Field('Toạ độ', coordText(p.position)),
+                  AppButton(
+                    label: 'Sao chép toạ độ',
+                    icon: LucideIcons.copy,
+                    variant: AppButtonVariant.text,
+                    size: AppButtonSize.small,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: coordText(p.position)));
+                      if (context.mounted) showAppSnackBar(context, 'Đã sao chép toạ độ.');
+                    },
+                  ),
+                ],
+              ),
               if (empty) ...[
                 const SizedBox(height: AppSpace.cardGap),
                 Text('Chưa có thông tin khảo sát.', style: AppText.body.copyWith(color: AppColors.muted)),
@@ -206,3 +240,6 @@ class _Field extends StatelessWidget {
     ),
   );
 }
+
+/// Toạ độ như web khi sao chép: "vĩ độ, kinh độ", 6 chữ số thập phân (dưới 1 m).
+String coordText(LatLon p) => '${p.lat.toStringAsFixed(6)}, ${p.lon.toStringAsFixed(6)}';

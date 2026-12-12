@@ -33,11 +33,13 @@ class LegendSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = layer;
-    final riskKinds = [
+    final pointKinds = [
       for (final k in PointKind.values)
         if (k != PointKind.shelter && shown.contains(k.layer)) k,
     ];
-    final points = riskKinds.isNotEmpty;
+    // Điểm ngập vẽ một màu, không có mức nguy cơ.
+    final leveled = pointKinds.where((k) => k != PointKind.flood).toList();
+    final points = leveled.isNotEmpty;
     return ConstrainedBox(
       // Nửa màn hình, cuộn khi dài hoặc chữ to.
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.62),
@@ -54,11 +56,13 @@ class LegendSheet extends StatelessWidget {
                 const SheetGroupTitle('Mức nguy cơ của điểm (theo khảo sát)'),
                 _Grid([
                   for (final level in Pending.pointRisk.keys)
-                    _Item(PointSymbol(kind: riskKinds.first, level: level), level),
+                    _Item(PointSymbol(kind: leveled.first, level: level), level),
                 ]),
+              ],
+              if (pointKinds.isNotEmpty) ...[
                 const SheetGroupTitle('Loại điểm'),
                 _Grid([
-                  for (final k in riskKinds)
+                  for (final k in pointKinds)
                     _Item(
                       PointSymbol(kind: k, level: 'Trung bình'),
                       '${k.label} (${_shapeNames[pointShapeOf(k.layer)] ?? pointShapeOf(k.layer)})',

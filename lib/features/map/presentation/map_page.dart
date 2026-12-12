@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,11 @@ import '../data/map_repository.dart';
 import '../domain/forecast.dart';
 import '../domain/map_index.dart';
 import '../domain/map_point.dart';
+import '../../../core/utils/text.dart';
+import '../../catalog/domain/areas.dart';
+import '../../weather/data/weather_repository.dart';
+import '../../weather/domain/weather.dart';
+import '../../weather/domain/weather_text.dart';
 import 'map_sheets.dart';
 import 'layer_sheet.dart';
 import 'legend_sheet.dart';
@@ -52,6 +58,9 @@ class _MapPageState extends ConsumerState<MapPage> {
   Timer? _play;
   int _speed = 1;
   MapPoint? _selected;
+
+  /// Chỗ vừa chạm khi đang bật lớp lưới: thẻ giá trị của ô tại đó (theo mốc đang xem).
+  LatLon? _probe;
 
   /// Lớp lưới đang hiện: giữ ảnh mốc trước trong lúc tải mốc sau, để kéo thanh thời gian không nháy.
   GridLayer? _shownGrid;
@@ -112,12 +121,14 @@ class _MapPageState extends ConsumerState<MapPage> {
 
   void _openLayer(String key) {
     _stop();
+    _probe = null;
     _viewTime = null;
     _prefs.change((p) => p.copyWith(layer: () => key));
   }
 
   void _toggleLayer(String key) {
     _stop();
+    _probe = null;
     _prefs.change((p) => p.copyWith(layer: () => p.layer == key ? null : key));
   }
 
@@ -174,6 +185,11 @@ class _MapPageState extends ConsumerState<MapPage> {
         if (mounted) await _openPoint(point);
       case CoordHit(:final position):
         await _canvas?.moveTo(position, pointZoom);
+      case HamletHit(:final bounds):
+        if (!ref.read(shownLayersProvider).contains('xom')) {
+          await _prefs.change((p) => p.withLayer('xom', true));
+        }
+        await _canvas?.fitBounds(bounds);
     }
   }
 
@@ -186,6 +202,14 @@ class _MapPageState extends ConsumerState<MapPage> {
       rows: featureRows(feature.props, layer.meta.fields, skip: layer.meta.labelField ?? 'ten'),
     ),
   );
+
+  /// Nhãn thời tiết: mở màn Thời tiết ở điểm đo đó (điểm của `/api/thoi-tiet` cùng tên).
+  Future<void> _openWeather(WeatherPin pin) async {
+    final report = ref.read(weatherProvider(null)).value?.data;
+    final point = report?.points.where((p) => sameHamlet(p.name, pin.name)).firstOrNull;
+    if (point != null) await ref.read(selectedPointProvider.notifier).select(point.id);
+    if (mounted) context.go('/thoi-tiet');
+  }
 
   Future<void> _locate() async {
     await ref.read(userLocationProvider.notifier).requestAndLocate();
@@ -230,6 +254,10 @@ class _MapPageState extends ConsumerState<MapPage> {
         if (!builtInLayers.contains(l.key) && shown.contains(l.key)) l,
     ];
     final overlayData = [for (final l in overlayLayers) ref.watch(layerGeojsonProvider(l.key)).value?.data];
+    final showsWeather = shown.contains(weatherLayerKey);
+    final pointsNow = showsWeather ? ref.watch(pointsNowProvider).value?.data : null;
+    // Điểm của /api/thoi-tiet (có id) để chạm nhãn thì mở đúng điểm trên màn Thời tiết.
+    if (showsWeather) ref.watch(weatherProvider(null));
     final location = ref.watch(userLocationProvider).value;
     final user = location is LocationFound ? location.position : null;
     final danger = ref.watch(dangerProvider);
@@ -290,7 +318,7 @@ class _MapPageState extends ConsumerState<MapPage> {
       }),
       points: _keep('points', (pointsAsync.value, shown), () {
         final order = Pending.pointRisk.keys.toList();
-        int rank(MapPoint p) => p.level == null ? -1 : order.indexOf(p.level!);
+        int rank(MapPoint p) => p.kind == PointKind.shelter ? -2 : (p.level == null ? -1 : order.indexOf(p.level!));
         // Khu sơ tán vẽ dưới, điểm nguy cơ cao vẽ trên cùng.
         return [
           for (final p in pointsAsync.value ?? const <MapPoint>[])
@@ -303,6 +331,13 @@ class _MapPageState extends ConsumerState<MapPage> {
             if (overlayData[i] case final g?) OverlayLayer(l, g),
         ];
       }),
+      weather: _keep('weather', pointsNow, () {
+        return [
+          for (final p in pointsNow ?? const <PointNow>[])
+            WeatherPin(name: p.name, lat: p.lat, lon: p.lon, temp: p.temp, icon: meteoconIcon(p.icon)),
+        ];
+      }),
+      probe: _shownGrid == null ? null : _probe,
       selected: _selected,
       grid: _shownGrid,
       user: user,
@@ -372,7 +407,8 @@ class _MapPageState extends ConsumerState<MapPage> {
                 onCreated: (c) => _canvas = c,
                 onTapPoint: _openPoint,
                 onTapFeature: _openFeature,
-                onTapMap: () {},
+                onTapWeather: _openWeather,
+                onTapMap: (p) => setState(() => _probe = _shownGrid == null ? null : p),
                 onCameraIdle: (c) => _prefs.change((p) => p.copyWith(camera: c)),
               ),
             ),
@@ -452,6 +488,26 @@ class _MapPageState extends ConsumerState<MapPage> {
               ],
             ),
           ),
+          if (_shownGrid != null && _probe != null && fi >= 0)
+            Positioned(
+              left: AppSpace.screen,
+              right: AppSpace.screen,
+              bottom: timelineHeight + AppSpace.gap,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: AppSize.barTextScaleMax,
+                child: _ProbeCard(
+                  layer: layer!,
+                  value: cellValue(
+                    _shownGrid!.values,
+                    _keep('cell', (_probe, _shownGrid!.grid), () => _shownGrid!.grid.cellAt(_probe!)),
+                    layer,
+                  ),
+                  time: frameLabel(layer.period, frames[fi].time, index!.now ?? ref.read(clockProvider)()),
+                  place: _placeOf(_probe!),
+                  onClose: () => setState(() => _probe = null),
+                ),
+              ),
+            ),
           if (fi >= 0)
             Positioned(
               left: 0,
@@ -487,6 +543,15 @@ class _MapPageState extends ConsumerState<MapPage> {
     );
   }
 
+  /// Tên thôn chứa [p] (lớp xom, kể cả khi đang tắt lớp); ngoài các thôn thì "Ngoài xã" nếu ngoài ranh giới xã.
+  String? _placeOf(LatLon p) {
+    final xom = ref.read(layerGeojsonProvider('xom')).value?.data;
+    final name = xom == null ? null : hamletNameAt(xom, p);
+    if (name != null) return 'Thôn $name';
+    final border = ref.read(layerGeojsonProvider('ranh-gioi')).value?.data;
+    return border != null && featureAt(border, p) == null ? 'Ngoài xã' : null;
+  }
+
   /// Chip chỉ có khi đã có danh sách lớp dự báo ([hazardChoices]).
   void _onChip(String key, ForecastIndex? index, bool offline) {
     final message = offline
@@ -513,6 +578,73 @@ class _MapPageState extends ConsumerState<MapPage> {
         context,
         builder: (_) => LegendSheet(layer: layer, shown: shown, overlays: overlays, showsUser: showsUser),
       );
+}
+
+/// Giá trị ô lưới tại chỗ chạm: tên lớp, mức (lớp thiên tai) hoặc số kèm đơn vị (lớp đầu vào), giờ đang xem, thôn.
+class _ProbeCard extends StatelessWidget {
+  const _ProbeCard({
+    required this.layer,
+    required this.value,
+    required this.time,
+    required this.place,
+    required this.onClose,
+  });
+
+  final ForecastLayer layer;
+  final double? value;
+  final String time;
+  final String? place;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value;
+    final input = inputLayers.any((l) => l.key == layer.key);
+    final level = layer.levelOf(v);
+    final text = v == null
+        ? 'Không có số liệu tại đây'
+        : input
+        ? '${fmtNum(v)} ${layer.unit}'
+        : (level?.label ?? 'Dưới ngưỡng');
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(AppSpace.card, AppSpace.gap, AppSpace.xs, AppSpace.gap),
+        decoration: BoxDecoration(
+          color: AppColors.base100,
+          borderRadius: BorderRadius.circular(AppRadius.control),
+          boxShadow: AppShadow.soft,
+        ),
+        child: Row(
+          children: [
+            if (!input && level != null) ...[
+              Container(
+                width: AppSize.chipIcon,
+                height: AppSize.chipIcon,
+                decoration: BoxDecoration(color: level.color, borderRadius: BorderRadius.circular(AppSpace.xs)),
+              ),
+              const SizedBox(width: AppSpace.gap),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${layerName(layer)}: $text', style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
+                  Text([time, ?place].join(' · '), style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+                ],
+              ),
+            ),
+            AppButton(
+              icon: LucideIcons.x,
+              semanticLabel: 'Đóng giá trị ô',
+              variant: AppButtonVariant.text,
+              onPressed: onClose,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Dải báo nền cap-1-soft nổi dưới dải chip (mất mạng, thiếu khoá, lỗi tải lớp).

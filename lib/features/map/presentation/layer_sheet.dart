@@ -204,6 +204,13 @@ class _BaseTab extends ConsumerWidget {
             ],
           ],
         ),
+        const SheetGroupTitle('Thời tiết'),
+        AppSwitchRow(
+          label: 'Thời tiết hiện tại',
+          description: 'Icon và nhiệt độ tại các điểm đo',
+          value: shown.contains(weatherLayerKey),
+          onChanged: (on) => notifier.change((p) => p.withLayer(weatherLayerKey, on)),
+        ),
         if (layers.isEmpty) ...[
           const SheetGroupTitle('Lớp đối tượng'),
           Text(
