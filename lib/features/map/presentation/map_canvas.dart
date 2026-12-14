@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/json.dart';
+import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/forecast.dart';
 import '../domain/map_index.dart';
 import '../domain/map_point.dart';
 import '../domain/risk.dart';
+import '../domain/shelters.dart' show distanceMeters;
 import 'google_map_canvas.dart';
 
 /// Vòng của một vùng (kinh độ, vĩ độ); xóm chưa vẽ ranh giới (geometry null) thì rỗng.
@@ -141,7 +143,7 @@ class MapScene {
     this.grid,
     this.user,
     this.userLevel,
-    this.dangerRadius = 0,
+    this.floodAlert = false,
     this.base = MapBase.road,
     this.offline = false,
   });
@@ -169,12 +171,26 @@ class MapScene {
   /// Vị trí của tôi đang trong vùng nguy hiểm: chấm vị trí có thêm vòng màu cấp này (mục 19).
   final CapLevel? userLevel;
 
-  /// Bán kính vòng nguy hiểm (mét) quanh điểm Cao, Rất cao trong [points]; 0 thì không vẽ.
-  final double dangerRadius;
+  /// [DangerState.floodAlert]: điểm ngập chưa có mức cũng có vòng nguy hiểm.
+  final bool floodAlert;
   final MapBase base;
 
   /// Mất mạng: không tải bản đồ nền, chỉ vẽ lớp đã lưu trên nền trống.
   final bool offline;
+
+  /// Vòng nguy hiểm (mục 19) cần vẽ ở mức phóng [zoom]: từ [Pending.dangerZoneZoom] thì mọi vòng, nhìn xa hơn thì chỉ
+  /// vòng của điểm trong [Pending.dangerZoneNearUser] quanh vị trí của tôi, cho đỡ rối.
+  List<({MapPoint point, double radius, Color color})> dangerZones(double zoom) => [
+    for (final p in points)
+      if (dangerRadiusOf(p, floodAlert: floodAlert) case final radius?)
+        if (zoom >= Pending.dangerZoneZoom || _nearUser(p))
+          (point: p, radius: radius, color: Pending.pointRisk[p.level]?.color ?? Pending.floodPointColor),
+  ];
+
+  bool _nearUser(MapPoint p) {
+    final u = user;
+    return u != null && distanceMeters(u.lat, u.lon, p.lat, p.lon) <= Pending.dangerZoneNearUser;
+  }
 }
 
 /// Điều khiển góc nhìn của bản đồ.

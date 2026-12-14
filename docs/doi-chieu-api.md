@@ -34,7 +34,7 @@ Cột "Xử lý":
 | | `risk.so_diem` chỉ đếm điểm ở khu vực đang có cấp; tổng số điểm nằm ở `so_lieu` | Sửa app: hiện số điểm ở khu vực đang có cấp, nhãn ghi rõ nghĩa đó |
 | | thiếu `lien_ket_nhanh` | Sửa app: viết cứng 3 liên kết VRAIN, Windy, NCHMF |
 | `/canh-bao` | `loai` từ nhãn thành khoá `sat_lo` / `ngap` / `chung` | Sửa app |
-| | thiếu `lop_du_bao` | Sửa app: suy từ `loai`. `sat_lo` → lớp `sat_lo`, điểm sạt lở. `ngap` (ngập, lũ quét) → lớp `lu`, điểm ngập **và** điểm sạt lở. `chung` → không có lớp, không bật hộp báo hay màn khẩn |
+| | thiếu `lop_du_bao` | Sửa app: suy từ `loai`. `sat_lo` → lớp `sat_lo`, điểm sạt lở. `ngap` (ngập, lũ quét) → lớp `lu`, điểm ngập, điểm lũ quét **và** điểm sạt lở. `chung` → không có lớp, không bật hộp báo hay màn khẩn |
 | | `khu_vuc[{id, ten}]` thành mảng tên. Đây là **tên 7 khu vực điểm đo thời tiết**, không phải tên xóm | Sửa app (xem mục 3.1) |
 | | thiếu `toan_xa` | Sửa app: `khu_vuc` rỗng nghĩa là toàn xã |
 | | có thêm trạng thái `chua_hieu_luc` | Sửa app (xem mục 3.2) |

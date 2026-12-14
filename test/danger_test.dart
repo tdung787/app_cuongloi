@@ -17,6 +17,7 @@ import 'package:pcttcuongloi/features/danger/presentation/danger_alerts.dart';
 import 'package:pcttcuongloi/features/danger/presentation/emergency_alert_page.dart';
 import 'package:pcttcuongloi/features/map/domain/map_point.dart';
 import 'package:pcttcuongloi/features/map/domain/shelters.dart';
+import 'package:pcttcuongloi/features/map/presentation/map_canvas.dart';
 import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 import 'package:pcttcuongloi/features/warnings/domain/warning.dart';
 
@@ -136,6 +137,64 @@ void main() {
 
     test('bản tin chưa tới giờ hiệu lực không báo', () {
       expect(assess(me, [cao], [warning(cap: 3, status: 'chua_hieu_luc')]).alert, DangerAlert.reminder);
+    });
+
+    group('điểm ngập', () {
+      final noLevel = riskPoint(p121, null, kind: PointKind.flood, stt: 132);
+      final floodCap3 = warning(cap: 3, kind: 'ngap');
+
+      test('không có bản tin ngập cấp 3 ở thôn: điểm ngập chưa có mức không tạo dải nhắc hay vòng', () {
+        expect(noLevel.level, isNull);
+        for (final warnings in [
+          const <Warning>[],
+          [warning(cap: 2, kind: 'ngap')],
+          [warning(cap: 3)], // sạt lở
+          [warning(cap: 3, kind: 'ngap', status: 'het_hieu_luc')],
+          [
+            warning(cap: 3, kind: 'ngap', areas: ['Thôn Bản Pìn']),
+          ],
+        ]) {
+          final s = assess(north(p121, 50), [noLevel], warnings);
+          expect((s.near, s.floodAlert), (null, false));
+          expect(s.alert, isNot(DangerAlert.emergency));
+        }
+      });
+
+      test('thôn có bản tin ngập cấp 3: trong 200 m của điểm ngập thì màn khẩn, ngoài 200 m chỉ báo bản tin', () {
+        expect(Pending.floodDangerRadius, 200);
+        final s = assess(north(p121, 190), [noLevel], [floodCap3]);
+        expect((s.alert, s.near!.point.stt, s.level), (DangerAlert.emergency, 132, CapLevel.c3));
+        final out = assess(north(p121, 210), [noLevel], [floodCap3]);
+        expect((out.alert, out.near, out.floodAlert), (DangerAlert.warning, null, true));
+      });
+
+      test('điểm ngập có mức: theo quy tắc Cao, Rất cao trong 300 m như điểm sạt lở', () {
+        final high = riskPoint(p121, 'cao', kind: PointKind.flood);
+        final low = riskPoint(p121, 'thap', kind: PointKind.flood);
+        expect(assess(north(p121, 290), [high]).alert, DangerAlert.reminder);
+        expect(assess(north(p121, 290), [high], [floodCap3]).alert, DangerAlert.emergency);
+        expect(assess(north(p121, 50), [low], [floodCap3]).alert, DangerAlert.warning);
+      });
+    });
+
+    test('vòng trên bản đồ: từ mức phóng 15 thì vẽ hết; nhìn xa thì chỉ điểm trong 1 km quanh vị trí của tôi', () {
+      final near = riskPoint(north(p121, 900), 'cao', stt: 1);
+      final far = riskPoint(north(p121, 1100), 'rat_cao', stt: 2);
+      final medium = riskPoint(p121, 'trung_binh', stt: 3);
+      final flood = riskPoint(p121, null, kind: PointKind.flood, stt: 4);
+      List<(int?, double)> zones(double zoom, {LatLon? user, bool floodAlert = false}) => [
+        for (final z in MapScene(
+          extent: (west: 106, south: 22, east: 107, north: 23),
+          points: [near, far, medium, flood],
+          user: user,
+          floodAlert: floodAlert,
+        ).dangerZones(zoom))
+          (z.point.stt, z.radius),
+      ];
+      expect(zones(15), [(1, 300.0), (2, 300.0)]);
+      expect(zones(14.9), isEmpty);
+      expect(zones(12, user: p121), [(1, 300.0)]);
+      expect(zones(12, user: p121, floodAlert: true), [(1, 300.0), (4, 200.0)]);
     });
 
     test('cấp 3 ngoài 300 m của điểm thì chưa bật màn khẩn', () {
@@ -421,7 +480,7 @@ void main() {
         expect(find.text('Bạn đang ở gần điểm sạt lở #121').hitTestable(), findsOneWidget);
         final scene = tester.widget<PaintedMapCanvas>(find.byType(PaintedMapCanvas)).args.scene;
         expect(scene.userLevel, CapLevel.c2);
-        expect(scene.dangerRadius, 300);
+        expect(scene.dangerZones(12).map((z) => z.point.stt), contains(121), reason: 'trong 1 km quanh vị trí của tôi');
 
         // "Xem" mở chi tiết điểm.
         await tester.tap(find.bySemanticsLabel('Xem Điểm sạt lở #121').hitTestable());
@@ -429,6 +488,33 @@ void main() {
         expect(find.text('Mức nguy cơ: Cao'), findsOneWidget);
       },
     );
+
+    testWidgets('bản tin ngập cấp 3, cách điểm ngập 120 m: màn khẩn; sau đó dải và vòng 200 m trên Bản đồ', (
+      tester,
+    ) async {
+      phone(tester);
+      await pumpApp(tester, floodEnv());
+      expect(find.byType(EmergencyAlertPage), findsOneWidget);
+      expect(find.text('Bạn đang cách điểm ngập #152 khoảng 120 m'), findsOneWidget);
+      await tester.tap(find.text('Tôi đã an toàn'));
+      await tester.pumpAndSettle();
+      await openTab(tester, 'Bản đồ');
+      expect(find.text('Bạn đang ở gần điểm ngập #152').hitTestable(), findsOneWidget);
+      expect(find.text('Ngập, lũ quét · cách khoảng 120 m').hitTestable(), findsOneWidget);
+      final scene = tester.widget<PaintedMapCanvas>(find.byType(PaintedMapCanvas)).args.scene;
+      final zone = scene.dangerZones(12).singleWhere((z) => z.point.stt == 152);
+      expect((zone.radius, zone.color), (200.0, Pending.floodPointColor));
+      await tester.tap(find.bySemanticsLabel('Chú giải').hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text('Vòng 200 m quanh điểm ngập, khi có bản tin ngập cấp 3'), findsOneWidget);
+    });
+
+    testWidgets('không có bản tin ngập cấp 3: đứng cạnh điểm ngập không có dải nhắc', (tester) async {
+      phone(tester);
+      await pumpApp(tester, dangerEnv(at: north(p152, 50)));
+      expect(find.textContaining('Bạn đang ở gần'), findsNothing);
+      expect(find.byType(EmergencyAlertPage), findsNothing);
+    });
 
     testWidgets('"Xem" trên Trang chủ mở tab Bản đồ ở chi tiết điểm', (tester) async {
       phone(tester);
@@ -514,7 +600,7 @@ void main() {
       await openTab(tester, 'Bản đồ');
       await tester.tap(find.bySemanticsLabel('Chú giải').hitTestable());
       await tester.pumpAndSettle();
-      expect(find.text('Vòng 300 m quanh điểm nguy cơ Cao, Rất cao'), findsOneWidget);
+      expect(find.text('Vòng 300 m quanh điểm nguy cơ Cao, Rất cao (hiện khi phóng gần)'), findsOneWidget);
     });
 
     testWidgets('chưa có quyền vị trí: không theo dõi, không hỏi quyền, không báo', (tester) async {

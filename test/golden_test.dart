@@ -973,6 +973,17 @@ void main() {
       await shot('vung_02_ban_do');
     });
 
+    golden('06 Bản đồ: bản tin ngập cấp 3, vòng 200 m quanh điểm ngập', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, floodEnv());
+      await tester.tap(find.text('Tôi đã an toàn'));
+      await tester.pumpAndSettle();
+      await openTab(tester, 'Bản đồ');
+      await tester.state<PaintedMapCanvasState>(find.byType(PaintedMapCanvas)).moveTo(p152, 15);
+      await tester.pumpAndSettle();
+      await shot('vung_06_ban_do_ngap_cap_3');
+    });
+
     golden('03 báo bản tin cấp 2', (tester) async {
       phone(tester, dpr: 1);
       await pumpApp(tester, dangerEnv(overrides: level2()));

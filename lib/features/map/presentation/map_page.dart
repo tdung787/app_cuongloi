@@ -342,7 +342,7 @@ class _MapPageState extends ConsumerState<MapPage> {
       grid: _shownGrid,
       user: user,
       userLevel: danger?.level,
-      dangerRadius: Pending.dangerRadius,
+      floodAlert: danger?.floodAlert ?? false,
       base: prefs.base,
       offline: offline,
     );
@@ -474,6 +474,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                             },
                             overlayLayers,
                             user != null,
+                            danger?.floodAlert ?? false,
                           ),
                         ),
                         (LucideIcons.locateFixed, 'Vị trí của tôi', _locate),
@@ -573,10 +574,11 @@ class _MapPageState extends ConsumerState<MapPage> {
     ),
   );
 
-  void _openLegend(ForecastLayer? layer, Set<String> shown, List<MapLayer> overlays, bool showsUser) =>
+  void _openLegend(ForecastLayer? layer, Set<String> shown, List<MapLayer> overlays, bool showsUser, bool floodAlert) =>
       showMapSheet<void>(
         context,
-        builder: (_) => LegendSheet(layer: layer, shown: shown, overlays: overlays, showsUser: showsUser),
+        builder: (_) =>
+            LegendSheet(layer: layer, shown: shown, overlays: overlays, showsUser: showsUser, floodAlert: floodAlert),
       );
 }
 

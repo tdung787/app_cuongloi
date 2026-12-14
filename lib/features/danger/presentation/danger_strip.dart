@@ -14,7 +14,7 @@ import '../data/danger_repository.dart';
 /// "Điểm sạt lở #122" thành "điểm sạt lở #122" để ghép giữa câu.
 String pointPhrase(MapPoint p) => p.title.replaceRange(0, 1, p.title[0].toLowerCase());
 
-/// Dải cảnh báo khi vị trí máy nằm trong vùng của điểm Cao, Rất cao (mục 19): nền và chữ theo cấp,
+/// Dải cảnh báo khi vị trí máy nằm trong vùng của điểm nguy hiểm (mục 19): nền và chữ theo cấp,
 /// gồm loại thiên tai, tên điểm, khoảng cách, nút "Xem" (chi tiết điểm) và "Khu sơ tán" (chỉ đường tới khu gần nhất).
 /// [floating]: nổi trên bản đồ (bo góc, có bóng); không thì trải ngang như dải bản tin trên Trang chủ.
 class DangerStrip extends ConsumerWidget {
@@ -60,7 +60,9 @@ class DangerStrip extends ConsumerWidget {
                 style: AppText.body.copyWith(color: ink, fontWeight: FontWeight.w700),
               ),
               Text(
-                'Nguy cơ ${near.point.level} · cách khoảng ${fmtDistance(near.meters)}',
+                // Điểm ngập chưa có mức chỉ thành điểm nguy hiểm nhờ bản tin: ghi loại thiên tai của bản tin.
+                '${near.point.level == null ? danger.warning!.type : 'Nguy cơ ${near.point.level}'}'
+                ' · cách khoảng ${fmtDistance(near.meters)}',
                 style: AppText.bodySm.copyWith(color: ink),
               ),
               const SizedBox(height: AppSpace.gap),

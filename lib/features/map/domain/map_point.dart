@@ -22,8 +22,8 @@ class MapPoint {
     : stt = (props['stt'] as num?)?.toInt(),
       level = switch (kind) {
         PointKind.shelter => null,
-        // Điểm ngập: máy chủ chưa có mức (null); có thì vẫn đọc để mục 19 tính như cũ, nhưng ghim vẫn một màu.
-        PointKind.flood => props['muc_do_nguy_co'] == null ? null : riskLabel(props['muc_do_nguy_co']),
+        // Điểm ngập: máy chủ chưa có mức (null). Có mức thì mục 19 tính như điểm sạt lở, ghim vẫn một màu.
+        PointKind.flood => riskCodes[props['muc_do_nguy_co']],
         _ => riskLabel(props['muc_do_nguy_co']),
       };
 
@@ -40,7 +40,7 @@ class MapPoint {
   /// (ghim điểm ngập luôn một màu như web).
   final String? level;
 
-  /// Điểm ngoài ranh giới xã (`ngoai_ranh_gioi`), toạ độ đang chờ kiểm tra lại.
+  /// Điểm ngoài ranh giới xã (`ngoai_ranh_gioi`).
   bool get outsideCommune => props['ngoai_ranh_gioi'] == true;
 
   LatLon get position => (lat: lat, lon: lon);

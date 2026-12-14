@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
-import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/map_point.dart';
 import '../domain/risk.dart';
@@ -163,7 +162,8 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       _linesFor = linesFor;
       _lines = _buildLines(s);
     }
-    final zonesFor = (s.points, s.dangerRadius);
+    // Đã phóng gần thì mọi vòng đều vẽ, không phụ thuộc vị trí của tôi.
+    final zonesFor = (s.points, s.floodAlert, _zoomedIn, _zoomedIn ? null : s.user);
     if (zonesFor != _zonesFor) {
       _zonesFor = zonesFor;
       _buildZones(s);
@@ -234,34 +234,34 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
     );
   }
 
-  /// Vòng nguy hiểm quanh điểm Cao, Rất cao (mục 19): nền mờ là Circle, viền nét đứt là đường gấp khúc
+  double get _zoom => _camera?.zoom ?? widget.args.initialCamera?.zoom ?? 0;
+  bool get _zoomedIn => _zoom >= Pending.dangerZoneZoom;
+
+  /// Vòng nguy hiểm quanh điểm (mục 19): nền mờ là Circle, viền nét đứt là đường gấp khúc
   /// (Circle của Google Maps không có nét đứt).
   void _buildZones(MapScene s) {
     final zones = <Circle>{}, lines = <Polyline>{};
-    if (s.dangerRadius > 0) {
-      for (final p in s.points.where(isDangerPoint)) {
-        final color = Pending.pointRisk[p.level]!.color;
-        zones.add(
-          Circle(
-            circleId: CircleId(p.key),
-            center: LatLng(p.lat, p.lon),
-            radius: s.dangerRadius,
-            fillColor: color.withValues(alpha: AppColors.mapDangerFill),
-            strokeWidth: 0,
-            zIndex: 3,
-          ),
-        );
-        lines.add(
-          Polyline(
-            polylineId: PolylineId('vung/${p.key}'),
-            points: _ring(p.lat, p.lon, s.dangerRadius),
-            color: color,
-            width: 2,
-            patterns: [PatternItem.dash(12), PatternItem.gap(8)],
-            zIndex: 3,
-          ),
-        );
-      }
+    for (final (:point, :radius, :color) in s.dangerZones(_zoom)) {
+      zones.add(
+        Circle(
+          circleId: CircleId(point.key),
+          center: LatLng(point.lat, point.lon),
+          radius: radius,
+          fillColor: color.withValues(alpha: AppColors.mapDangerFill),
+          strokeWidth: 0,
+          zIndex: 3,
+        ),
+      );
+      lines.add(
+        Polyline(
+          polylineId: PolylineId('vung/${point.key}'),
+          points: _ring(point.lat, point.lon, radius),
+          color: color,
+          width: 2,
+          patterns: [PatternItem.dash(12), PatternItem.gap(8)],
+          zIndex: 3,
+        ),
+      );
     }
     _zones = zones;
     _zoneLines = lines;
@@ -546,7 +546,11 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       indoorViewEnabled: false,
       minMaxZoomPreference: const MinMaxZoomPreference(minZoom, maxZoom),
       onTap: (p) => widget.args.onTapMap((lat: p.latitude, lon: p.longitude)),
-      onCameraMove: (p) => _camera = p,
+      onCameraMove: (p) {
+        final was = _zoomedIn;
+        _camera = p;
+        if (_zoomedIn != was) setState(_sync); // qua mức phóng vẽ vòng nguy hiểm
+      },
       onCameraIdle: () {
         if (_camera case final p?) {
           widget.args.onCameraIdle((lat: p.target.latitude, lon: p.target.longitude, zoom: p.zoom));

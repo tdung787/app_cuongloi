@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/location/location_service.dart';
 import '../../../core/theme/tokens.dart';
-import '../../danger/domain/danger.dart';
 import '../data/map_prefs.dart';
 import '../domain/map_index.dart';
 import '../domain/map_point.dart';
@@ -174,16 +173,12 @@ class _ScenePainter extends CustomPainter {
       paintHamletLabel(canvas, h.label, project(h.center.lon, h.center.lat));
     }
 
-    if (scene.dangerRadius > 0) {
-      // Mét ra điểm ảnh theo vĩ độ (cùng phép chiếu với [project]).
-      final r =
-          (project(camera.lon, camera.lat + scene.dangerRadius / _metersPerDegree) - project(camera.lon, camera.lat))
-              .distance;
-      final zones = (Offset.zero & size).inflate(r);
-      for (final p in scene.points) {
-        final at = project(p.lon, p.lat);
-        if (isDangerPoint(p) && zones.contains(at)) paintDangerZone(canvas, at, r, p.level!);
-      }
+    // Một mét theo vĩ độ ra điểm ảnh (cùng phép chiếu với [project]).
+    final perMeter =
+        (project(camera.lon, camera.lat + 1 / _metersPerDegree) - project(camera.lon, camera.lat)).distance;
+    for (final z in scene.dangerZones(camera.zoom)) {
+      final at = project(z.point.lon, z.point.lat), r = z.radius * perMeter;
+      if ((Offset.zero & size).inflate(r).contains(at)) paintDangerZone(canvas, at, r, z.color);
     }
 
     for (final w in scene.weather) {

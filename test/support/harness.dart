@@ -206,8 +206,11 @@ Future<void> openTab(WidgetTester tester, String label) async {
 }
 
 /// Ghi sẵn bài [slug] vào bộ nhớ đệm như đã mở (bài cẩm nang đọc được khi mất mạng).
-Future<void> saveArticle(TestEnv env, String slug) async =>
-    env.cache.write('/api/tin-tuc/$slug', await FixtureJsonApi().get('/api/tin-tuc/$slug'), savedAt: env.now);
+Future<void> saveArticle(TestEnv env, String slug) async => env.cache.write(
+  '/api/tin-tuc/$slug',
+  await FixtureJsonApi(now: () => env.now).get('/api/tin-tuc/$slug'),
+  savedAt: env.now,
+);
 
 /// "Phản ánh của tôi" như đã gửi 4 phản ánh trong dữ liệu giả: mã, giờ máy chủ nhận, loại.
 List<Map<String, Object?>> fixtureSentReports() => [

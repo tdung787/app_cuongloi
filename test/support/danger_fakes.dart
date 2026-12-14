@@ -11,7 +11,7 @@ const _mPerDeg = 6371000 * 3.141592653589793 / 180;
 
 LatLon north(LatLon p, double meters) => (lat: p.lat + meters / _mPerDeg, lon: p.lon);
 
-MapPoint riskPoint(LatLon at, String code, {PointKind kind = PointKind.landslide, int stt = 1}) =>
+MapPoint riskPoint(LatLon at, String? code, {PointKind kind = PointKind.landslide, int stt = 1}) =>
     MapPoint(kind: kind, id: stt, lat: at.lat, lon: at.lon, props: {'muc_do_nguy_co': code, 'stt': stt});
 
 /// Thôn của vị trí [me]: xóm chứa vị trí theo ranh giới thật (test/data/xom.geojson là "Vũ Loan"). Bản tin ghi như
@@ -60,6 +60,19 @@ final me = north(p121, 150);
 TestEnv dangerEnv({Map<String, Object?> overrides = const {}, LatLon? at}) => TestEnv(
   api: RecordedApi(overrides: overrides),
   location: FakeLocation(state: LocationAccess.granted, position: at ?? me),
+);
+
+/// Điểm ngập #152 thật (test/data/diem-ngap.geojson, chưa có mức), cách mọi điểm Cao, Rất cao hơn 3 km.
+const p152 = (lat: 22.356992, lon: 106.194068);
+
+/// Bản tin cấp 3 ngập toàn xã, máy cách điểm ngập #152 120 m.
+TestEnv floodEnv() => dangerEnv(
+  at: north(p152, 120),
+  overrides: {
+    '/api/canh-bao': {
+      'items': [warningJson(id: 60, cap: 3, kind: 'ngap', areas: const [])],
+    },
+  },
 );
 
 /// Bản tin cấp 3 sạt lở đang hiệu lực ở khu vực của máy (gần điểm #121): bật màn khẩn.

@@ -96,7 +96,7 @@ class PointDetail extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppRadius.control),
                   ),
                   child: Text(
-                    'Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.',
+                    'Nằm ngoài ranh giới xã.',
                     style: AppText.bodySm.copyWith(color: CapLevel.c1.ink, fontWeight: FontWeight.w500),
                   ),
                 ),

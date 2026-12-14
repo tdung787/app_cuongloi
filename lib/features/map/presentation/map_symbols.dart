@@ -168,9 +168,8 @@ void paintUserRing(Canvas canvas, Offset at, Color color) => canvas.drawCircle(
     ..strokeWidth = AppSize.mapUserRingWidth,
 );
 
-/// Vòng nguy hiểm quanh điểm (mục 19): nét đứt màu theo mức, nền cùng màu độ mờ 10%.
-void paintDangerZone(Canvas canvas, Offset center, double radius, String level) {
-  final color = Pending.pointRisk[level]!.color;
+/// Vòng nguy hiểm quanh điểm (mục 19): nét đứt màu của điểm, nền cùng màu độ mờ 10%.
+void paintDangerZone(Canvas canvas, Offset center, double radius, Color color) {
   canvas.drawCircle(center, radius, Paint()..color = color.withValues(alpha: AppColors.mapDangerFill));
   paintDashed(canvas, Path()..addOval(Rect.fromCircle(center: center, radius: radius)), color, 1.5, 6, 4);
 }

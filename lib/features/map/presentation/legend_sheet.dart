@@ -18,6 +18,7 @@ class LegendSheet extends StatelessWidget {
     required this.shown,
     required this.overlays,
     required this.showsUser,
+    required this.floodAlert,
   });
 
   /// Lớp lưới đang xem (null khi chưa bật hoặc mất mạng).
@@ -29,6 +30,9 @@ class LegendSheet extends StatelessWidget {
   /// Lớp đang hiện vẽ theo kiểu máy chủ (dân cư, lớp mới).
   final List<MapLayer> overlays;
   final bool showsUser;
+
+  /// Điểm ngập đang có vòng nguy hiểm (bản tin ngập cấp 3 ở thôn của máy).
+  final bool floodAlert;
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +85,16 @@ class LegendSheet extends StatelessWidget {
               if (points) ...[
                 const SizedBox(height: AppSpace.gap),
                 _Item(
-                  const _Zone(),
-                  'Vòng ${Pending.dangerRadius.round()} m quanh điểm nguy cơ ${Pending.dangerLevels.join(', ')}',
+                  _Zone(Pending.pointRisk[Pending.dangerLevels.first]!.color),
+                  'Vòng ${Pending.dangerRadius.round()} m quanh điểm nguy cơ ${Pending.dangerLevels.join(', ')}'
+                  ' (hiện khi phóng gần)',
+                ),
+              ],
+              if (floodAlert && shown.contains(PointKind.flood.layer)) ...[
+                const SizedBox(height: AppSpace.gap),
+                _Item(
+                  const _Zone(Pending.floodPointColor),
+                  'Vòng ${Pending.floodDangerRadius.round()} m quanh điểm ngập, khi có bản tin ngập cấp 3',
                 ),
               ],
               // Lớp vẽ theo kiểu máy chủ: mỗi nhóm màu một mục; một màu thì một mục mang tên lớp.
@@ -286,22 +298,24 @@ class _UserDot extends StatelessWidget {
   );
 }
 
-/// Mẫu vòng nguy hiểm: nét đứt màu mức Cao, nền cùng màu mờ, như trên bản đồ.
+/// Mẫu vòng nguy hiểm: nét đứt, nền cùng màu mờ, như trên bản đồ.
 class _Zone extends StatelessWidget {
-  const _Zone();
+  const _Zone(this.color);
+  final Color color;
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: const Size.square(AppSize.mapPin), painter: const _ZonePainter());
+      CustomPaint(size: const Size.square(AppSize.mapPin), painter: _ZonePainter(color));
 }
 
 class _ZonePainter extends CustomPainter {
-  const _ZonePainter();
+  const _ZonePainter(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) =>
-      paintDangerZone(canvas, size.center(Offset.zero), size.shortestSide / 2 - 1, Pending.dangerLevels.first);
+      paintDangerZone(canvas, size.center(Offset.zero), size.shortestSide / 2 - 1, color);
 
   @override
-  bool shouldRepaint(_ZonePainter old) => false;
+  bool shouldRepaint(_ZonePainter old) => old.color != color;
 }

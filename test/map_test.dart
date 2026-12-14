@@ -1032,7 +1032,7 @@ void main() {
       final outside = point(tester, 16);
       expect(outside.outsideCommune, isTrue);
       await tapPoint(tester, outside);
-      expect(find.text('Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.'), findsOneWidget);
+      expect(find.text('Nằm ngoài ranh giới xã.'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Sao chép toạ độ'),
         200,

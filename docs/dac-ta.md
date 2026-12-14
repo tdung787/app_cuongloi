@@ -240,7 +240,7 @@ Bản đồ chiếm trọn màn hình giữa thanh tiêu đề và thanh tab.
   - taluy, độ dốc, lớp phủ;
   - hiện trạng, đối tượng ảnh hưởng;
   - băng ảnh khảo sát vuốt ngang, chạm vào thì xem toàn màn hình;
-  - ghi chú “Nằm ngoài ranh giới xã. Toạ độ đang chờ kiểm tra lại.” khi điểm có `ngoai_ranh_gioi`;
+  - ghi chú “Nằm ngoài ranh giới xã.” khi điểm có `ngoai_ranh_gioi`;
   - ghi chú;
   - toạ độ và nút “Sao chép toạ độ” (vĩ độ, kinh độ, 6 chữ số thập phân);
   - nút “Chỉ đường”, mở ứng dụng bản đồ của máy.
@@ -431,7 +431,13 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 
 ### 19. Cảnh báo khi ở gần vùng nguy hiểm
 
-**Đề xuất (chờ duyệt, quyết định 7).** App báo cho người dân khi vị trí của máy nằm trong vùng nguy hiểm, giống cảnh báo vùng nguy hiểm của app PCTT Lào Cai. Vùng nguy hiểm gồm vòng 300 m quanh điểm sạt lở hoặc điểm ngập mức Cao, Rất cao, và các khu vực đang có bản tin cảnh báo cấp 2 trở lên.
+**Đề xuất (chờ duyệt, quyết định 7).** App báo cho người dân khi vị trí của máy nằm trong vùng nguy hiểm, giống cảnh báo vùng nguy hiểm của app PCTT Lào Cai. Vùng nguy hiểm gồm vòng 300 m quanh điểm sạt lở, điểm lũ quét mức Cao, Rất cao, và các khu vực đang có bản tin cảnh báo cấp 2 trở lên.
+
+**Điểm ngập (đã chốt 14/12/2026).** Máy chủ chưa có mức nguy cơ cho điểm ngập, nên:
+
+- Chỉ khi thôn chứa vị trí của máy đang có bản tin loại `ngap` cấp 3, mọi điểm ngập chưa có mức được tính là điểm nguy hiểm với bán kính 200 m (`Pending.floodDangerRadius`): máy ở trong vòng thì bật màn khẩn, có dải cảnh báo và vòng trên bản đồ.
+- Không có bản tin đó thì điểm ngập không tạo dải nhắc hay vòng.
+- Điểm ngập có mức nguy cơ (khi máy chủ bổ sung) theo đúng quy tắc Cao, Rất cao, 300 m như điểm sạt lở.
 
 Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang chủ và Bản đồ, và màn khẩn khi người dùng đang dùng app. Phần chạy nền (geofence, thông báo trên màn khoá) để giai đoạn 2, cùng thông báo đẩy.
 
@@ -439,7 +445,7 @@ Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang
 | --- | --- |
 | Trong vòng 300 m của điểm Cao hoặc Rất cao, không có bản tin đang hiệu lực | Chỉ hiện dải nhắc trên màn Bản đồ và Trang chủ khi mở app. Không gửi thông báo, để người dân không bị báo mỗi lần đi ngang điểm khảo sát |
 | Trong khu vực có bản tin cấp 2 đang hiệu lực | Thông báo đẩy trên kênh “Cảnh báo cấp 2 và 3”, kèm âm báo |
-| Trong khu vực có bản tin cấp 3 đang hiệu lực, và trong vòng 300 m của điểm cùng loại thiên tai | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
+| Trong khu vực có bản tin cấp 3 đang hiệu lực, và trong vòng 300 m của điểm cùng loại thiên tai (200 m với điểm ngập chưa có mức) | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
 
 Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của vị trí lấy từ lớp ranh giới `xom`, cùng cách làm với nút “Dùng vị trí của tôi”.
 
@@ -453,7 +459,8 @@ Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của v�
 
 **Trên màn Bản đồ**
 
-- Khi bật lớp điểm, quanh điểm Cao và Rất cao có vòng 300 m: nét đứt màu theo mức, nền cùng màu độ mờ 10%.
+- Khi bật lớp điểm, quanh điểm Cao và Rất cao có vòng 300 m: nét đứt màu theo mức, nền cùng màu độ mờ 10%. Điểm ngập đang là điểm nguy hiểm có vòng 200 m màu của điểm ngập.
+- Vòng chỉ vẽ từ mức phóng 15 trở lên, cho đỡ rối khi nhìn toàn xã. Vòng của các điểm trong 1 km quanh vị trí của tôi thì luôn vẽ.
 - Khi vị trí của tôi nằm trong vùng nguy hiểm: dải cảnh báo nổi ngay dưới dải chip, nền và chữ theo cấp, gồm loại thiên tai, tên điểm, khoảng cách, nút “Xem” (mở chi tiết điểm) và nút “Khu sơ tán” (chỉ đường tới khu gần nhất).
 - Chấm vị trí của tôi có thêm vòng màu cấp khi đang ở trong vùng nguy hiểm.
 
@@ -598,7 +605,7 @@ Chốt dòng 1 và 2 trước, vì chúng quyết định màu và độ tương
 | 4 | Hướng màn hình | Điện thoại chỉ dùng màn dọc; máy tính bảng dùng cùng bố cục, rộng tối đa 600 | Bớt một bộ bố cục phải vẽ và kiểm thử | Chờ duyệt |
 | 5 | Nền tảng | Flutter, cài từ Google Play và App Store, không dùng PWA | Cảnh báo phải tới được cả máy iOS chưa thêm app vào màn hình chính. Một mã nguồn cho cả Android và iOS; google\_maps\_flutter chạy trên cả hai | Đã duyệt |
 | 6 | Biểu tượng app | Hình đơn giản trên nền cham-900, không dùng nguyên con dấu logo xã. Thanh tiêu đề cũng dùng hình này ở cỡ 32 | Con dấu nhìn ở cỡ 48 không rõ | Chờ duyệt |
-| 7 | Cảnh báo vùng nguy hiểm theo vị trí | Theo mục 19: vòng 300 m quanh điểm Cao và Rất cao; màn khẩn toàn màn hình chỉ khi có bản tin cấp 3; dùng geofence của hệ điều hành | Báo đúng người đang ở chỗ nguy hiểm mà không báo mỗi lần đi ngang điểm khảo sát. Quyền vị trí nền bị Google Play và App Store xét kỹ, nên phải có lý do rõ ràng | Chờ duyệt |
+| 7 | Cảnh báo vùng nguy hiểm theo vị trí | Theo mục 19: vòng 300 m quanh điểm Cao và Rất cao, 200 m quanh điểm ngập khi thôn có bản tin ngập cấp 3; màn khẩn toàn màn hình chỉ khi có bản tin cấp 3; dùng geofence của hệ điều hành | Báo đúng người đang ở chỗ nguy hiểm mà không báo mỗi lần đi ngang điểm khảo sát. Quyền vị trí nền bị Google Play và App Store xét kỹ, nên phải có lý do rõ ràng | Chờ duyệt |
 
 ### Câu hỏi mở
 

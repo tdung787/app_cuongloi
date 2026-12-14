@@ -257,8 +257,17 @@ abstract final class Pending {
   static const floodPointColor = Color(0xFF0284C7);
 
   // Quyết định 7: cảnh báo vùng nguy hiểm khi app đang mở (đặc tả mục 19).
-  /// Bán kính vùng nguy hiểm quanh điểm sạt lở, điểm ngập, mét.
+  /// Bán kính vùng nguy hiểm quanh điểm có mức trong [dangerLevels], mét.
   static const dangerRadius = 300.0;
+
+  /// Bán kính quanh điểm ngập chưa có mức, mét; chỉ tính khi thôn đang có bản tin ngập cấp 3.
+  static const floodDangerRadius = 200.0;
+
+  /// Mức phóng từ đây trở lên thì bản đồ vẽ mọi vòng nguy hiểm.
+  static const dangerZoneZoom = 15.0;
+
+  /// Vòng của điểm cách vị trí người dùng không quá chừng này (mét) thì vẽ ở mọi mức phóng.
+  static const dangerZoneNearUser = 1000.0;
 
   /// Mức nguy cơ của điểm được tính là vùng nguy hiểm (khoá của [pointRisk]).
   static const dangerLevels = {'Cao', 'Rất cao'};

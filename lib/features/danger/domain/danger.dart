@@ -31,11 +31,15 @@ const warningPointKinds = {
 /// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); cảnh báo chung (rét, nắng nóng…) chỉ hiện dải.
 bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.kind);
 
-/// Điểm có tạo vùng nguy hiểm không (mức Cao, Rất cao).
-bool isDangerPoint(MapPoint p) => p.level != null && Pending.dangerLevels.contains(p.level);
+/// Bán kính vùng nguy hiểm của điểm, mét; null khi điểm không tạo vùng. Điểm có mức: Cao, Rất cao. Điểm ngập chưa có
+/// mức: chỉ khi [floodAlert] (thôn của máy đang có bản tin `ngap` cấp 3).
+double? dangerRadiusOf(MapPoint p, {required bool floodAlert}) {
+  if (p.level case final level?) return Pending.dangerLevels.contains(level) ? Pending.dangerRadius : null;
+  return floodAlert && p.kind == PointKind.flood ? Pending.floodDangerRadius : null;
+}
 
 class DangerState {
-  const DangerState({this.near, this.warning, this.alert});
+  const DangerState({this.near, this.warning, this.alert, this.floodAlert = false});
 
   /// Điểm nguy hiểm gần nhất (điểm cùng loại với bản tin khi là màn khẩn).
   final NearPoint? near;
@@ -43,6 +47,9 @@ class DangerState {
   /// Bản tin cấp cao nhất đang hiệu lực ở khu vực của máy (cấp 2 trở lên, thiên tai gắn với địa điểm).
   final Warning? warning;
   final DangerAlert? alert;
+
+  /// Thôn của máy đang có bản tin `ngap` cấp 3: điểm ngập chưa có mức cũng tạo vùng nguy hiểm.
+  final bool floodAlert;
 
   static const none = DangerState();
 
@@ -73,25 +80,29 @@ DangerState assessDanger({
   required Iterable<Warning> warnings,
   required String? area,
 }) {
-  final near = <NearPoint>[
-    for (final p in points)
-      if (isDangerPoint(p))
-        if (distanceMeters(me.lat, me.lon, p.lat, p.lon) case final m when m <= Pending.dangerRadius)
-          (point: p, meters: m),
-  ]..sort((a, b) => a.meters.compareTo(b.meters));
-
   final here = [
     for (final w in warnings)
       if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, area)) w,
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
+  final floodAlert = here.any((w) => w.kind == WarningKind.flood && w.level == CapLevel.c3);
+
+  final near = <NearPoint>[
+    for (final p in points)
+      if (dangerRadiusOf(p, floodAlert: floodAlert) case final radius?)
+        if (distanceMeters(me.lat, me.lon, p.lat, p.lon) case final m when m <= radius) (point: p, meters: m),
+  ]..sort((a, b) => a.meters.compareTo(b.meters));
 
   for (final w in here.where((w) => w.level == CapLevel.c3)) {
     final kinds = warningPointKinds[w.kind]!;
     for (final n in near) {
-      if (kinds.contains(n.point.kind)) return DangerState(near: n, warning: w, alert: DangerAlert.emergency);
+      if (kinds.contains(n.point.kind)) {
+        return DangerState(near: n, warning: w, alert: DangerAlert.emergency, floodAlert: floodAlert);
+      }
     }
   }
-  if (here.isNotEmpty) return DangerState(near: near.firstOrNull, warning: here.first, alert: DangerAlert.warning);
+  if (here.isNotEmpty) {
+    return DangerState(near: near.firstOrNull, warning: here.first, alert: DangerAlert.warning, floodAlert: floodAlert);
+  }
   if (near.isNotEmpty) return DangerState(near: near.first, alert: DangerAlert.reminder);
   return DangerState.none;
 }
