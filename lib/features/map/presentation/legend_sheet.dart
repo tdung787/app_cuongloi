@@ -31,7 +31,7 @@ class LegendSheet extends StatelessWidget {
   final List<MapLayer> overlays;
   final bool showsUser;
 
-  /// Điểm ngập đang có vòng nguy hiểm (bản tin ngập cấp 3 ở thôn của máy).
+  /// Có điểm ngập đang có vòng nguy hiểm (bản tin ngập cấp 3).
   final bool floodAlert;
 
   @override

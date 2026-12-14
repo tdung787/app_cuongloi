@@ -897,13 +897,12 @@ void main() {
       await shot('ban_do_14_tim_thon_vua_khung');
     });
 
-    golden('15 chi tiết điểm ngoài ranh giới xã, sao chép toạ độ', (tester) async {
+    golden('15 chi tiết điểm: sao chép toạ độ', (tester) async {
       await openMap(tester, TestEnv());
       await openPoint(tester, 16);
-      await shot('ban_do_15_ngoai_ranh_gioi');
+      await shot('ban_do_15_chi_tiet_16');
       await tester.drag(find.text('Điểm sạt lở #16'), const Offset(0, -500));
       await tester.pumpAndSettle();
-      await shot('ban_do_15_ngoai_ranh_gioi_toan_man');
       await tester.scrollUntilVisible(
         find.text('Sao chép toạ độ'),
         200,

@@ -260,7 +260,7 @@ abstract final class Pending {
   /// Bán kính vùng nguy hiểm quanh điểm có mức trong [dangerLevels], mét.
   static const dangerRadius = 300.0;
 
-  /// Bán kính quanh điểm ngập chưa có mức, mét; chỉ tính khi thôn đang có bản tin ngập cấp 3.
+  /// Bán kính quanh điểm ngập chưa có mức, mét; chỉ tính khi thôn của máy hoặc thôn của điểm có bản tin ngập cấp 3.
   static const floodDangerRadius = 200.0;
 
   /// Mức phóng từ đây trở lên thì bản đồ vẽ mọi vòng nguy hiểm.

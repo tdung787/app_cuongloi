@@ -163,7 +163,7 @@ class _GoogleMapViewState extends State<_GoogleMapView> implements MapCanvasCont
       _lines = _buildLines(s);
     }
     // Đã phóng gần thì mọi vòng đều vẽ, không phụ thuộc vị trí của tôi.
-    final zonesFor = (s.points, s.floodAlert, _zoomedIn, _zoomedIn ? null : s.user);
+    final zonesFor = (s.points, s.severeFlood, _zoomedIn, _zoomedIn ? null : s.user);
     if (zonesFor != _zonesFor) {
       _zonesFor = zonesFor;
       _buildZones(s);

@@ -40,9 +40,6 @@ class MapPoint {
   /// (ghim điểm ngập luôn một màu như web).
   final String? level;
 
-  /// Điểm ngoài ranh giới xã (`ngoai_ranh_gioi`).
-  bool get outsideCommune => props['ngoai_ranh_gioi'] == true;
-
   LatLon get position => (lat: lat, lon: lon);
 
   /// Khoá duy nhất trên cả bản đồ (id chỉ duy nhất trong một lớp).

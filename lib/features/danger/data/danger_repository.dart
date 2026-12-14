@@ -6,9 +6,34 @@ import '../../../core/location/location_service.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/areas.dart';
 import '../../map/data/map_repository.dart';
+import '../../map/domain/map_point.dart';
 import '../../warnings/data/warning_repository.dart';
 import '../domain/alert_limiter.dart';
 import '../domain/danger.dart';
+
+/// Thôn chứa vị trí máy; null khi chưa có vị trí hoặc ở ngoài xã.
+final locationAreaProvider = Provider<String?>((ref) {
+  final location = ref.watch(userLocationProvider).value;
+  if (location is! LocationFound) return null;
+  return areaAt(
+    location.position,
+    hamlets: ref.watch(layerGeojsonProvider('xom')).value?.data,
+    border: ref.watch(layerGeojsonProvider('ranh-gioi')).value?.data,
+    points: ref.watch(areaPointsProvider).value ?? const [],
+  );
+});
+
+/// Khoá các điểm ngập đang có bản tin ngập cấp 3 ([severeWarningFor]): bản đồ vẽ vòng quanh những điểm này.
+final severeFloodPointsProvider = Provider<Set<String>>((ref) {
+  final warnings = ref.watch(activeWarningsProvider);
+  final area = ref.watch(locationAreaProvider);
+  final areas = ref.watch(pointHamletsProvider);
+  return {
+    for (final p in ref.watch(mapPointsProvider).value ?? const <MapPoint>[])
+      if (p.kind == PointKind.flood && severeWarningFor(p, warnings, area: area, pointArea: areas[p.key]) != null)
+        p.key,
+  };
+});
 
 /// Vùng nguy hiểm tại vị trí máy. Null khi chưa có vị trí (chưa có quyền "khi dùng app" hoặc chưa định vị được).
 /// Vị trí đi qua [userLocationProvider], được theo dõi khi app đang mở và dừng khi app chạy nền.
@@ -26,12 +51,8 @@ final dangerProvider = Provider<DangerState?>((ref) {
     me: location.position,
     points: points.value ?? const [],
     warnings: ref.watch(activeWarningsProvider),
-    area: areaAt(
-      location.position,
-      hamlets: xom.value?.data,
-      border: border.value?.data,
-      points: areaPoints.value ?? const [],
-    ),
+    area: ref.watch(locationAreaProvider),
+    pointAreas: ref.watch(pointHamletsProvider),
   );
 });
 

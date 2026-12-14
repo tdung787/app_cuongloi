@@ -17,7 +17,7 @@ enum DangerAlert {
   /// hộp báo trong app kèm âm báo, mỗi bản tin một lần trên mỗi máy. Rét, nắng nóng, hạn hán chỉ có dải cảnh báo.
   warning,
 
-  /// Bản tin cấp 3 ở khu vực, và trong vùng của điểm cùng loại thiên tai: màn khẩn toàn màn hình.
+  /// Trong vùng của điểm có bản tin cấp 3 cùng loại thiên tai ([severeWarningFor]): màn khẩn toàn màn hình.
   emergency,
 }
 
@@ -32,24 +32,22 @@ const warningPointKinds = {
 bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.kind);
 
 /// Bán kính vùng nguy hiểm của điểm, mét; null khi điểm không tạo vùng. Điểm có mức: Cao, Rất cao. Điểm ngập chưa có
-/// mức: chỉ khi [floodAlert] (thôn của máy đang có bản tin `ngap` cấp 3).
-double? dangerRadiusOf(MapPoint p, {required bool floodAlert}) {
+/// mức: chỉ khi [severe] (có bản tin cấp 3, xem [severeWarningFor]).
+double? dangerRadiusOf(MapPoint p, {required bool severe}) {
   if (p.level case final level?) return Pending.dangerLevels.contains(level) ? Pending.dangerRadius : null;
-  return floodAlert && p.kind == PointKind.flood ? Pending.floodDangerRadius : null;
+  return severe && p.kind == PointKind.flood ? Pending.floodDangerRadius : null;
 }
 
 class DangerState {
-  const DangerState({this.near, this.warning, this.alert, this.floodAlert = false});
+  const DangerState({this.near, this.warning, this.alert});
 
   /// Điểm nguy hiểm gần nhất (điểm cùng loại với bản tin khi là màn khẩn).
   final NearPoint? near;
 
-  /// Bản tin cấp cao nhất đang hiệu lực ở khu vực của máy (cấp 2 trở lên, thiên tai gắn với địa điểm).
+  /// Màn khẩn: bản tin cấp 3 của điểm [near]. Hộp báo: bản tin cấp cao nhất ở thôn của máy (cấp 2 trở lên, thiên tai
+  /// gắn với địa điểm).
   final Warning? warning;
   final DangerAlert? alert;
-
-  /// Thôn của máy đang có bản tin `ngap` cấp 3: điểm ngập chưa có mức cũng tạo vùng nguy hiểm.
-  final bool floodAlert;
 
   static const none = DangerState();
 
@@ -72,37 +70,51 @@ class DangerState {
 bool warningCovers(Warning w, String? area) =>
     area != null && (w.wholeCommune || w.areas.any((a) => sameHamlet(a, area)));
 
+/// Bản tin cấp 3 đang hiệu lực, cùng loại thiên tai với điểm [p], ở thôn chứa vị trí máy ([area]) hoặc thôn chứa điểm
+/// ([pointArea]). Bản tin toàn xã áp cho mọi điểm.
+Warning? severeWarningFor(
+  MapPoint p,
+  Iterable<Warning> warnings, {
+  required String? area,
+  required String? pointArea,
+}) => warnings
+    .where(
+      (w) =>
+          w.status == WarningStatus.active &&
+          w.level == CapLevel.c3 &&
+          (warningPointKinds[w.kind]?.contains(p.kind) ?? false) &&
+          (w.wholeCommune || warningCovers(w, area) || warningCovers(w, pointArea)),
+    )
+    .firstOrNull;
+
 /// Đánh giá vị trí [me]. [warnings]: bản tin, trạng thái do máy chủ tính (không theo đồng hồ máy).
-/// [area]: thôn của [me] ([areaAt]); null khi ngoài xã.
+/// [area]: thôn của [me] ([areaAt]); null khi ngoài xã. [pointAreas]: thôn của từng điểm (khoá [MapPoint.key]).
 DangerState assessDanger({
   required LatLon me,
   required Iterable<MapPoint> points,
   required Iterable<Warning> warnings,
   required String? area,
+  required Map<String, String> pointAreas,
 }) {
+  final near = <({NearPoint at, Warning? severe})>[];
+  for (final p in points) {
+    final severe = severeWarningFor(p, warnings, area: area, pointArea: pointAreas[p.key]);
+    final radius = dangerRadiusOf(p, severe: severe != null);
+    if (radius == null) continue;
+    final m = distanceMeters(me.lat, me.lon, p.lat, p.lon);
+    if (m <= radius) near.add((at: (point: p, meters: m), severe: severe));
+  }
+  near.sort((a, b) => a.at.meters.compareTo(b.at.meters));
+  for (final n in near) {
+    if (n.severe != null) return DangerState(near: n.at, warning: n.severe, alert: DangerAlert.emergency);
+  }
+
   final here = [
     for (final w in warnings)
       if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, area)) w,
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
-  final floodAlert = here.any((w) => w.kind == WarningKind.flood && w.level == CapLevel.c3);
-
-  final near = <NearPoint>[
-    for (final p in points)
-      if (dangerRadiusOf(p, floodAlert: floodAlert) case final radius?)
-        if (distanceMeters(me.lat, me.lon, p.lat, p.lon) case final m when m <= radius) (point: p, meters: m),
-  ]..sort((a, b) => a.meters.compareTo(b.meters));
-
-  for (final w in here.where((w) => w.level == CapLevel.c3)) {
-    final kinds = warningPointKinds[w.kind]!;
-    for (final n in near) {
-      if (kinds.contains(n.point.kind)) {
-        return DangerState(near: n, warning: w, alert: DangerAlert.emergency, floodAlert: floodAlert);
-      }
-    }
-  }
-  if (here.isNotEmpty) {
-    return DangerState(near: near.firstOrNull, warning: here.first, alert: DangerAlert.warning, floodAlert: floodAlert);
-  }
-  if (near.isNotEmpty) return DangerState(near: near.first, alert: DangerAlert.reminder);
+  final nearest = near.firstOrNull?.at;
+  if (here.isNotEmpty) return DangerState(near: nearest, warning: here.first, alert: DangerAlert.warning);
+  if (nearest != null) return DangerState(near: nearest, alert: DangerAlert.reminder);
   return DangerState.none;
 }

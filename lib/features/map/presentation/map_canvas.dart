@@ -143,7 +143,7 @@ class MapScene {
     this.grid,
     this.user,
     this.userLevel,
-    this.floodAlert = false,
+    this.severeFlood = const {},
     this.base = MapBase.road,
     this.offline = false,
   });
@@ -171,8 +171,8 @@ class MapScene {
   /// Vị trí của tôi đang trong vùng nguy hiểm: chấm vị trí có thêm vòng màu cấp này (mục 19).
   final CapLevel? userLevel;
 
-  /// [DangerState.floodAlert]: điểm ngập chưa có mức cũng có vòng nguy hiểm.
-  final bool floodAlert;
+  /// Khoá các điểm ngập đang có bản tin ngập cấp 3: chưa có mức cũng có vòng nguy hiểm.
+  final Set<String> severeFlood;
   final MapBase base;
 
   /// Mất mạng: không tải bản đồ nền, chỉ vẽ lớp đã lưu trên nền trống.
@@ -182,7 +182,7 @@ class MapScene {
   /// vòng của điểm trong [Pending.dangerZoneNearUser] quanh vị trí của tôi, cho đỡ rối.
   List<({MapPoint point, double radius, Color color})> dangerZones(double zoom) => [
     for (final p in points)
-      if (dangerRadiusOf(p, floodAlert: floodAlert) case final radius?)
+      if (dangerRadiusOf(p, severe: severeFlood.contains(p.key)) case final radius?)
         if (zoom >= Pending.dangerZoneZoom || _nearUser(p))
           (point: p, radius: radius, color: Pending.pointRisk[p.level]?.color ?? Pending.floodPointColor),
   ];

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
@@ -11,6 +12,7 @@ import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/core/utils/text.dart';
 import 'package:pcttcuongloi/features/catalog/domain/areas.dart';
+import 'package:pcttcuongloi/features/danger/data/danger_repository.dart';
 import 'package:pcttcuongloi/features/danger/domain/alert_limiter.dart';
 import 'package:pcttcuongloi/features/danger/domain/danger.dart';
 import 'package:pcttcuongloi/features/danger/presentation/danger_alerts.dart';
@@ -41,8 +43,13 @@ void main() {
   group('Điều kiện báo (mục 19)', () {
     final cao = riskPoint(p121, 'cao', stt: 121);
 
-    DangerState assess(LatLon at, List<MapPoint> points, [List<Warning> warnings = const [], String? area = myArea]) =>
-        assessDanger(me: at, points: points, warnings: warnings, area: area);
+    DangerState assess(
+      LatLon at,
+      List<MapPoint> points, [
+      List<Warning> warnings = const [],
+      String? area = myArea,
+      Map<String, String> pointAreas = const {},
+    ]) => assessDanger(me: at, points: points, warnings: warnings, area: area, pointAreas: pointAreas);
 
     test('trong 300 m của điểm Cao, Rất cao thì dải nhắc; ngoài 300 m hoặc mức thấp hơn thì không', () {
       expect(Pending.dangerRadius, 300);
@@ -155,7 +162,7 @@ void main() {
           ],
         ]) {
           final s = assess(north(p121, 50), [noLevel], warnings);
-          expect((s.near, s.floodAlert), (null, false));
+          expect(s.near, isNull);
           expect(s.alert, isNot(DangerAlert.emergency));
         }
       });
@@ -165,7 +172,7 @@ void main() {
         final s = assess(north(p121, 190), [noLevel], [floodCap3]);
         expect((s.alert, s.near!.point.stt, s.level), (DangerAlert.emergency, 132, CapLevel.c3));
         final out = assess(north(p121, 210), [noLevel], [floodCap3]);
-        expect((out.alert, out.near, out.floodAlert), (DangerAlert.warning, null, true));
+        expect((out.alert, out.near), (DangerAlert.warning, null));
       });
 
       test('điểm ngập có mức: theo quy tắc Cao, Rất cao trong 300 m như điểm sạt lở', () {
@@ -177,24 +184,43 @@ void main() {
       });
     });
 
+    test('bản tin cấp 3 ở thôn của máy hoặc thôn của điểm, hoặc toàn xã: màn khẩn; chỉ ở thôn khác thì không', () {
+      for (final (kind, code, warningKind) in [
+        (PointKind.landslide, 'cao', 'sat_lo'),
+        (PointKind.flashFlood, 'cao', 'ngap'),
+        (PointKind.flood, null, 'ngap'),
+      ]) {
+        final p = riskPoint(p121, code, kind: kind);
+        DangerAlert? alertFor(List<String> areas, {String? area = 'B', int cap = 3}) =>
+            assess(me, [p], [warning(cap: cap, kind: warningKind, areas: areas)], area, {p.key: 'Thôn A'}).alert;
+        expect(alertFor(['Thôn A']), DangerAlert.emergency, reason: '$kind: thôn của điểm');
+        expect(alertFor(['Thôn B']), DangerAlert.emergency, reason: '$kind: thôn của máy');
+        expect(alertFor([]), DangerAlert.emergency, reason: '$kind: toàn xã');
+        expect(alertFor(['Thôn C']), isNot(DangerAlert.emergency), reason: '$kind: thôn khác');
+        expect(alertFor(['Thôn A'], area: null), DangerAlert.emergency, reason: '$kind: máy ngay ngoài ranh giới xã');
+        // Cấp 2 vẫn chỉ xét thôn của máy (hộp báo).
+        expect(alertFor(['Thôn A'], cap: 2), isNot(DangerAlert.warning), reason: '$kind: cấp 2 ở thôn của điểm');
+      }
+    });
+
     test('vòng trên bản đồ: từ mức phóng 15 thì vẽ hết; nhìn xa thì chỉ điểm trong 1 km quanh vị trí của tôi', () {
       final near = riskPoint(north(p121, 900), 'cao', stt: 1);
       final far = riskPoint(north(p121, 1100), 'rat_cao', stt: 2);
       final medium = riskPoint(p121, 'trung_binh', stt: 3);
       final flood = riskPoint(p121, null, kind: PointKind.flood, stt: 4);
-      List<(int?, double)> zones(double zoom, {LatLon? user, bool floodAlert = false}) => [
+      List<(int?, double)> zones(double zoom, {LatLon? user, Set<String> severeFlood = const {}}) => [
         for (final z in MapScene(
           extent: (west: 106, south: 22, east: 107, north: 23),
           points: [near, far, medium, flood],
           user: user,
-          floodAlert: floodAlert,
+          severeFlood: severeFlood,
         ).dangerZones(zoom))
           (z.point.stt, z.radius),
       ];
       expect(zones(15), [(1, 300.0), (2, 300.0)]);
       expect(zones(14.9), isEmpty);
       expect(zones(12, user: p121), [(1, 300.0)]);
-      expect(zones(12, user: p121, floodAlert: true), [(1, 300.0), (4, 200.0)]);
+      expect(zones(12, user: p121, severeFlood: {flood.key}), [(1, 300.0), (4, 200.0)]);
     });
 
     test('cấp 3 ngoài 300 m của điểm thì chưa bật màn khẩn', () {
@@ -296,7 +322,10 @@ void main() {
       final w = warning(areas: const [kv4, kv6]);
       expect(warningCovers(w, 'Khu vực 4'), isTrue);
       expect(warningCovers(w, 'Khu vực 5'), isFalse);
-      expect(assessDanger(me: me, points: const [], warnings: [w], area: 'Khu vực 4').alert, DangerAlert.warning);
+      expect(
+        assessDanger(me: me, points: const [], warnings: [w], area: 'Khu vực 4', pointAreas: const {}).alert,
+        DangerAlert.warning,
+      );
     });
   });
 
@@ -508,6 +537,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Vòng 200 m quanh điểm ngập, khi có bản tin ngập cấp 3'), findsOneWidget);
     });
+
+    // Dữ liệu thật: điểm ngập #140 thuộc Văn Học, vị trí máy cách 150 m đã sang Bản Cằm.
+    for (final (label, areas, emergency) in [
+      ('chỉ thôn của điểm (Văn Học)', ['Thôn Văn Học'], true),
+      ('toàn xã', <String>[], true),
+      ('chỉ thôn khác (Nà Chè)', ['Thôn Nà Chè'], false),
+    ]) {
+      testWidgets('ở Bản Cằm, cách điểm ngập #140 của Văn Học 150 m, bản tin ngập cấp 3 $label', (tester) async {
+        final env = dangerEnv(
+          at: (lat: 22.29348, lon: 106.144179),
+          overrides: {
+            '/api/canh-bao': {
+              'items': [warningJson(id: 61, cap: 3, kind: 'ngap', areas: areas)],
+            },
+          },
+        );
+        phone(tester);
+        await pumpApp(tester, env);
+        final container = ProviderScope.containerOf(tester.element(find.byType(Navigator).first));
+        expect(container.read(locationAreaProvider), 'Bản Cằm');
+        expect(find.byType(EmergencyAlertPage), emergency ? findsOneWidget : findsNothing);
+        expect(find.byType(WarningAlertDialog), findsNothing);
+        if (!emergency) return;
+        expect(find.text('Bạn đang cách điểm ngập #140 khoảng 150 m'), findsOneWidget);
+        await tester.tap(find.text('Tôi đã an toàn'));
+        await tester.pumpAndSettle();
+      });
+    }
 
     testWidgets('không có bản tin ngập cấp 3: đứng cạnh điểm ngập không có dải nhắc', (tester) async {
       phone(tester);

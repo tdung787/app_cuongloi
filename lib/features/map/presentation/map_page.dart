@@ -261,6 +261,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     final location = ref.watch(userLocationProvider).value;
     final user = location is LocationFound ? location.position : null;
     final danger = ref.watch(dangerProvider);
+    final severeFlood = ref.watch(severeFloodPointsProvider);
     final noKey = ref.watch(mapsKeyProvider).value == false;
     final offline = _isOffline(mapIndex) || _isOffline(forecast);
 
@@ -342,7 +343,7 @@ class _MapPageState extends ConsumerState<MapPage> {
       grid: _shownGrid,
       user: user,
       userLevel: danger?.level,
-      floodAlert: danger?.floodAlert ?? false,
+      severeFlood: severeFlood,
       base: prefs.base,
       offline: offline,
     );
@@ -474,7 +475,7 @@ class _MapPageState extends ConsumerState<MapPage> {
                             },
                             overlayLayers,
                             user != null,
-                            danger?.floodAlert ?? false,
+                            severeFlood.isNotEmpty,
                           ),
                         ),
                         (LucideIcons.locateFixed, 'Vị trí của tôi', _locate),

@@ -87,20 +87,6 @@ class PointDetail extends StatelessWidget {
                     ),
                   ],
                 ),
-              if (p.outsideCommune) ...[
-                const SizedBox(height: AppSpace.cardGap),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.cardGap, vertical: AppSpace.gap),
-                  decoration: BoxDecoration(
-                    color: CapLevel.c1.soft,
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  child: Text(
-                    'Nằm ngoài ranh giới xã.',
-                    style: AppText.bodySm.copyWith(color: CapLevel.c1.ink, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
               if (top.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.cardGap),
                 if (wide)

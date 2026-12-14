@@ -109,9 +109,10 @@ class FeatureSheet extends StatelessWidget {
   );
 }
 
-/// Các dòng của [FeatureSheet] từ thuộc tính [props] và nhãn [fields]; bỏ ô trống và ô đã làm tên.
+/// Các dòng của [FeatureSheet] từ thuộc tính [props] và nhãn [fields]; bỏ ô trống, ô đã làm tên và cờ
+/// `ngoai_ranh_gioi` (cờ của máy chủ chưa tin được, app không dùng).
 List<(String, String)> featureRows(Map<String, Object?> props, Map<String, String> fields, {String? skip}) => [
   for (final MapEntry(key: k, value: label) in fields.entries)
-    if (k != skip && props[k] != null && props[k].toString().trim().isNotEmpty)
+    if (k != skip && k != 'ngoai_ranh_gioi' && props[k] != null && props[k].toString().trim().isNotEmpty)
       (label, props[k] is bool ? (props[k]! as bool ? 'Có' : 'Không') : props[k].toString().trim()),
 ];

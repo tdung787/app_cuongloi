@@ -21,6 +21,7 @@ import 'package:pcttcuongloi/features/map/domain/map_index.dart';
 import 'package:pcttcuongloi/features/map/domain/map_point.dart';
 import 'package:pcttcuongloi/features/map/presentation/layer_sheet.dart';
 import 'package:pcttcuongloi/features/map/presentation/map_canvas.dart';
+import 'package:pcttcuongloi/features/map/presentation/map_sheets.dart';
 import 'package:pcttcuongloi/features/map/presentation/map_symbols.dart';
 import 'package:pcttcuongloi/features/map/presentation/painted_map_canvas.dart';
 import 'package:pcttcuongloi/features/map/presentation/point_sheet.dart';
@@ -1018,7 +1019,7 @@ void main() {
       expect(scene(tester).hamlets, isNotEmpty, reason: 'bật lại lớp ranh giới thôn');
     });
 
-    testWidgets('chi tiết điểm: Sao chép toạ độ; điểm ngoài ranh giới xã có ghi chú; điểm ngập không có mức', (
+    testWidgets('chi tiết điểm: Sao chép toạ độ; không dùng cờ ngoài ranh giới xã; điểm ngập không có mức', (
       tester,
     ) async {
       final copied = <String>[];
@@ -1029,24 +1030,21 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await openMap(tester, TestEnv());
 
-      final outside = point(tester, 16);
-      expect(outside.outsideCommune, isTrue);
-      await tapPoint(tester, outside);
-      expect(find.text('Nằm ngoài ranh giới xã.'), findsOneWidget);
+      final flagged = point(tester, 16);
+      expect(flagged.props['ngoai_ranh_gioi'], isTrue);
+      await tapPoint(tester, flagged);
+      expect(find.textContaining('ngoài ranh giới'), findsNothing);
+      const fields = {'ngoai_ranh_gioi': 'Nằm ngoài ranh giới xã', 'tinh_trang': 'Tình trạng'};
+      expect(featureRows({'ngoai_ranh_gioi': true, 'tinh_trang': 'Tốt'}, fields), [('Tình trạng', 'Tốt')]);
       await tester.scrollUntilVisible(
         find.text('Sao chép toạ độ'),
         200,
         scrollable: find.descendant(of: find.byType(PointDetail), matching: find.byType(Scrollable)).first,
       );
       await tap(tester, find.text('Sao chép toạ độ'));
-      expect(copied, [coordText(outside.position)]);
+      expect(copied, [coordText(flagged.position)]);
       expect(find.text('Đã sao chép toạ độ.'), findsOneWidget);
       Navigator.of(tester.element(find.byType(PointDetail))).pop();
-      await tester.pumpAndSettle();
-
-      await tapPoint(tester, point(tester, 122));
-      expect(find.textContaining('ngoài ranh giới'), findsNothing);
-      Navigator.of(tester.element(find.text('Điểm sạt lở #122'))).pop();
       await tester.pumpAndSettle();
 
       final flood = point(tester, 132, PointKind.flood);

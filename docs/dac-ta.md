@@ -240,7 +240,6 @@ Bản đồ chiếm trọn màn hình giữa thanh tiêu đề và thanh tab.
   - taluy, độ dốc, lớp phủ;
   - hiện trạng, đối tượng ảnh hưởng;
   - băng ảnh khảo sát vuốt ngang, chạm vào thì xem toàn màn hình;
-  - ghi chú “Nằm ngoài ranh giới xã.” khi điểm có `ngoai_ranh_gioi`;
   - ghi chú;
   - toạ độ và nút “Sao chép toạ độ” (vĩ độ, kinh độ, 6 chữ số thập phân);
   - nút “Chỉ đường”, mở ứng dụng bản đồ của máy.
@@ -435,9 +434,11 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 
 **Điểm ngập (đã chốt 14/12/2026).** Máy chủ chưa có mức nguy cơ cho điểm ngập, nên:
 
-- Chỉ khi thôn chứa vị trí của máy đang có bản tin loại `ngap` cấp 3, mọi điểm ngập chưa có mức được tính là điểm nguy hiểm với bán kính 200 m (`Pending.floodDangerRadius`): máy ở trong vòng thì bật màn khẩn, có dải cảnh báo và vòng trên bản đồ.
+- Chỉ khi có bản tin loại `ngap` cấp 3 (theo cách đối chiếu dưới đây), điểm ngập chưa có mức mới được tính là điểm nguy hiểm, với bán kính 200 m (`Pending.floodDangerRadius`): máy ở trong vòng thì bật màn khẩn, có dải cảnh báo và vòng trên bản đồ.
 - Không có bản tin đó thì điểm ngập không tạo dải nhắc hay vòng.
 - Điểm ngập có mức nguy cơ (khi máy chủ bổ sung) theo đúng quy tắc Cao, Rất cao, 300 m như điểm sạt lở.
+
+**Đối chiếu bản tin với điểm (đã chốt 14/12/2026).** Áp chung cho điểm sạt lở, lũ quét và ngập. Một điểm được coi là có bản tin khi có bản tin cấp 3 cùng loại thiên tai đang hiệu lực ở thôn chứa vị trí máy **hoặc** ở thôn chứa điểm đó. Nhờ vậy người ở gần ranh giới hai thôn vẫn được báo. Bản tin cho toàn xã áp cho mọi thôn. Bản tin cấp 2 (hộp báo) vẫn chỉ xét thôn chứa vị trí máy. App không dùng cờ `ngoai_ranh_gioi` của máy chủ ở bất kỳ chỗ nào.
 
 Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang chủ và Bản đồ, và màn khẩn khi người dùng đang dùng app. Phần chạy nền (geofence, thông báo trên màn khoá) để giai đoạn 2, cùng thông báo đẩy.
 
@@ -445,7 +446,7 @@ Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang
 | --- | --- |
 | Trong vòng 300 m của điểm Cao hoặc Rất cao, không có bản tin đang hiệu lực | Chỉ hiện dải nhắc trên màn Bản đồ và Trang chủ khi mở app. Không gửi thông báo, để người dân không bị báo mỗi lần đi ngang điểm khảo sát |
 | Trong khu vực có bản tin cấp 2 đang hiệu lực | Thông báo đẩy trên kênh “Cảnh báo cấp 2 và 3”, kèm âm báo |
-| Trong khu vực có bản tin cấp 3 đang hiệu lực, và trong vòng 300 m của điểm cùng loại thiên tai (200 m với điểm ngập chưa có mức) | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
+| Trong vòng 300 m của điểm có bản tin cấp 3 cùng loại thiên tai, ở thôn của máy hoặc thôn của điểm (200 m với điểm ngập chưa có mức) | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
 
 Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của vị trí lấy từ lớp ranh giới `xom`, cùng cách làm với nút “Dùng vị trí của tôi”.
 
@@ -605,7 +606,7 @@ Chốt dòng 1 và 2 trước, vì chúng quyết định màu và độ tương
 | 4 | Hướng màn hình | Điện thoại chỉ dùng màn dọc; máy tính bảng dùng cùng bố cục, rộng tối đa 600 | Bớt một bộ bố cục phải vẽ và kiểm thử | Chờ duyệt |
 | 5 | Nền tảng | Flutter, cài từ Google Play và App Store, không dùng PWA | Cảnh báo phải tới được cả máy iOS chưa thêm app vào màn hình chính. Một mã nguồn cho cả Android và iOS; google\_maps\_flutter chạy trên cả hai | Đã duyệt |
 | 6 | Biểu tượng app | Hình đơn giản trên nền cham-900, không dùng nguyên con dấu logo xã. Thanh tiêu đề cũng dùng hình này ở cỡ 32 | Con dấu nhìn ở cỡ 48 không rõ | Chờ duyệt |
-| 7 | Cảnh báo vùng nguy hiểm theo vị trí | Theo mục 19: vòng 300 m quanh điểm Cao và Rất cao, 200 m quanh điểm ngập khi thôn có bản tin ngập cấp 3; màn khẩn toàn màn hình chỉ khi có bản tin cấp 3; dùng geofence của hệ điều hành | Báo đúng người đang ở chỗ nguy hiểm mà không báo mỗi lần đi ngang điểm khảo sát. Quyền vị trí nền bị Google Play và App Store xét kỹ, nên phải có lý do rõ ràng | Chờ duyệt |
+| 7 | Cảnh báo vùng nguy hiểm theo vị trí | Theo mục 19: vòng 300 m quanh điểm Cao và Rất cao, 200 m quanh điểm ngập khi thôn của máy hoặc của điểm có bản tin ngập cấp 3; màn khẩn toàn màn hình chỉ khi có bản tin cấp 3; dùng geofence của hệ điều hành | Báo đúng người đang ở chỗ nguy hiểm mà không báo mỗi lần đi ngang điểm khảo sát. Quyền vị trí nền bị Google Play và App Store xét kỹ, nên phải có lý do rõ ràng | Chờ duyệt |
 
 ### Câu hỏi mở
 
