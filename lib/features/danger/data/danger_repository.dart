@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/data/user_store.dart';
 import '../../../core/location/location_service.dart';
+import '../../../core/theme/tokens.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/areas.dart';
 import '../../map/data/map_repository.dart';
@@ -23,14 +24,15 @@ final locationAreaProvider = Provider<String?>((ref) {
   );
 });
 
-/// Khoá các điểm ngập đang có bản tin ngập cấp 3 ([severeWarningFor]): bản đồ vẽ vòng quanh những điểm này.
+/// Khoá các điểm ngập đang có bản tin ngập cấp 3 ([pointWarning]): bản đồ vẽ vòng quanh những điểm này.
 final severeFloodPointsProvider = Provider<Set<String>>((ref) {
   final warnings = ref.watch(activeWarningsProvider);
   final area = ref.watch(locationAreaProvider);
   final areas = ref.watch(pointHamletsProvider);
   return {
     for (final p in ref.watch(mapPointsProvider).value ?? const <MapPoint>[])
-      if (p.kind == PointKind.flood && severeWarningFor(p, warnings, area: area, pointArea: areas[p.key]) != null)
+      if (p.kind == PointKind.flood &&
+          pointWarning(p, warnings, level: CapLevel.c3, area: area, pointArea: areas[p.key]) != null)
         p.key,
   };
 });

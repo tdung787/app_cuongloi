@@ -50,7 +50,8 @@ Future<void> _alert(WidgetRef ref, GoRouter router, DangerState? danger) async {
   if (view ?? false) router.go('/tin-tuc/canh-bao/${danger.warning!.id}');
 }
 
-/// Báo trong app khi máy ở khu vực có bản tin cấp 2 trở lên (thay cho thông báo đẩy của mục 19 ở bản đầu).
+/// Báo trong app khi máy ở khu vực có bản tin cấp 2 trở lên, hoặc gần điểm có bản tin cấp 2 (thay cho thông báo
+/// đẩy của mục 19 ở bản đầu).
 class WarningAlertDialog extends StatelessWidget {
   const WarningAlertDialog({super.key, required this.warning});
 

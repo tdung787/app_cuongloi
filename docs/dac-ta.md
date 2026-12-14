@@ -435,17 +435,19 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 **Điểm ngập (đã chốt 14/12/2026).** Máy chủ chưa có mức nguy cơ cho điểm ngập, nên:
 
 - Chỉ khi có bản tin loại `ngap` cấp 3 (theo cách đối chiếu dưới đây), điểm ngập chưa có mức mới được tính là điểm nguy hiểm, với bán kính 200 m (`Pending.floodDangerRadius`): máy ở trong vòng thì bật màn khẩn, có dải cảnh báo và vòng trên bản đồ.
-- Không có bản tin đó thì điểm ngập không tạo dải nhắc hay vòng.
+- Không có bản tin cấp 3 đó thì điểm ngập không tạo dải nhắc hay vòng.
 - Điểm ngập có mức nguy cơ (khi máy chủ bổ sung) theo đúng quy tắc Cao, Rất cao, 300 m như điểm sạt lở.
 
-**Đối chiếu bản tin với điểm (đã chốt 14/12/2026).** Áp chung cho điểm sạt lở, lũ quét và ngập. Một điểm được coi là có bản tin khi có bản tin cấp 3 cùng loại thiên tai đang hiệu lực ở thôn chứa vị trí máy **hoặc** ở thôn chứa điểm đó. Nhờ vậy người ở gần ranh giới hai thôn vẫn được báo. Bản tin cho toàn xã áp cho mọi thôn. Bản tin cấp 2 (hộp báo) vẫn chỉ xét thôn chứa vị trí máy. App không dùng cờ `ngoai_ranh_gioi` của máy chủ ở bất kỳ chỗ nào.
+**Đối chiếu bản tin với điểm (đã chốt 14/12/2026).** Áp chung cho điểm sạt lở, lũ quét và ngập. Áp như nhau cho màn khẩn (cấp 3) và hộp báo (cấp 2). Một điểm được coi là có bản tin khi có bản tin cùng loại thiên tai đang hiệu lực ở thôn chứa vị trí máy **hoặc** ở thôn chứa điểm đó. Nhờ vậy người ở gần ranh giới hai thôn vẫn được báo. Bản tin cho toàn xã áp cho mọi thôn. App không dùng cờ `ngoai_ranh_gioi` của máy chủ ở bất kỳ chỗ nào.
+
+Hộp báo cấp 2 bật trong hai trường hợp: máy ở trong thôn có bản tin (không cần ở gần điểm nào), hoặc máy ở trong vòng của điểm có bản tin: 300 m với điểm Cao, Rất cao, 200 m với điểm ngập chưa có mức. Bản tin cấp 2 không biến điểm ngập thành điểm nguy hiểm: chỉ có hộp báo, không có dải nhắc hay vòng trên bản đồ.
 
 Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang chủ và Bản đồ, và màn khẩn khi người dùng đang dùng app. Phần chạy nền (geofence, thông báo trên màn khoá) để giai đoạn 2, cùng thông báo đẩy.
 
 | Tình huống | Cách báo |
 | --- | --- |
 | Trong vòng 300 m của điểm Cao hoặc Rất cao, không có bản tin đang hiệu lực | Chỉ hiện dải nhắc trên màn Bản đồ và Trang chủ khi mở app. Không gửi thông báo, để người dân không bị báo mỗi lần đi ngang điểm khảo sát |
-| Trong khu vực có bản tin cấp 2 đang hiệu lực | Thông báo đẩy trên kênh “Cảnh báo cấp 2 và 3”, kèm âm báo |
+| Trong thôn có bản tin cấp 2 đang hiệu lực, hoặc trong vòng 300 m của điểm có bản tin cấp 2 cùng loại thiên tai ở thôn của điểm (200 m với điểm ngập chưa có mức) | Bản đầu: hộp báo trong app kèm âm báo, mỗi bản tin một lần trên mỗi máy. Giai đoạn 2: thông báo đẩy trên kênh “Cảnh báo cấp 2 và 3”, kèm âm báo |
 | Trong vòng 300 m của điểm có bản tin cấp 3 cùng loại thiên tai, ở thôn của máy hoặc thôn của điểm (200 m với điểm ngập chưa có mức) | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
 
 Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của vị trí lấy từ lớp ranh giới `xom`, cùng cách làm với nút “Dùng vị trí của tôi”.
