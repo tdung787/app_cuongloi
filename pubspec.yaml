@@ -1,7 +1,7 @@
 name: pcttcuongloi
 description: "PCTT Cường Lợi - cảnh báo thiên tai, thời tiết, bản đồ nguy cơ cho người dân xã Cường Lợi."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.2
@@ -36,7 +36,9 @@ flutter:
   uses-material-design: true
   assets:
     # Ảnh nền thẻ thời tiết, lấy từ trang web của xã (images/giao-dien/thoi-tiet-*.webp).
-    - assets/images/weather/
+    - assets/images/weather/may.webp
+    - assets/images/weather/mua.webp
+    - assets/images/weather/nang.webp
     # Logo xã "Cường Lợi Ngày Mới": thanh tiêu đề, màn Giới thiệu (biểu tượng app nằm ở android/ và ios/).
     - assets/images/logo_xa.png
     # Giấy phép của phông, hiện trong trang "Giấy phép mã nguồn mở".

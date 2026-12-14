@@ -7,8 +7,8 @@ import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/back_link.dart';
 import '../../core/widgets/pressable.dart';
 
-/// Phiên bản app, giữ bằng `version` trong pubspec.yaml (test/about_test.dart kiểm tra).
-const appVersion = '0.1.0';
+/// Phiên bản app, giữ bằng `version` trong pubspec.yaml (test/more_test.dart kiểm tra).
+const appVersion = '1.0.0';
 
 const _sources = [
   'Thời tiết: Open-Meteo (CC BY 4.0)',

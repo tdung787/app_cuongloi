@@ -136,7 +136,7 @@ Các số đo bên dưới dành riêng cho app. Chỗ nào web đã có giá tr
 
 | Thành phần | Kích thước | Màu và kiểu |
 | --- | --- | --- |
-| Thanh tiêu đề | Cao 56; trên màn Bản đồ cao 48 | Nền cham-900, tên app 15/700 trắng, dòng phụ 12 cham-200. Bên trái là hình biểu tượng app 32 (phụ thuộc quyết định 6), không dùng con dấu xã |
+| Thanh tiêu đề | Cao 56; trên màn Bản đồ cao 48 | Nền cham-900, tên app 15/700 trắng, dòng phụ 12 cham-200. Bên trái là logo xã 32 (quyết định 6) |
 | Thanh tab | Cao 64, đã gồm vùng an toàn của điều hướng cử chỉ. Với thanh 3 nút, thanh tab vẫn cao 64 và nằm trên thanh 3 nút | Nền trắng, viền trên line. Icon 24, nhãn 12/500 một dòng. Đang chọn: icon và chữ primary, nền viên thuốc cham-50 sau icon. Chưa chọn: muted |
 | Chip | Cao 36, vùng chạm 44. Đệm ngang 12, icon 16, chữ 14/500, bo tròn hẳn | Chưa chọn: nền trắng, viền line, chữ ink. Đã chọn: nền primary, chữ trắng. Chip nổi trên bản đồ có bóng nhẹ |
 | Nút chính | Cao 44 (lớn 52, nhỏ 36), đệm ngang 16, chữ 16/600, icon 18 | Nền primary, chữ trắng |
@@ -207,7 +207,7 @@ Thứ tự cột là thứ tự tab từ trái sang phải. Tab đang chọn: ic
 
 ## Đặc tả từng màn hình
 
-Mọi màn hình có chung thanh tiêu đề màu cham-900, cao 56 (riêng màn Bản đồ cao 48, bỏ dòng phụ, thêm nút tìm kiếm; xem mục Bố cục màn Bản đồ): hình biểu tượng app 32 bên trái (phụ thuộc quyết định 6; con dấu xã chỉ dùng ở màn khởi động và màn Giới thiệu), chữ “PCTT Cường Lợi” 15/700 và dòng phụ “Thời tiết và cảnh báo” 12/400 màu cham-200. Bên phải luôn có nút đỏ “Gọi khẩn cấp”. Nút này mở bảng trượt gồm 112 Cứu nạn cứu hộ, 113 Công an, 114 Cứu hoả, 115 Cấp cứu y tế; chạm một dòng là gọi ngay. Nền màn hình là base-200, lề 16.
+Mọi màn hình có chung thanh tiêu đề màu cham-900, cao 56 (riêng màn Bản đồ cao 48, bỏ dòng phụ, thêm nút tìm kiếm; xem mục Bố cục màn Bản đồ): logo xã 32 bên trái (quyết định 6), chữ “PCTT Cường Lợi” 15/700 và dòng phụ “Thời tiết và cảnh báo” 12/400 màu cham-200. Bên phải luôn có nút đỏ “Gọi khẩn cấp”. Nút này mở bảng trượt gồm 112 Cứu nạn cứu hộ, 113 Công an, 114 Cứu hoả, 115 Cấp cứu y tế; chạm một dòng là gọi ngay. Nền màn hình là base-200, lề 16.
 
 ### 1. Trang chủ
 
@@ -424,9 +424,9 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 
 ### 18. Biểu tượng app và màn khởi động
 
-- **Biểu tượng (đề xuất):** nền cham-900 với một hình đơn giản (sườn núi và giọt mưa màu la-400). Không dùng nguyên con dấu logo xã vì có nhiều chi tiết, nhìn ở cỡ 48 không rõ. Cần bản Android adaptive icon (lớp nền và lớp hình riêng) và bản iOS 1024.
+- **Biểu tượng (đã duyệt 14/12/2026):** logo xã “Cường Lợi Ngày Mới” trên nền trắng. Android dùng adaptive icon: lớp nền trắng, lớp hình là logo nằm trọn vùng an toàn 66 dp. iOS có bản 1024.
 - **Tên dưới biểu tượng:** “PCTT Cường Lợi”. Một số máy Android cắt tên dài hơn khoảng 12 ký tự, nên có tên ngắn dự phòng “Cường Lợi”.
-- **Màn khởi động:** nền cham-900, logo xã 96 ở giữa, dòng “UBND xã Cường Lợi” màu cham-200 gần đáy. Màn này không chờ mạng: app hiện ngay dữ liệu đã lưu rồi tải mới ở nền.
+- **Màn khởi động:** nền cham-900, logo xã ở giữa, là màn khởi động của hệ điều hành nên không có dòng chữ. Android 12 trở lên hiện biểu tượng app; Android 11 trở xuống hiện logo cỡ 96. Màn này không chờ mạng: app hiện ngay dữ liệu đã lưu rồi tải mới ở nền.
 
 ### 19. Cảnh báo khi ở gần vùng nguy hiểm
 
@@ -442,6 +442,8 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 
 Hộp báo cấp 2 bật trong hai trường hợp: máy ở trong thôn có bản tin (không cần ở gần điểm nào), hoặc máy ở trong vòng của điểm có bản tin: 300 m với điểm Cao, Rất cao, 200 m với điểm ngập chưa có mức. Bản tin cấp 2 không biến điểm ngập thành điểm nguy hiểm: chỉ có hộp báo, không có dải nhắc hay vòng trên bản đồ.
 
+**Tiêu đề (đã chốt 14/12/2026).** Máy nằm trong thôn có bản tin, hoặc bản tin cho toàn xã và máy ở trong xã: hộp báo ghi “Bạn đang ở trong vùng cảnh báo”, màn khẩn ghi loại thiên tai. Chỉ khớp qua thôn của điểm: cả hai ghi “Bạn đang ở gần vùng cảnh báo”, dòng dưới là loại thiên tai và tên thôn có bản tin.
+
 Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang chủ và Bản đồ, và màn khẩn khi người dùng đang dùng app. Phần chạy nền (geofence, thông báo trên màn khoá) để giai đoạn 2, cùng thông báo đẩy.
 
 | Tình huống | Cách báo |
@@ -455,7 +457,7 @@ Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của v�
 **Màn khẩn toàn màn hình**
 
 - Nền cap-3, chữ trắng. Không có thanh tiêu đề và thanh tab.
-- Nội dung từ trên xuống: nhãn “Cấp 3 - Rất cao”, loại thiên tai, dòng khoảng cách (“Bạn đang cách điểm sạt lở #122 khoảng 150 m”), giờ hiệu lực, tối đa 3 việc cần làm ngay lấy từ khuyến cáo của bản tin.
+- Nội dung từ trên xuống: nhãn “Cấp 3 - Rất cao”, tiêu đề (loại thiên tai, hoặc “Bạn đang ở gần vùng cảnh báo” kèm loại thiên tai và tên thôn), dòng khoảng cách (“Bạn đang cách điểm sạt lở #122 khoảng 150 m”), giờ hiệu lực, tối đa 3 việc cần làm ngay lấy từ khuyến cáo của bản tin.
 - Nút từ trên xuống: “Gọi 112” nút lớn 52 nền trắng chữ cap-3-ink; “Chỉ đường tới khu sơ tán gần nhất”; “Tắt âm báo”; “Tôi đã an toàn” để đóng màn.
 - Âm báo và rung lặp tới khi người dùng bấm một nút, tối đa 60 giây.
 - Mở thẳng từ thông báo, kể cả khi máy đang khoá. Android 14 trở lên chỉ cấp sẵn quyền mở toàn màn hình cho app gọi điện và báo thức; nếu không có quyền này, app hiện thông báo nổi ưu tiên cao, chạm vào mới mở màn khẩn.
@@ -607,7 +609,7 @@ Chốt dòng 1 và 2 trước, vì chúng quyết định màu và độ tương
 | 3 | Bố cục màn Bản đồ trên màn 360 | Theo bản phác ở mục “Bố cục màn Bản đồ”: thanh tiêu đề thu còn 48, tìm kiếm lên thanh tiêu đề, cột nút còn 4 | Bản đồ còn 480 chiều cao trên máy 360 × 720 dùng điều hướng cử chỉ, 432 với thanh 3 nút (thanh thời gian thu gọn) | Chờ duyệt |
 | 4 | Hướng màn hình | Điện thoại chỉ dùng màn dọc; máy tính bảng dùng cùng bố cục, rộng tối đa 600 | Bớt một bộ bố cục phải vẽ và kiểm thử | Chờ duyệt |
 | 5 | Nền tảng | Flutter, cài từ Google Play và App Store, không dùng PWA | Cảnh báo phải tới được cả máy iOS chưa thêm app vào màn hình chính. Một mã nguồn cho cả Android và iOS; google\_maps\_flutter chạy trên cả hai | Đã duyệt |
-| 6 | Biểu tượng app | Hình đơn giản trên nền cham-900, không dùng nguyên con dấu logo xã. Thanh tiêu đề cũng dùng hình này ở cỡ 32 | Con dấu nhìn ở cỡ 48 không rõ | Chờ duyệt |
+| 6 | Biểu tượng app | Logo xã “Cường Lợi Ngày Mới” trên nền trắng, có adaptive icon. Màn khởi động, màn Giới thiệu và thanh tiêu đề (cỡ 32) cùng dùng logo này | Người dân nhận ra ngay app của xã | Đã duyệt |
 | 7 | Cảnh báo vùng nguy hiểm theo vị trí | Theo mục 19: vòng 300 m quanh điểm Cao và Rất cao, 200 m quanh điểm ngập khi thôn của máy hoặc của điểm có bản tin ngập cấp 3; màn khẩn toàn màn hình chỉ khi có bản tin cấp 3; dùng geofence của hệ điều hành | Báo đúng người đang ở chỗ nguy hiểm mà không báo mỗi lần đi ngang điểm khảo sát. Quyền vị trí nền bị Google Play và App Store xét kỹ, nên phải có lý do rõ ràng | Chờ duyệt |
 
 ### Câu hỏi mở

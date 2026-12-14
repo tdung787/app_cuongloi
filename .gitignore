@@ -54,6 +54,8 @@ app.*.map.json
 .env*
 dart_defines*.json
 key.properties
+*.jks
+*.keystore
 
 # Tệp tải về
 *.zip

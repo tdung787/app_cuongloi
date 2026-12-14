@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màn khởi động của Android 11 trở xuống: nền cham-900, biểu tượng app ở giữa. -->
+<!-- Màn khởi động của Android 11 trở xuống: nền cham-900, logo xã 96 ở giữa. Không dùng @mipmap/ic_launcher:
+     từ Android 8 đó là adaptive icon (XML), thẻ bitmap không nạp được. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/cham900" />
     <item>
-        <bitmap android:gravity="center" android:src="@mipmap/ic_launcher" />
+        <bitmap android:gravity="center" android:src="@drawable/launch_logo" />
     </item>
 </layer-list>

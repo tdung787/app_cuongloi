@@ -45,7 +45,7 @@ Future<void> _alert(WidgetRef ref, GoRouter router, DangerState? danger) async {
   ref.read(alarmProvider).start(loop: false);
   final view = await showDialog<bool>(
     context: context,
-    builder: (_) => WarningAlertDialog(warning: danger.warning!),
+    builder: (_) => WarningAlertDialog(warning: danger.warning!, nearbyOnly: danger.nearbyOnly),
   );
   if (view ?? false) router.go('/tin-tuc/canh-bao/${danger.warning!.id}');
 }
@@ -53,15 +53,18 @@ Future<void> _alert(WidgetRef ref, GoRouter router, DangerState? danger) async {
 /// Báo trong app khi máy ở khu vực có bản tin cấp 2 trở lên, hoặc gần điểm có bản tin cấp 2 (thay cho thông báo
 /// đẩy của mục 19 ở bản đầu).
 class WarningAlertDialog extends StatelessWidget {
-  const WarningAlertDialog({super.key, required this.warning});
+  const WarningAlertDialog({super.key, required this.warning, this.nearbyOnly = false});
 
   final Warning warning;
+
+  /// Máy không nằm trong thôn có bản tin, chỉ gần điểm của thôn đó ([DangerState.nearbyOnly]).
+  final bool nearbyOnly;
 
   @override
   Widget build(BuildContext context) {
     final cap = warning.level;
     return AlertDialog(
-      title: Text('Bạn đang ở trong vùng cảnh báo', style: AppText.h3),
+      title: Text(nearbyOnly ? nearbyAlertTitle : 'Bạn đang ở trong vùng cảnh báo', style: AppText.h3),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

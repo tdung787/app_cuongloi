@@ -20,6 +20,38 @@ val demoBuild: Boolean = (findProperty("dart-defines") as String?)
     ?.split(",")
     ?.any { String(Base64.getDecoder().decode(it)) == "DU_LIEU_GIA=true" } == true
 
+// Khoá ký bản phát hành: android/key.properties (cách tạo: docs/phat-hanh.md). storeFile là đường dẫn tuyệt đối, hoặc
+// tính từ thư mục android/. Thiếu hay sai thì build release dừng và báo lỗi, không tự ký bằng khoá debug.
+val keyPropertiesFile = rootProject.file("key.properties")
+val keyProperties = Properties().apply {
+    keyPropertiesFile.takeIf { it.exists() }?.reader()?.use { load(it) }
+}
+val signingProblem: String? = if (!keyPropertiesFile.exists()) {
+    "Thiếu tệp android/key.properties."
+} else {
+    val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .filter { keyProperties.getProperty(it).isNullOrBlank() }
+    when {
+        missing.isNotEmpty() -> "Tệp android/key.properties thiếu: ${missing.joinToString()}."
+        !rootProject.file(keyProperties.getProperty("storeFile")).exists() ->
+            "Không có keystore ${rootProject.file(keyProperties.getProperty("storeFile"))} (storeFile trong android/key.properties)."
+        else -> null
+    }
+}
+// Chỉ để cài thử, phải ghi rõ khi build: flutter build apk … -P ky-debug=true. Không dùng được cho .aab.
+val debugSigned: Boolean = findProperty("ky-debug") == "true"
+
+gradle.taskGraph.whenReady {
+    val bundle = hasTask("${project.path}:bundleRelease")
+    if (!bundle && !hasTask("${project.path}:packageRelease")) return@whenReady
+    if (debugSigned) {
+        if (bundle) throw GradleException("Bản .aab cho CH Play không được ký bằng khoá debug: bỏ -P ky-debug=true.")
+        logger.quiet("CẢNH BÁO: bản release này ký bằng khoá debug, chỉ để cài thử, không phát hành.")
+    } else if (signingProblem != null) {
+        throw GradleException("Không ký được bản phát hành. $signingProblem Xem docs/phat-hanh.md, mục Khoá ký.")
+    }
+}
+
 android {
     namespace = "vn.edu.girc.pcttcuongloi"
     compileSdk = flutter.compileSdkVersion
@@ -31,7 +63,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "vn.edu.girc.pcttcuongloi"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -54,11 +85,21 @@ android {
         disable += setOf("EasterEgg", "StopShip")
     }
 
+    signingConfigs {
+        if (signingProblem == null) {
+            create("release") {
+                storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // null khi thiếu khoá: taskGraph.whenReady ở trên đã dừng build trước khi đóng gói.
+            signingConfig = if (debugSigned) signingConfigs.getByName("debug") else signingConfigs.findByName("release")
         }
     }
 }

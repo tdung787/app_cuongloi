@@ -997,6 +997,34 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    // Máy ở Bản Cằm, cách điểm ngập #140 của Văn Học 150 m; bản tin chỉ cho Văn Học.
+    TestEnv nearbyEnv(int cap) => dangerEnv(
+      at: (lat: 22.29348, lon: 106.144179),
+      overrides: {
+        '/api/canh-bao': {
+          'items': [
+            warningJson(id: 62, cap: cap, kind: 'ngap', areas: const ['Thôn Văn Học']),
+          ],
+        },
+      },
+    );
+
+    golden('07 báo cấp 2 khi chỉ ở gần vùng cảnh báo', (tester) async {
+      phone(tester, dpr: 1);
+      await pumpApp(tester, nearbyEnv(2));
+      await shot('vung_07_bao_cap_2_gan');
+    });
+
+    for (final (scale, name) in [(1.0, 'vung_08_man_khan_gan'), (2.0, 'vung_200_man_khan_gan')]) {
+      golden('08 màn khẩn khi chỉ ở gần vùng cảnh báo, cỡ chữ $scale', (tester) async {
+        phone(tester, dpr: 1, scale: scale);
+        await pumpApp(tester, nearbyEnv(3));
+        await shot(name);
+        await tester.tap(find.text('Tôi đã an toàn'));
+        await tester.pumpAndSettle();
+      });
+    }
+
     golden('05 màn khẩn đã tắt âm báo', (tester) async {
       phone(tester, dpr: 1);
       await pumpApp(tester, dangerEnv(overrides: level3()));

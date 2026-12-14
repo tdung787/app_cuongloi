@@ -39,8 +39,11 @@ double? dangerRadiusOf(MapPoint p, {required bool severe}) {
   return severe && p.kind == PointKind.flood ? Pending.floodDangerRadius : null;
 }
 
+/// Tiêu đề hộp báo và màn khẩn khi [DangerState.nearbyOnly].
+const nearbyAlertTitle = 'Bạn đang ở gần vùng cảnh báo';
+
 class DangerState {
-  const DangerState({this.near, this.warning, this.alert});
+  const DangerState({this.near, this.warning, this.alert, this.nearbyOnly = false});
 
   /// Điểm nguy hiểm gần nhất (điểm cùng loại với bản tin khi là màn khẩn).
   final NearPoint? near;
@@ -49,6 +52,9 @@ class DangerState {
   /// máy (cấp 2 trở lên, thiên tai gắn với địa điểm).
   final Warning? warning;
   final DangerAlert? alert;
+
+  /// [warning] chỉ khớp qua thôn của điểm: máy không nằm trong thôn có bản tin. Tiêu đề là [nearbyAlertTitle].
+  final bool nearbyOnly;
 
   static const none = DangerState();
 
@@ -114,7 +120,9 @@ DangerState assessDanger({
   }
   near.sort((a, b) => a.at.meters.compareTo(b.at.meters));
   for (final n in near) {
-    if (n.severe != null) return DangerState(near: n.at, warning: n.severe, alert: DangerAlert.emergency);
+    if (n.severe case final w?) {
+      return DangerState(near: n.at, warning: w, alert: DangerAlert.emergency, nearbyOnly: !warningCovers(w, area));
+    }
   }
 
   // Cùng cấp thì bản tin của điểm gần máy đứng trước: bản tin của thôn có thể đã báo từ trước.
@@ -124,7 +132,9 @@ DangerState assessDanger({
       if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, area)) w,
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
   final nearest = near.firstOrNull?.at;
-  if (here.isNotEmpty) return DangerState(near: nearest, warning: here.first, alert: DangerAlert.warning);
+  if (here.firstOrNull case final w?) {
+    return DangerState(near: nearest, warning: w, alert: DangerAlert.warning, nearbyOnly: !warningCovers(w, area));
+  }
   if (nearest != null) return DangerState(near: nearest, alert: DangerAlert.reminder);
   return DangerState.none;
 }

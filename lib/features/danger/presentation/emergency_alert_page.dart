@@ -16,7 +16,7 @@ import '../../warnings/domain/warning.dart';
 import '../domain/danger.dart';
 import 'danger_strip.dart' show pointPhrase;
 
-/// Màn khẩn toàn màn hình (mục 19): bản tin cấp 3 ở khu vực của máy và máy trong vùng của điểm cùng loại thiên tai.
+/// Màn khẩn toàn màn hình (mục 19): máy trong vùng của điểm có bản tin cấp 3 cùng loại thiên tai ([pointWarning]).
 /// Nền cap-3, chữ trắng, không có thanh tiêu đề và thanh tab. Âm báo và rung lặp tới khi người dùng bấm một nút,
 /// tối đa [Pending.dangerAlarmMax].
 class EmergencyAlertPage extends ConsumerStatefulWidget {
@@ -118,7 +118,12 @@ class _EmergencyAlertPageState extends ConsumerState<EmergencyAlertPage> {
                         ),
                       ),
                       const SizedBox(height: AppSpace.gap),
-                      Text(w.type, style: AppText.h1.copyWith(color: fg)),
+                      if (widget.danger.nearbyOnly) ...[
+                        Text(nearbyAlertTitle, style: AppText.h2.copyWith(color: fg)),
+                        const SizedBox(height: AppSpace.gap),
+                        Text('${w.type} · ${w.areaText}', style: AppText.h3.copyWith(color: fg)),
+                      ] else
+                        Text(w.type, style: AppText.h1.copyWith(color: fg)),
                       const SizedBox(height: AppSpace.gap),
                       Text(
                         'Bạn đang cách ${pointPhrase(near.point)} khoảng ${fmtDistance(near.meters)}',

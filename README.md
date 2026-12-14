@@ -29,6 +29,9 @@ Sau khi sửa `assets/fixtures/` thì chạy `dart run tool/gen_fixtures.dart`.
 
 ## Build APK
 
+Build release cần khoá ký trong `android/key.properties`, thiếu thì build dừng. Cách tạo khoá và danh sách kiểm tra trước khi phát hành: `docs/phat-hanh.md`.
+Chỉ để cài thử khi chưa có khoá: thêm `-P ky-debug=true` vào các lệnh dưới.
+
 Bản thật (không có dữ liệu giả, không đóng `assets/fixtures/`):
 
 ```sh

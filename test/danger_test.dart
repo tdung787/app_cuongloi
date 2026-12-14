@@ -213,6 +213,22 @@ void main() {
       }
     });
 
+    test(
+      'chỉ khớp qua thôn của điểm thì nearbyOnly (tiêu đề "gần vùng cảnh báo"); thôn của máy, toàn xã thì không',
+      () {
+        final p = riskPoint(p121, 'cao');
+        for (final cap in [3, 2]) {
+          bool nearbyOnly(List<String> areas, {String? area = 'B'}) =>
+              assess(me, [p], [warning(cap: cap, areas: areas)], area, {p.key: 'Thôn A'}).nearbyOnly;
+          expect(nearbyOnly(['Thôn A']), isTrue, reason: 'cấp $cap');
+          expect(nearbyOnly(['Thôn A', 'Thôn B']), isFalse, reason: 'cấp $cap');
+          expect(nearbyOnly(['Thôn B']), isFalse, reason: 'cấp $cap');
+          expect(nearbyOnly([]), isFalse, reason: 'cấp $cap: toàn xã');
+          expect(nearbyOnly([], area: null), isTrue, reason: 'cấp $cap: toàn xã, máy ngay ngoài ranh giới xã');
+        }
+      },
+    );
+
     test('hai bản tin cấp 2: gần điểm thì báo bản tin của điểm trước bản tin của thôn máy', () {
       final p = riskPoint(p121, null, kind: PointKind.flood);
       final warnings = [
@@ -583,7 +599,15 @@ void main() {
           expect(container.read(locationAreaProvider), 'Bản Cằm');
           expect(find.byType(EmergencyAlertPage), alerts && cap == 3 ? findsOneWidget : findsNothing);
           expect(find.byType(WarningAlertDialog), alerts && cap == 2 ? findsOneWidget : findsNothing);
-          if (cap == 2) expect(find.textContaining('Bạn đang ở gần'), findsNothing);
+          if (cap == 2) expect(find.textContaining('Bạn đang ở gần điểm'), findsNothing);
+          // Chỉ khớp qua thôn của điểm: "ở gần vùng cảnh báo"; toàn xã thì máy đang ở trong vùng.
+          final nearbyOnly = alerts && areas.isNotEmpty;
+          expect(find.text(nearbyAlertTitle), nearbyOnly ? findsOneWidget : findsNothing);
+          expect(
+            find.text('Bạn đang ở trong vùng cảnh báo'),
+            alerts && cap == 2 && !nearbyOnly ? findsOneWidget : findsNothing,
+          );
+          if (nearbyOnly) expect(find.text('Ngập, lũ quét · Thôn Văn Học'), findsOneWidget);
           if (!alerts || cap == 2) return;
           expect(find.text('Bạn đang cách điểm ngập #140 khoảng 150 m'), findsOneWidget);
           await tester.tap(find.text('Tôi đã an toàn'));
