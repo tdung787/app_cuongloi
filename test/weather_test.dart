@@ -37,6 +37,21 @@ void main() {
       expect(w.next24hEnd.difference(w.current.time), const Duration(hours: 25));
     });
 
+    test('mưa 24 giờ tới tự cộng từ từng giờ, đọc được phản hồi không còn mua_24h_toi (máy chủ từ 15/12/2026)', () {
+      final j = jsonDecode(File('test/data/thoi_tiet.json').readAsStringSync()) as Json;
+      expect(w.rainNext24h, closeTo(j.remove('mua_24h_toi')! as double, 0.05));
+      j.addAll({
+        'mua_hom_qua': 4.3,
+        'mua_hom_nay': 26.9,
+        'mua_hom_nay_da_do': 3.2,
+        'mua_ngay_mai': 17.7,
+        'nhac_mua': {'mm': 16, 'label': 'Mưa vừa', 'tone': 'sky', 'ngay': 'hôm nay'},
+      });
+      final now = WeatherReport.fromJson(j);
+      expect(now.rainNext24h, w.rainNext24h);
+      expect(now.reminder, isNull);
+    });
+
     test('ô chọn điểm: Toàn xã và 9 thôn của máy chủ', () {
       expect(weatherChoices(w).map((c) => c.name), [
         'Toàn xã',

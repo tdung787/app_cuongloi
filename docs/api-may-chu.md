@@ -270,7 +270,9 @@ Phía app ghi lại, sau khi chạy bản thật trên máy ảo ngày 12/12/202
 - **Thêm mức nguy cơ cho điểm ngập:** `muc_do_nguy_co` của `diem-ngap.geojson` đang null ở cả 33 điểm (14/12/2026). Cần ghi mức như điểm sạt lở (`thap`, `trung_binh`, `cao`, `rat_cao`). Khi có mức, app tự áp quy tắc Cao, Rất cao; trong lúc chờ, điểm ngập chỉ tính là điểm nguy hiểm khi thôn có bản tin ngập cấp 3.
 - **Rà lại 6 điểm bị đánh dấu ngoài ranh giới xã** (`ngoai_ranh_gioi` = true): sạt lở #16, #123, #125, #126; ngập #138; khu sơ tán #181. Đối chiếu ngày 14/12/2026: #16 nằm trong ranh giới thôn Thống Nhất của `xom.geojson` nhưng vẫn bị đánh dấu ngoài xã, và 5 điểm còn lại cũng vậy. Cả 6 điểm nằm ngoài `ranh-gioi.geojson` cũ (110,911 km²) nhưng ở trong ranh giới mới (115,041 km²), cách mép 455–534 m. Có thể cờ này chưa được tính lại sau khi đổi ranh giới. App không dùng cờ này; chờ máy chủ tính lại theo ranh giới mới.
 - **Ngược lại, 5 điểm không bị đánh dấu nhưng nằm ngoài ranh giới mới 16–70 m:** sạt lở #13, #29, #59, #103; ngập #134. Cần rà cùng lúc (có thể do sai số GPS).
+- **Báo trước khi đổi dạng phản hồi.** Ngày 15/12/2026 `/thoi-tiet` bỏ `mua_24h_toi`, thêm `mua_hom_qua`, `mua_hom_nay`, `mua_hom_nay_da_do`, `mua_ngay_mai`. App bản trước vì vậy mất toàn bộ phần thời tiết. App đã tự cộng mưa 24 giờ tới từ `gio`, chưa dùng các trường mới và `nhac_mua` (đối tượng `{mm, label, tone, ngay}`). Khi app đã phát hành thì chỉ nên thêm trường, không bỏ hay đổi kiểu trường cũ.
 - **Xoá dữ liệu thử trước khi phát hành app:**
+  - 6 thôn "[MẪU] Xóm Mẫu…" trong `thon` của `/danh-muc` (thấy ngày 15/12/2026). Các thôn này hiện trong màn "Chọn thôn của bạn" và form phản ánh;
   - bản tin cảnh báo "THỬ NGHIỆM – không phải cảnh báo thật";
   - các tin có tiêu đề bắt đầu bằng "[MẪU]".
 

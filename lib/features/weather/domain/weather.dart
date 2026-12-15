@@ -75,7 +75,6 @@ class WeatherReport {
       current = WeatherHour.fromJson(j['hien_tai']! as Json),
       hours = parseList(j['gio'], WeatherHour.fromJson),
       days = parseList(j['ngay'], WeatherDay.fromJson),
-      rainNext24h = _d(j['mua_24h_toi']),
       reminder = j['nhac_mua'] is String ? j['nhac_mua']! as String : null,
       source = j['nguon'] as String? ?? 'Open-Meteo',
       updatedAt = parseTime(j['cap_nhat_luc']);
@@ -85,7 +84,6 @@ class WeatherReport {
   final WeatherHour current;
   final List<WeatherHour> hours;
   final List<WeatherDay> days;
-  final double rainNext24h;
 
   /// Lời nhắc mưa của máy chủ, nếu có.
   final String? reminder;
@@ -105,6 +103,9 @@ class WeatherReport {
 
   /// 24 giờ đã qua, tính cả giờ hiện tại.
   List<WeatherHour> get past24h => hours.sublist((nowIndex - 23).clamp(0, nowIndex), nowIndex + 1);
+
+  /// Mưa 24 giờ tới, từ đầu giờ kế tiếp. Tự cộng như máy chủ: trường `mua_24h_toi` đã bị bỏ (15/12/2026).
+  double get rainNext24h => hours.skip(nowIndex + 1).take(24).fold(0, (s, h) => s + h.rain);
 
   double get rainPast24h => past24h.fold(0, (s, h) => s + h.rain);
 
