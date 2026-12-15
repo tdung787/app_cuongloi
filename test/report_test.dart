@@ -252,6 +252,7 @@ void main() {
     await openTab(tester, 'Thêm');
     expect(find.bySemanticsLabel('Phản ánh của tôi, 1 phản ánh chờ gửi'), findsOneWidget);
     await goTo(tester, '/them/phan-anh-cua-toi');
+    expect(find.text('Danh sách chỉ lưu trên máy này.'), findsOneWidget);
     expect(find.text('Đang chờ gửi (1)'), findsOneWidget);
     expect(find.text('Lưu lúc 14:15, 10/12 · 2 ảnh. App sẽ tự gửi khi có mạng.'), findsOneWidget);
 

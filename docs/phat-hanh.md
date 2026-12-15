@@ -53,7 +53,7 @@ Tình trạng đọc từ bản thật ngày 14/12/2026.
 - [ ] **`Idempotency-Key` cho `POST /api/phan-anh`.** App đã gửi header này, mã máy chủ (commit `8484f8c`) chưa xử lý. Chưa có thì mạng chập chờn sẽ tạo phản ánh trùng, vì app tự gửi lại.
 - [ ] **Xoá bản tin thử:** "THỬ NGHIỆM – không phải cảnh báo thật" (id 1), "[MẪU] Cảnh báo sạt lở đất cấp 3" (id 4), "[MẪU] Cảnh báo ngập cấp 2" (id 5). Cả ba đã thu hồi hoặc hết hiệu lực nhưng vẫn hiện trong chip Cảnh báo của app.
 - [ ] **Xoá 3 album ảnh [MẪU]:** "Hiện trạng các điểm sạt lở", "Các điểm ngập úng, ngầm tràn", "Khu sơ tán tập trung của các xóm". 48 tin và 1 video không còn mục nào ghi [MẪU].
-- [ ] **Trang chính sách quyền riêng tư** `https://pcttcuongloi.girc.edu.vn/chinh-sach-quyen-rieng-tu`: đang báo 404. CH Play từ chối app nếu trang này không mở được, và nút trong màn Giới thiệu của app cũng trỏ tới đây. Nội dung: `docs/chinh-sach-rieng-tu.md`, sau khi điền các chỗ `[CẦN ĐIỀN]`.
+- [ ] **Trang chính sách quyền riêng tư** `https://pcttcuongloi.girc.edu.vn/chinh-sach-quyen-rieng-tu`: đang báo 404. CH Play từ chối app nếu trang này không mở được, và nút trong màn Giới thiệu của app cũng trỏ tới đây. Điền các chỗ `[CẦN ĐIỀN]` trong `docs/chinh-sach-rieng-tu.md`, chạy `tool/xuat_chinh_sach.sh`, rồi đưa `docs/chinh-sach-rieng-tu.html` lên đúng địa chỉ này.
 - [ ] **Danh bạ địa phương:** `/api/danh-muc` mới có 112, 113, 114, 115. Cần thêm trực ban PCTT xã, Công an xã, Trạm y tế xã.
 - [ ] Các mục còn lại ở `docs/api-may-chu.md`, phần "Cần máy chủ sửa" (tên thôn, mức nguy cơ điểm ngập, điểm ngoài ranh giới): nên xong, không chặn phát hành.
 

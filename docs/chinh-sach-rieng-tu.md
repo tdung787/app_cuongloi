@@ -1,6 +1,6 @@
 # Chính sách quyền riêng tư của app PCTT Cường Lợi
 
-> **Bản nháp, chờ UBND xã duyệt.** Các chỗ `[CẦN ĐIỀN: …]` do xã quyết định. Đăng phần 1 đến 9 lên web, bỏ khung này và hai phụ lục (dùng nội bộ).
+> **Bản nháp, chờ UBND xã duyệt.** Các chỗ `[CẦN ĐIỀN: …]` do xã quyết định. Bản đăng lên web là `docs/chinh-sach-rieng-tu.html`, gồm phần 1 đến 9, không có khung này và hai phụ lục (dùng nội bộ). Sửa tệp này rồi chạy `tool/xuat_chinh_sach.sh` để tạo lại.
 
 Áp dụng cho app Android và iOS "PCTT Cường Lợi", phiên bản 1.0.0. Có hiệu lực từ [CẦN ĐIỀN: ngày].
 
@@ -59,13 +59,17 @@ App không lưu cuộc trò chuyện: tắt app là mất.
 | Dữ liệu | Giữ đến khi |
 | --- | --- |
 | Bản nháp và phản ánh chờ gửi, gồm cả họ tên, số điện thoại, toạ độ, ảnh đã nén | Gửi xong hoặc bạn xoá |
-| Phản ánh của tôi: mã, loại, nội dung, địa điểm, giờ gửi, ảnh thu nhỏ | Xoá dữ liệu app hoặc gỡ app |
-| Thôn đã chọn và các cài đặt | Xoá dữ liệu app hoặc gỡ app |
-| Lần báo gần nhất của từng điểm nguy hiểm, mã các bản tin đã báo (để không báo lặp) | Xoá dữ liệu app hoặc gỡ app |
-| Tin, cảnh báo, thời tiết, bản đồ đã xem để dùng khi mất mạng | Có bản mới, hoặc gỡ app |
+| Phản ánh của tôi: mã, loại, nội dung, địa điểm, giờ gửi, ảnh thu nhỏ | Xoá dữ liệu app, gỡ app hoặc đổi máy |
+| Thôn đã chọn và các cài đặt | Xoá dữ liệu app, gỡ app hoặc đổi máy |
+| Lần báo gần nhất của từng điểm nguy hiểm, mã các bản tin đã báo (để không báo lặp) | Xoá dữ liệu app, gỡ app hoặc đổi máy |
+| Tin, cảnh báo, thời tiết, bản đồ đã xem để dùng khi mất mạng | Có bản mới, hoặc xoá dữ liệu app, gỡ app hoặc đổi máy |
 | Nhật ký lỗi của máy chủ, không gửi đi đâu | Tự bỏ dòng cũ khi quá 500 KB |
 
-Nếu máy Android của bạn bật sao lưu Google, hệ điều hành có thể sao lưu các dữ liệu này vào tài khoản Google của bạn. Bạn tắt được trong phần cài đặt sao lưu của máy.
+Trên Android, app không cho sao lưu các dữ liệu này vào tài khoản Google và không chuyển chúng sang máy mới. Gỡ app hoặc đổi máy là mất, kể cả bản nháp và phản ánh chưa gửi.
+
+Phản ánh đã gửi vẫn còn ở máy chủ của xã. Bạn ghi lại mã phản ánh thì tra được trạng thái trên máy khác. Gỡ app không xoá phản ánh đã gửi; muốn xoá, xem phần 8.
+
+Trên iPhone, các dữ liệu này có thể nằm trong bản sao lưu iCloud nếu bạn bật sao lưu.
 
 ## 6. Bên thứ ba
 
@@ -85,7 +89,7 @@ App không bán dữ liệu và không dùng dữ liệu để quảng cáo.
 
 Bạn có thể yêu cầu xem, sửa hoặc xoá phản ánh đã gửi. Liên hệ [CẦN ĐIỀN: email, số điện thoại, địa chỉ tiếp nhận] và cho biết mã phản ánh. Xã trả lời trong [CẦN ĐIỀN: số ngày].
 
-Bạn tắt quyền vị trí trong cài đặt của máy bất cứ lúc nào. Gỡ app là xoá dữ liệu app lưu trên máy, trừ bản sao lưu Google nếu có.
+Bạn tắt quyền vị trí trong cài đặt của máy bất cứ lúc nào. Gỡ app là xoá dữ liệu app lưu trên máy (phần 5), không xoá phản ánh đã gửi.
 
 ## 9. Thay đổi chính sách
 
@@ -128,7 +132,7 @@ Ba dòng của Google Maps khai là "Shared" theo hướng khai đủ, vì Googl
 1. Nếu mô hình AI do bên thứ ba cung cấp và bên đó dùng câu hỏi cho việc riêng (ví dụ huấn luyện), đổi ô này thành "Có".
 2. Mã máy chủ chỉ dùng từ khoá để trả kết quả. Cần xem nhật ký của web server có ghi lại đường dẫn kèm từ khoá không. Nếu có thì chọn "Không" ở cột tạm thời.
 
-**Không khai** (app không gửi đi): email, tài khoản, địa chỉ nhà, danh bạ, lịch, tin nhắn SMS, âm thanh, tệp, sức khoẻ, tài chính, lịch sử duyệt web, danh sách app đã cài, mã quảng cáo. Vị trí chỉ dùng trên máy (khu sơ tán, báo vùng nguy hiểm) không tính là thu thập.
+**Không khai** (app không gửi đi): email, tài khoản, địa chỉ nhà, danh bạ, lịch, tin nhắn SMS, âm thanh, tệp, sức khoẻ, tài chính, lịch sử duyệt web, danh sách app đã cài, mã quảng cáo. Vị trí chỉ dùng trên máy (khu sơ tán, báo vùng nguy hiểm) và dữ liệu lưu trên máy (phần 5) không tính là thu thập.
 
 ## Phụ lục B. Căn cứ trong mã (nội bộ)
 
@@ -142,7 +146,7 @@ App, ở bản 1.0.0:
 | Vị trí: chỉ khi app mở, dừng khi chạy nền | `lib/core/location/location_service.dart`, `lib/app.dart` |
 | Dữ liệu lưu trên máy | `lib/core/data/user_store.dart`, `lib/core/cache/json_cache.dart`, `lib/core/network/error_log.dart` |
 | Quyền Android | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE`. Không có quyền vị trí nền, máy ảnh hay đọc bộ nhớ: chụp và chọn ảnh qua app của máy |
-| Sao lưu Google | `AndroidManifest.xml` không đặt `allowBackup`, nên theo mặc định là bật |
+| Tắt sao lưu Google và chuyển máy | `android/app/src/main/AndroidManifest.xml` (`allowBackup`, `fullBackupContent`), `android/app/src/main/res/xml/data_extraction_rules.xml` |
 
 Máy chủ, theo mã ở commit `8484f8c`, đọc ngày 14/12/2026. Chưa xem cấu hình đang chạy:
 

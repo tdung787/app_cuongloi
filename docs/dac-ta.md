@@ -349,6 +349,7 @@ Bản tin đã thu hồi: dải cấp chuyển sang nền base-200, chữ muted,
   - Đã xử lý: nền cap-0-soft, chữ cap-0-ink;
   - Không xử lý: nền base-200, chữ muted.
 - **Tên trạng thái:** app dùng “Đã tiếp nhận” ở mọi chỗ (nhãn, mốc thời gian, thông báo đẩy). Web hiện ghi “Mới gửi” (`PhanAnh::TRANG_THAI`) và sẽ đổi theo sau.
+- **Dưới tiêu đề:** dòng nhỏ “Danh sách chỉ lưu trên máy này.” App tắt sao lưu Google, nên gỡ app hay đổi máy là mất danh sách; phản ánh vẫn ở máy chủ, tra lại được bằng mã.
 - **Đầu danh sách:** ô “Tra cứu mã khác”. Phản ánh đang chờ gửi nằm trên cùng (mục 12).
 - **Chi tiết:**
   - mốc thời gian dọc: Đã tiếp nhận, Đang xử lý, Đã xử lý (hoặc Không xử lý). Máy chủ chỉ lưu 2 mốc giờ: mốc “Đã tiếp nhận” lấy giờ gửi, mốc của trạng thái hiện tại lấy giờ cập nhật cuối. Các mốc đã qua ở giữa chỉ hiện tên, không có giờ;

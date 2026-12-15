@@ -134,6 +134,8 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Semantics(header: true, child: Text('Phản ánh của tôi', style: AppText.h1)),
+                const SizedBox(height: AppSpace.xs),
+                Text('Danh sách chỉ lưu trên máy này.', style: AppText.bodySm.copyWith(color: AppColors.ink2)),
                 const SizedBox(height: AppSpace.cardGap),
                 _CodeLookup(controller: _code, error: _codeError, onSubmit: _lookup),
                 const SizedBox(height: AppSpace.cardGap),
