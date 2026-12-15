@@ -16,6 +16,7 @@ enum DangerAlert {
   /// Trong khu vực có bản tin cấp 2 trở lên đang hiệu lực, loại thiên tai gắn với địa điểm (sạt lở, lũ, lũ quét),
   /// hoặc trong vùng của điểm có bản tin cấp 2 cùng loại thiên tai ([pointWarning]): hộp báo
   /// trong app kèm âm báo, mỗi bản tin một lần trên mỗi máy. Rét, nắng nóng, hạn hán chỉ có dải cảnh báo.
+  /// Bản tin cấp 3 không rõ loại ở khu vực của máy cũng chỉ bật hộp báo ([isUnknownSevere]).
   warning,
 
   /// Trong vùng của điểm có bản tin cấp 3 cùng loại thiên tai ([pointWarning]): màn khẩn toàn màn hình.
@@ -32,6 +33,9 @@ const warningPointKinds = {
 /// Bản tin của thiên tai gắn với địa điểm (bật hộp báo, màn khẩn); cảnh báo chung (rét, nắng nóng…) chỉ hiện dải.
 bool isPlaceWarning(Warning w) => warningPointKinds.containsKey(w.kind);
 
+/// Bản tin cấp 3 thiếu hoặc sai `loai`: không ghép được với điểm nào nên không bật màn khẩn, nhưng vẫn bật hộp báo.
+bool isUnknownSevere(Warning w) => !w.kindKnown && w.level == CapLevel.c3;
+
 /// Bán kính vùng nguy hiểm của điểm, mét; null khi điểm không tạo vùng. Điểm có mức: Cao, Rất cao. Điểm ngập chưa có
 /// mức: chỉ khi [severe] (có bản tin cấp 3, xem [pointWarning]).
 double? dangerRadiusOf(MapPoint p, {required bool severe}) {
@@ -42,8 +46,11 @@ double? dangerRadiusOf(MapPoint p, {required bool severe}) {
 /// Tiêu đề hộp báo và màn khẩn khi [DangerState.nearbyOnly].
 const nearbyAlertTitle = 'Bạn đang ở gần vùng cảnh báo';
 
+/// Tiêu đề hộp báo của bản tin [isUnknownSevere].
+const unknownSevereTitle = 'Cảnh báo thiên tai cấp 3';
+
 class DangerState {
-  const DangerState({this.near, this.warning, this.alert, this.nearbyOnly = false});
+  const DangerState({this.near, this.warning, this.alert, this.nearbyOnly = false, this.dialogs = const []});
 
   /// Điểm nguy hiểm gần nhất (điểm cùng loại với bản tin khi là màn khẩn).
   final NearPoint? near;
@@ -55,6 +62,9 @@ class DangerState {
 
   /// [warning] chỉ khớp qua thôn của điểm: máy không nằm trong thôn có bản tin. Tiêu đề là [nearbyAlertTitle].
   final bool nearbyOnly;
+
+  /// Mọi bản tin cần bật hộp báo, cấp cao trước ([warning] là bản đầu). Bản đầu đã báo rồi thì tới bản sau.
+  final List<({Warning warning, bool nearbyOnly})> dialogs;
 
   static const none = DangerState();
 
@@ -129,11 +139,22 @@ DangerState assessDanger({
   final here = [
     ...nearCap2,
     for (final w in warnings)
-      if (w.status == WarningStatus.active && w.level.number >= 2 && isPlaceWarning(w) && warningCovers(w, area)) w,
+      if (w.status == WarningStatus.active &&
+          w.level.number >= 2 &&
+          (isPlaceWarning(w) || isUnknownSevere(w)) &&
+          warningCovers(w, area))
+        w,
   ]..sort((a, b) => b.level.number.compareTo(a.level.number));
   final nearest = near.firstOrNull?.at;
   if (here.firstOrNull case final w?) {
-    return DangerState(near: nearest, warning: w, alert: DangerAlert.warning, nearbyOnly: !warningCovers(w, area));
+    final dialogs = [for (final w in here) (warning: w, nearbyOnly: !warningCovers(w, area))];
+    return DangerState(
+      near: nearest,
+      warning: w,
+      alert: DangerAlert.warning,
+      nearbyOnly: dialogs.first.nearbyOnly,
+      dialogs: dialogs,
+    );
   }
   if (nearest != null) return DangerState(near: nearest, alert: DangerAlert.reminder);
   return DangerState.none;

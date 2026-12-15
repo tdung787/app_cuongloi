@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/cache/json_cache.dart';
 import 'package:pcttcuongloi/core/data/cached_loader.dart';
+import 'package:pcttcuongloi/core/data/sample_filter.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
 import 'package:pcttcuongloi/core/theme/tokens.dart';
 import 'package:pcttcuongloi/core/utils/json.dart';
@@ -303,7 +304,8 @@ void main() {
   });
 
   group('Cảnh báo và màn khẩn', () {
-    /// Trường của bản tin mà thiếu thì không bật được: cốt lõi, và `loai` (không biết ghép với loại điểm nào).
+    /// Trường của bản tin mà thiếu thì không bật được như thường: cốt lõi, và `loai` (không biết ghép với loại điểm
+    /// nào; cấp 3 thì hộp báo thay cho màn khẩn, xem danger_test.dart).
     final needed = {'id', 'cap', 'trang_thai', 'loai'};
 
     for (final (cap, widget) in [(3, EmergencyAlertPage), (2, WarningAlertDialog)]) {
@@ -418,11 +420,14 @@ void main() {
   group('Lưới chặn dữ liệu mẫu', () {
     final article = {
       'slug': 'a',
-      'tieu_de': '[mẫu] Bài thử',
+      'tieu_de': '[MẪU] Bài thử',
       'doan_van': ['x'],
     };
     Map<String, Object?> item(String title) => {'slug': title, 'tieu_de': title, 'youtube_id': 'x'};
-    final titles = ['[MẪU] Một', ' [mẫu] hai', 'Bản tin Thử Nghiệm', 'THỬ NGHIỆM – không phải cảnh báo thật', 'Thật'];
+    final dropped = ['[MẪU] Một', 'Hai [MẪU]', '[THỬ NGHIỆM] Ba', 'THỬ NGHIỆM – không phải cảnh báo thật'];
+    // So tên có phân biệt hoa thường.
+    final kept = ['Trồng thử nghiệm giống lúa mới', 'Thử nghiệm còi báo', '[mẫu] viết thường', 'Nhà mẫu'];
+    final titles = [...dropped, ...kept];
     final samples = <String, Object?>{
       '/api/tin-tuc': {'items': titles.map(item).toList()},
       '/api/thu-vien-anh': {'items': titles.map(item).toList()},
@@ -467,8 +472,10 @@ void main() {
           await loader.load(path, ttl: const Duration(minutes: 1), parse: (j) => seen = j).drain<void>();
           for (final json in [seen, cache.entries[path]!.body]) {
             final text = jsonEncode(json);
-            expect(text, contains('Thật'), reason: path);
-            for (final t in titles.take(4)) {
+            for (final t in kept) {
+              expect(text, contains(t), reason: path);
+            }
+            for (final t in dropped) {
               expect(text.contains(t), !drop, reason: '$path: $t');
             }
           }
@@ -510,6 +517,24 @@ void main() {
         expect(env.alarm.starts, drop ? isEmpty : isNotEmpty);
       });
     }
+
+    test('có la_du_lieu_mau thì theo trường này, không so tên; sai kiểu thì so tên', () {
+      Json f(Object? flag, String name) => {'tieu_de': name, 'la_du_lieu_mau': flag};
+      final body = {
+        'items': [f(true, 'Một'), f(false, '[MẪU] Hai'), f('true', 'Ba'), f(null, '[MẪU] Bốn')],
+      };
+      expect(
+        [for (final i in (dropSamples('/api/tin-tuc', body)! as Json)['items']! as List) (i as Json)['tieu_de']],
+        ['[MẪU] Hai', 'Ba'],
+      );
+      expect(dropSamples('/api/tin-tuc/mot', f(true, 'Một')), isNull);
+      final xom = {
+        'features': [
+          {'geometry': null, 'properties': f(true, 'Xóm')},
+        ],
+      };
+      expect((dropSamples('/api/ban-do/lop/xom.geojson', xom)! as Json)['features'], isEmpty);
+    });
 
     test('khu_vuc của bản tin thật giữ nguyên: bỏ tên thôn mẫu sẽ thành bản tin toàn xã', () async {
       final body = {

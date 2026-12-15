@@ -443,6 +443,14 @@ Người dùng đã từ chối hẳn thì nút “Cho phép” đổi thành �
 
 Hộp báo cấp 2 bật trong hai trường hợp: máy ở trong thôn có bản tin (không cần ở gần điểm nào), hoặc máy ở trong vòng của điểm có bản tin: 300 m với điểm Cao, Rất cao, 200 m với điểm ngập chưa có mức. Bản tin cấp 2 không biến điểm ngập thành điểm nguy hiểm: chỉ có hộp báo, không có dải nhắc hay vòng trên bản đồ.
 
+**Bản tin cấp 3 không rõ loại (đã chốt 15/12/2026).** Bản tin cấp 3 đang hiệu lực mà `loai` bị thiếu hoặc không phải `sat_lo`, `ngap`, `chung`:
+
+- Bật hộp báo một lần trên mỗi máy khi bản tin phủ thôn chứa vị trí máy (hoặc cho toàn xã và máy ở trong xã). Tiêu đề là “Cảnh báo thiên tai cấp 3”, dòng dưới là tiêu đề bản tin và khu vực.
+- Không bật màn khẩn, không có vòng trên bản đồ, không đối chiếu qua thôn của điểm, vì không biết bản tin ghép với loại điểm nào.
+- Cấp 2 không rõ loại và bản tin `chung` mọi cấp: chỉ có dải cảnh báo như trước.
+
+**Nhiều bản tin cùng lúc:** mỗi lần một hộp báo, cấp cao trước. Đóng hộp này thì tới bản tin chưa báo tiếp theo.
+
 **Tiêu đề (đã chốt 14/12/2026).** Máy nằm trong thôn có bản tin, hoặc bản tin cho toàn xã và máy ở trong xã: hộp báo ghi “Bạn đang ở trong vùng cảnh báo”, màn khẩn ghi loại thiên tai. Chỉ khớp qua thôn của điểm: cả hai ghi “Bạn đang ở gần vùng cảnh báo”, dòng dưới là loại thiên tai và tên thôn có bản tin.
 
 Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang chủ và Bản đồ, và màn khẩn khi người dùng đang dùng app. Phần chạy nền (geofence, thông báo trên màn khoá) để giai đoạn 2, cùng thông báo đẩy.
@@ -451,6 +459,7 @@ Bản đầu chỉ làm phần báo khi app đang mở: dải nhắc trên Trang
 | --- | --- |
 | Trong vòng 300 m của điểm Cao hoặc Rất cao, không có bản tin đang hiệu lực | Chỉ hiện dải nhắc trên màn Bản đồ và Trang chủ khi mở app. Không gửi thông báo, để người dân không bị báo mỗi lần đi ngang điểm khảo sát |
 | Trong thôn có bản tin cấp 2 đang hiệu lực, hoặc trong vòng 300 m của điểm có bản tin cấp 2 cùng loại thiên tai ở thôn của điểm (200 m với điểm ngập chưa có mức) | Bản đầu: hộp báo trong app kèm âm báo, mỗi bản tin một lần trên mỗi máy. Giai đoạn 2: thông báo đẩy trên kênh “Cảnh báo cấp 2 và 3”, kèm âm báo |
+| Trong thôn có bản tin cấp 3 đang hiệu lực nhưng không rõ loại | Hộp báo “Cảnh báo thiên tai cấp 3” kèm âm báo, mỗi bản tin một lần trên mỗi máy. Không bật màn khẩn |
 | Trong vòng 300 m của điểm có bản tin cấp 3 cùng loại thiên tai, ở thôn của máy hoặc thôn của điểm (200 m với điểm ngập chưa có mức) | Màn khẩn toàn màn hình, âm báo và rung lặp lại |
 
 Mỗi điểm chỉ báo tối đa một lần trong 6 giờ. Khu vực của vị trí lấy từ lớp ranh giới `xom`, cùng cách làm với nút “Dùng vị trí của tôi”.
@@ -560,14 +569,15 @@ Mọi số liệu thời tiết và cảnh báo luôn kèm giờ cập nhật.
 
 ### Chặn dữ liệu mẫu trong bản thật
 
-Máy chủ thật còn các mục dùng để thử. Bản thật bỏ mọi thôn, bản tin, tin, album, video có tên hoặc tiêu đề **bắt đầu bằng “[MẪU]”** hoặc **chứa “THỬ NGHIỆM”**, không phân biệt hoa thường.
+Máy chủ thật còn các mục dùng để thử. Bản thật bỏ mọi thôn, bản tin, tin, album, video có tên hoặc tiêu đề chứa **“[MẪU]”**, **“[THỬ NGHIỆM]”** hoặc **“THỬ NGHIỆM”** viết hoa toàn bộ. So khớp có phân biệt hoa thường, nên “Trồng thử nghiệm giống lúa mới” vẫn hiện.
 
 - Bỏ ngay khi nhận phản hồi: trước khi lưu bộ nhớ đệm, trước khi xét dải cảnh báo, hộp báo và màn khẩn. Dữ liệu đã lưu từ phiên bản cũ cũng được lọc khi đọc lại.
 - Mở thẳng liên kết tới một tin hay album mẫu thì báo như mục không còn.
 - Máy đang chọn một thôn mẫu thì coi như chưa chọn thôn.
 - Không bỏ tên mẫu trong danh sách khu vực của một bản tin thật: danh sách rỗng có nghĩa là toàn xã.
 - Bản thử nghiệm (`DU_LIEU_GIA=true`) không lọc.
-- Hệ quả: tin thật có chữ “thử nghiệm” trong tiêu đề cũng bị ẩn. Cán bộ cần đặt tiêu đề khác.
+- Mục có trường `la_du_lieu_mau` (true hoặc false) thì theo trường này, không so tên. Máy chủ chưa có trường này, đã đề nghị trong `docs/api-may-chu.md`.
+- Hệ quả: tiêu đề thật viết hoa toàn bộ có chữ “THỬ NGHIỆM” vẫn bị ẩn.
 
 Đây là lưới chặn phụ. Dữ liệu mẫu vẫn phải được xoá khỏi máy chủ trước khi phát hành.
 

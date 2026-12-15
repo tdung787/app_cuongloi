@@ -294,7 +294,7 @@ Ghi chú:
   - Bản tin thiếu trường cốt lõi bị bỏ, nhưng nếu nó có thể đang hiệu lực mà không còn bản nào khác đang hiệu lực thì app báo lỗi, không để màn hình trông như bình yên.
   - Thiếu `khu_vuc`: app ẩn khu vực và vẫn báo (hộp báo, màn khẩn) như bản tin toàn xã. Thà báo thừa còn hơn bỏ sót.
   - Thiếu `hieu_luc_tu`, `hieu_luc_den`: app ẩn giờ hiệu lực, không ghi "Không giới hạn". Giá trị `null` mới là không giới hạn.
-  - Thiếu `loai`: bản tin vẫn hiện, nhưng **không bật được hộp báo và màn khẩn**, vì không biết ghép với loại điểm nào.
+  - Thiếu hoặc sai `loai`: bản tin vẫn hiện nhưng **không bật được màn khẩn**, vì không biết ghép với loại điểm nào. Cấp 3 thì vẫn bật hộp báo một lần ở thôn có bản tin; cấp 2 thì không.
 - **Trang chủ.** Thiếu `tinh_hinh.cap.sat_lo` hoặc `tinh_hinh.cap.ngap` mà trường còn lại là 0 thì app không ghi "Bình thường".
 - **Thời tiết.** Cần giờ và nhiệt độ hiện tại: lấy ở `hien_tai` (`t`, `nhiet_do`); không có thì lấy giờ cuối có `la_du_bao` = false trong `gio`. Không có ở cả hai chỗ thì báo lỗi. Tổng mưa chỉ hiện khi mọi giờ trong khoảng đều có `luong_mua`.
 - **Điểm nguy cơ.** Thiếu `muc_do_nguy_co` thì điểm hiện "Chưa đánh giá" và không tạo vùng nguy hiểm, nên không có dải nhắc và màn khẩn quanh điểm sạt lở, lũ quét đó.
@@ -312,6 +312,8 @@ Phía app ghi lại, sau khi chạy bản thật trên máy ảo ngày 12/12/202
 - **Rà lại 6 điểm bị đánh dấu ngoài ranh giới xã** (`ngoai_ranh_gioi` = true): sạt lở #16, #123, #125, #126; ngập #138; khu sơ tán #181. Đối chiếu ngày 14/12/2026: #16 nằm trong ranh giới thôn Thống Nhất của `xom.geojson` nhưng vẫn bị đánh dấu ngoài xã, và 5 điểm còn lại cũng vậy. Cả 6 điểm nằm ngoài `ranh-gioi.geojson` cũ (110,911 km²) nhưng ở trong ranh giới mới (115,041 km²), cách mép 455–534 m. Có thể cờ này chưa được tính lại sau khi đổi ranh giới. App không dùng cờ này; chờ máy chủ tính lại theo ranh giới mới.
 - **Ngược lại, 5 điểm không bị đánh dấu nhưng nằm ngoài ranh giới mới 16–70 m:** sạt lở #13, #29, #59, #103; ngập #134. Cần rà cùng lúc (có thể do sai số GPS).
 - **Báo trước khi đổi dạng phản hồi.** Ngày 15/12/2026 `/thoi-tiet` bỏ `mua_24h_toi`, thêm `mua_hom_qua`, `mua_hom_nay`, `mua_hom_nay_da_do`, `mua_ngay_mai`. App bản trước vì vậy mất toàn bộ phần thời tiết. App đã tự cộng mưa 24 giờ tới từ `gio`, chưa dùng các trường mới và `nhac_mua` (đối tượng `{mm, label, tone, ngay}`). Khi app đã phát hành thì chỉ nên thêm trường, không bỏ hay đổi kiểu trường cũ.
+- **Thêm trường `la_du_lieu_mau` (true hoặc false) cho mọi loại nội dung:** bản tin, tin, album, video, thôn (`xom.geojson`, điểm của `/thoi-tiet` và `/ban-do/thoi-tiet-diem`), cả trong danh sách và chi tiết. Hiện app bản thật phải đoán theo tên: bỏ mục có tên chứa "[MẪU]" hoặc "THỬ NGHIỆM" viết hoa. App đã đọc sẵn trường này: mục nào có thì app dùng nó thay cho so tên, không cần cập nhật app.
+  - `thon` của `/danh-muc` là danh sách chuỗi nên không gắn trường được. Giữ nguyên kiểu chuỗi và không trả thôn mẫu ở đó.
 - **Xoá dữ liệu thử trước khi phát hành app:**
   - 6 thôn "[MẪU] Xóm Mẫu…" trong `thon` của `/danh-muc` (thấy ngày 15/12/2026). Các thôn này hiện trong màn "Chọn thôn của bạn" và form phản ánh;
   - bản tin cảnh báo "THỬ NGHIỆM – không phải cảnh báo thật";

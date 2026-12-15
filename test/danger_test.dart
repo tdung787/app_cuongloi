@@ -130,16 +130,33 @@ void main() {
       expect(assess(me, [], [warning(cap: 3)]).pointKey, isNull);
     });
 
-    test('bản tin chung (rét, nắng nóng, hạn hán…) và mã lạ không bật hộp báo hay màn khẩn, kể cả cấp 3', () {
-      for (final kind in ['chung', 'ma-la']) {
-        expect(assess(me, [], [warning(kind: kind)]).alert, isNull, reason: kind);
-        expect(assess(me, [cao], [warning(cap: 3, kind: kind)]).alert, DangerAlert.reminder, reason: kind);
-      }
+    test('bản tin chung (rét, nắng nóng, hạn hán…) không bật hộp báo hay màn khẩn, kể cả cấp 3', () {
+      expect(assess(me, [], [warning(kind: 'chung')]).alert, isNull);
+      expect(assess(me, [cao], [warning(cap: 3, kind: 'chung')]).alert, DangerAlert.reminder);
       for (final kind in ['sat_lo', 'ngap']) {
         expect(assess(me, [], [warning(kind: kind)]).alert, DangerAlert.warning, reason: kind);
       }
       // Có cả hai loại: hộp báo theo bản tin gắn với địa điểm.
       expect(assess(me, [], [warning(id: 1, cap: 3, kind: 'chung'), warning(id: 2)]).warning!.id, 2);
+    });
+
+    test('bản tin cấp 3 thiếu hoặc sai loai: hộp báo khi phủ thôn của máy, không bật màn khẩn', () {
+      for (final loai in [null, 'ma-la', 7]) {
+        Warning w({int cap = 3, List<String> areas = const [myArea], String status = 'dang_hieu_luc'}) =>
+            Warning.fromJson({...warningJson(cap: cap, areas: areas, status: status), 'loai': loai});
+        // Ngay cạnh điểm Cao cũng chỉ là hộp báo.
+        expect(assess(me, [cao], [w()]).alert, DangerAlert.warning, reason: '$loai');
+        expect(assess(me, [], [w(areas: [])]).alert, DangerAlert.warning, reason: 'toàn xã');
+        expect(assess(me, [], [w(areas: [])], null).alert, isNull, reason: 'ngoài xã');
+        // Chỉ khớp qua thôn của điểm thì không báo: không biết bản tin có liên quan tới điểm đó không.
+        final other = w(areas: ['Thôn Bản Pìn']);
+        expect(assess(me, [cao], [other], myArea, {cao.key: 'Thôn Bản Pìn'}).alert, DangerAlert.reminder);
+        expect(assess(me, [], [w(cap: 2)]).alert, isNull);
+        expect(assess(me, [], [w(status: 'het_hieu_luc')]).alert, isNull);
+      }
+      // Có bản tin cấp 3 rõ loại cho điểm gần máy thì vẫn là màn khẩn.
+      final unknown = Warning.fromJson({...warningJson(id: 9, cap: 3), 'loai': null});
+      expect(assess(me, [cao], [unknown, warning(cap: 3)]).alert, DangerAlert.emergency);
     });
 
     test('bản tin chưa tới giờ hiệu lực không báo', () {
@@ -748,6 +765,45 @@ void main() {
         expect(env.alarm.starts, [false]);
       },
     );
+
+    testWidgets('bản tin cấp 3 không rõ loại: hộp báo một lần, không màn khẩn; bản tin cấp 2 cùng thôn báo tiếp theo', (
+      tester,
+    ) async {
+      final env = dangerEnv(
+        overrides: {
+          '/api/canh-bao': {
+            'items': [
+              warningJson(id: 31),
+              {...warningJson(id: 33, cap: 3), 'tieu_de': 'Dông lốc'}..remove('loai'),
+            ],
+          },
+        },
+      );
+      phone(tester);
+      await pumpApp(tester, env);
+      expect(find.byType(EmergencyAlertPage), findsNothing);
+      expect(find.byType(WarningAlertDialog), findsOneWidget);
+      expect(find.text('Cảnh báo thiên tai cấp 3'), findsOneWidget);
+      expect(find.text('Dông lốc · Thôn Vũ Loan'), findsOneWidget);
+      // Vị trí đổi khi hộp đang mở: không chồng hộp thứ hai.
+      env.location.moveTo(north(p121, 140));
+      await tester.pumpAndSettle();
+      expect(find.byType(WarningAlertDialog), findsOneWidget);
+      expect(env.alarm.starts, [false]);
+
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bạn đang ở trong vùng cảnh báo'), findsOneWidget);
+      expect(find.text('Nguy cơ sạt lở đất · Thôn Vũ Loan'), findsOneWidget);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WarningAlertDialog), findsNothing);
+
+      await pumpApp(tester, env, key: UniqueKey());
+      expect(find.byType(WarningAlertDialog), findsNothing);
+      expect(env.alarm.starts, [false, false]);
+      expect(env.user.values[UserKey.warnedWarnings], [33, 31]);
+    });
 
     testWidgets('hộp báo cấp 2: "Xem bản tin" mở bản tin', (tester) async {
       phone(tester);

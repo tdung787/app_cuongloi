@@ -77,6 +77,7 @@ class Warning {
   Warning.fromJson(Json j)
     : id = core(intOf(j['id']), 'id'),
       kind = WarningKind.parse(j['loai']),
+      kindKnown = WarningKind.values.any((k) => k.code == j['loai']),
       level = core(parseCap(j['cap']), 'cap'),
       title = textOf(j['tieu_de']) ?? WarningKind.parse(j['loai']).label ?? 'Bản tin cảnh báo',
       shortName = textOf(j['ten_ngan']),
@@ -95,6 +96,9 @@ class Warning {
   final int id;
 
   final WarningKind kind;
+
+  /// False khi máy chủ gửi thiếu hoặc sai `loai`: [kind] là cảnh báo chung, nhưng cấp 3 thì vẫn bật hộp báo (mục 19).
+  final bool kindKnown;
 
   /// Loại thiên tai: "Nguy cơ sạt lở đất"; cảnh báo chung (rét hại…) dùng tiêu đề.
   String get type => kind.label ?? title;

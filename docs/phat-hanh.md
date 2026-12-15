@@ -72,7 +72,15 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --da
 flutter build appbundle --release
 ```
 
-Khi chưa có keystore mà cần cài thử, thêm `-P ky-debug=true` vào lệnh `build apk`. Bản đó ký bằng khoá debug: chỉ cài trên máy của mình, không phát cho người dân. Cờ này không dùng được cho `.aab`.
+Khi chưa có keystore mà cần cài thử, thêm `-P ky-debug=true` vào lệnh `build apk`. Cờ này không dùng được cho `.aab`.
+
+**APK ký debug (tên tệp có `ky-debug`):**
+
+- Chỉ để nhóm làm app cài thử. Không phát cho người dân, kể cả qua Zalo: máy đã cài sẽ không nhận được bản cập nhật từ CH Play.
+- Phải gỡ ra trước khi cài bản CH Play. Hai bản ký bằng khoá khác nhau nên không cài đè được, và APK thử có versionCode 1001 (armeabi-v7a) hoặc 2001 (arm64-v8a), cao hơn số 1 của bản CH Play. Gỡ app là mất danh sách phản ánh và bản nháp trên máy đó.
+- Bản thử nghiệm (dữ liệu giả) có tên gói riêng, đuôi `.demo`, nên cài song song được. Thử xong cũng nên gỡ.
+
+**Build `.aab` riêng,** không chạy cùng lúc với `flutter test` hay lệnh build khác. Ngày 15/12/2026 một lần build `.aab` chạy cùng bộ test bị lỗi, chạy lại một mình thì được (chưa rõ nguyên nhân).
 
 **ABI.** Gói `.aab` phải có đủ ba loại, CH Play tự chọn loại hợp với từng máy:
 
@@ -120,7 +128,7 @@ Google hay đổi yêu cầu, nên đọc lại trong Play Console lúc làm.
 - [ ] Tải `.aab` lên Internal testing trước. Lấy SHA-1 của khoá ký app, thêm vào khoá Maps (mục 2), cài từ CH Play và kiểm bản đồ. Sau đó mới lên Production.
 - [ ] Phát hành theo từng phần, ví dụ 20% rồi 100%.
 
-**Mã phiên bản:** `.aab` có versionCode 1, còn APK tách theo ABI có versionCode 1001 (armeabi-v7a) hoặc 2001 (arm64-v8a). Máy đã cài APK thử phải gỡ ra mới cài được bản CH Play. Mỗi lần tải lên sau phải tăng số sau dấu `+` trong `pubspec.yaml` (`1.0.1+2`…) và sửa `appVersion` trong `lib/features/about/about_page.dart` cho khớp.
+**Mã phiên bản:** `.aab` có versionCode 1, còn APK tách theo ABI có versionCode 1001 (armeabi-v7a) hoặc 2001 (arm64-v8a). Máy đã cài APK thử phải gỡ ra mới cài được bản CH Play (mục 4). Mỗi lần tải lên sau phải tăng số sau dấu `+` trong `pubspec.yaml` (`1.0.1+2`…) và sửa `appVersion` trong `lib/features/about/about_page.dart` cho khớp.
 
 ## 7. Bản thật không chứa dữ liệu giả
 
