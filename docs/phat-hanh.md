@@ -63,8 +63,10 @@ Tình trạng đọc từ bản thật ngày 15/12/2026.
 
 ```sh
 flutter analyze && flutter test
-# APK arm64 để cài thử: bản thật, rồi bản thử nghiệm (dữ liệu giả)
+# APK để cài thử: bản thật arm64, bản thật 32 bit, bản thử nghiệm arm64 (dữ liệu giả)
 flutter build apk --release --split-per-abi --target-platform android-arm64
+# APK cho máy 32 bit (nhiều máy 2 GB RAM): app-armeabi-v7a-release.apk
+flutter build apk --release --split-per-abi --target-platform android-arm
 flutter build apk --release --split-per-abi --target-platform android-arm64 --dart-define=DU_LIEU_GIA=true
 # Gói cho CH Play: build/app/outputs/bundle/release/app-release.aab. Phải có key.properties.
 flutter build appbundle --release
@@ -72,6 +74,17 @@ flutter build appbundle --release
 
 Khi chưa có keystore mà cần cài thử, thêm `-P ky-debug=true` vào lệnh `build apk`. Bản đó ký bằng khoá debug: chỉ cài trên máy của mình, không phát cho người dân. Cờ này không dùng được cho `.aab`.
 
+**ABI.** Gói `.aab` phải có đủ ba loại, CH Play tự chọn loại hợp với từng máy:
+
+| ABI | Máy dùng |
+| --- | --- |
+| `arm64-v8a` | Hầu hết điện thoại hiện nay |
+| `armeabi-v7a` | Điện thoại cũ hoặc giá rẻ chạy Android 32 bit, kể cả khi chip là 64 bit |
+| `x86_64` | Máy ảo, một số Chromebook |
+
+Đây là mặc định của Flutter, nên `android/app/build.gradle.kts` không khai `abiFilters` và lệnh `build appbundle` không kèm `--target-platform`. Thêm một trong hai là mất ABI.
+
+- [ ] Đủ ABI: `dart run tool/kiem_tra_ban_that.dart <tệp .aab>` in ra cả ba, thiếu thì báo "KHÔNG ĐẠT".
 - [ ] Chữ ký đúng khoá tải lên: `keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab`, so SHA-1 với mục 2.
 - [ ] Không có dữ liệu giả: `dart run tool/kiem_tra_ban_that.dart <tệp .apk hoặc .aab>` phải báo "Đạt" (mục 7).
 - [ ] Không build `.aab` kèm `DU_LIEU_GIA=true`.
@@ -83,7 +96,7 @@ Dùng bản thật đã ký bằng khoá tải lên. Thử trên ít nhất mộ
 - [ ] Gỡ bản cũ trước khi cài. Bản ký khoá khác không cài đè được.
 - [ ] Biểu tượng logo xã rõ ở màn hình chính; màn khởi động hiện logo trên nền chàm.
 - [ ] Lần mở đầu: chọn thôn bằng vị trí và bằng danh sách; từ chối quyền vị trí rồi vẫn dùng được.
-- [ ] Trang chủ, Thời tiết, Tin: có dữ liệu thật, không có mục [MẪU] hay THỬ NGHIỆM.
+- [ ] Trang chủ, Thời tiết, Tin: có dữ liệu thật, không có mục [MẪU] hay THỬ NGHIỆM. App tự ẩn các mục này (`docs/dac-ta.md`, mục Chặn dữ liệu mẫu), nên vẫn phải kiểm và xoá trên máy chủ.
 - [ ] Bản đồ: có nền Google Maps, logo Google không bị che; kéo, phóng, chạm điểm, đổi lớp, tìm thôn.
 - [ ] Vị trí ngoài trời và trong nhà: lấy được trong khoảng 30 giây, hoặc báo lỗi rõ ràng.
 - [ ] Đứng cách một điểm sạt lở mức Cao dưới 300 m: có dải nhắc.
@@ -107,7 +120,7 @@ Google hay đổi yêu cầu, nên đọc lại trong Play Console lúc làm.
 - [ ] Tải `.aab` lên Internal testing trước. Lấy SHA-1 của khoá ký app, thêm vào khoá Maps (mục 2), cài từ CH Play và kiểm bản đồ. Sau đó mới lên Production.
 - [ ] Phát hành theo từng phần, ví dụ 20% rồi 100%.
 
-**Mã phiên bản:** `.aab` có versionCode 1, còn APK arm64 tách theo ABI có versionCode 2001. Máy đã cài APK thử phải gỡ ra mới cài được bản CH Play. Mỗi lần tải lên sau phải tăng số sau dấu `+` trong `pubspec.yaml` (`1.0.1+2`…) và sửa `appVersion` trong `lib/features/about/about_page.dart` cho khớp.
+**Mã phiên bản:** `.aab` có versionCode 1, còn APK tách theo ABI có versionCode 1001 (armeabi-v7a) hoặc 2001 (arm64-v8a). Máy đã cài APK thử phải gỡ ra mới cài được bản CH Play. Mỗi lần tải lên sau phải tăng số sau dấu `+` trong `pubspec.yaml` (`1.0.1+2`…) và sửa `appVersion` trong `lib/features/about/about_page.dart` cho khớp.
 
 ## 7. Bản thật không chứa dữ liệu giả
 
@@ -125,3 +138,21 @@ Dữ liệu giả ở `assets/fixtures/` không khai báo trong `pubspec.yaml`, 
 | `video.json` | Không có | Có |
 
 Kết quả của hai bản APK arm64 1.0.0+1, ngày 14/12/2026. Chạy lại công cụ cho mỗi bản phát hành.
+
+## 8. Khi làm bản iOS: loại dữ liệu app khỏi sao lưu iCloud
+
+Chưa làm. Trên Android, app đã tắt sao lưu Google. Trên iOS, mọi dữ liệu của app nằm trong `Library/Application Support` (`getApplicationSupportDirectory()` trong `lib/main.dart`), mặc định được sao lưu lên iCloud: thôn đã chọn, danh sách mã phản ánh, bản nháp có họ tên, số điện thoại, ảnh.
+
+- [ ] Trong `ios/Runner/AppDelegate.swift`, trước khi Flutter chạy: tạo thư mục `Application Support` nếu chưa có, rồi đặt `isExcludedFromBackup = true` cho thư mục. Đặt lại ở mỗi lần mở app. Cờ trên thư mục áp dụng cho mọi tệp bên trong, gồm cả bản sao lưu qua máy tính.
+
+```swift
+var dir = try FileManager.default.url(
+  for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+var values = URLResourceValues()
+values.isExcludedFromBackup = true
+try dir.setResourceValues(values)
+```
+
+- [ ] Không lưu dữ liệu cá nhân bằng `shared_preferences` (`UserDefaults`): tệp đó không loại khỏi sao lưu được. Hiện app không dùng.
+- [ ] Kiểm trên máy thật: đọc lại `isExcludedFromBackup` phải là `true`; sao lưu, gỡ app, khôi phục, rồi mở app phải thấy như lần mở đầu.
+- [ ] Sửa `docs/chinh-sach-rieng-tu.md`, câu "Trên iPhone, các dữ liệu này có thể nằm trong bản sao lưu iCloud", rồi chạy lại `tool/xuat_chinh_sach.sh`.

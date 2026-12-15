@@ -62,8 +62,8 @@ class _MediaPageState extends ConsumerState<MediaPage> {
     try {
       final loader = ref.read(cachedLoaderProvider);
       final Paged<Object> page = tab == 0
-          ? await fetchMediaPage(loader, '/api/thu-vien-anh', last.page + 1, Album.fromJson)
-          : await fetchMediaPage(loader, '/api/video', last.page + 1, Video.fromJson);
+          ? await fetchMediaPage(loader, '/api/thu-vien-anh', last.page! + 1, Album.fromJson)
+          : await fetchMediaPage(loader, '/api/video', last.page! + 1, Video.fromJson);
       if (!mounted) return;
       final had = _more[tab]?.first == first ? _more[tab]!.items : const <Object>[];
       _more[tab] = (first: first, items: [...had, ...page.items], last: page);
@@ -203,7 +203,7 @@ class _AlbumTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onPressed: () => context.go('/them/anh-video/${album.slug}'),
-    semanticLabel: '${album.title}, ${album.count} ảnh',
+    semanticLabel: [album.title, if (album.count != null) '${album.count} ảnh'].join(', '),
     radius: AppRadius.card,
     builder: (context, pressed) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,8 +226,10 @@ class _AlbumTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppText.body.copyWith(fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: AppSpace.xs),
-        Text('${album.count} ảnh', style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+        if (album.count != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text('${album.count} ảnh', style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+        ],
       ],
     ),
   );
@@ -247,7 +249,7 @@ class _VideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
     onPressed: () => _open(context),
-    semanticLabel: 'Xem video ${video.title}, ${ddmmyyyy(video.date)}',
+    semanticLabel: ['Xem video ${video.title}', if (video.date case final d?) ddmmyyyy(d)].join(', '),
     radius: AppRadius.card,
     builder: (context, pressed) => Container(
       clipBehavior: Clip.antiAlias,
@@ -283,7 +285,10 @@ class _VideoCard extends StatelessWidget {
               children: [
                 Text(video.title, style: AppText.h3),
                 const SizedBox(height: AppSpace.xs),
-                Text('${ddmmyyyy(video.date)} · YouTube', style: AppText.caption.copyWith(color: AppColors.ink2)),
+                Text(
+                  [if (video.date case final d?) ddmmyyyy(d), 'YouTube'].join(' · '),
+                  style: AppText.caption.copyWith(color: AppColors.ink2),
+                ),
               ],
             ),
           ),

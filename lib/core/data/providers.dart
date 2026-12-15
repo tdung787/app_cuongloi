@@ -42,6 +42,7 @@ final cachedLoaderProvider = Provider(
     api: ref.watch(jsonApiProvider),
     cache: ref.watch(jsonCacheProvider),
     log: ref.watch(errorLogProvider),
+    dropSamples: !ref.watch(demoBuildProvider),
   ),
 );
 

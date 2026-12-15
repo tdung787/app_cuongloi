@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import '../../../core/data/cache_policy.dart';
 import '../../../core/data/user_store.dart';
 import '../../../core/data/providers.dart';
+import '../../../core/data/sample_filter.dart' show isSampleName;
 import '../../../core/utils/json.dart';
 import '../../../core/utils/text.dart';
 import '../../map/data/map_repository.dart';
@@ -22,13 +23,18 @@ final catalogProvider = cachedProvider<Catalog>(
 /// Bản cũ lưu id (số): máy chủ không còn id thôn, coi như chưa chọn.
 final myHamletProvider = FutureProvider<String?>((ref) async {
   final v = await ref.watch(userStoreProvider).read(UserKey.hamlet);
-  return v is String ? v : null;
+  // Bản thật: thôn mẫu đã chọn từ trước khi có lưới chặn cũng coi như chưa chọn.
+  final drop = ref.watch(cachedLoaderProvider).dropSamples;
+  return v is String && !(drop && isSampleName(v)) ? v : null;
 });
 
 /// Các điểm đo thời tiết kèm toạ độ (`/ban-do/thoi-tiet-diem`): mỗi điểm đo là một thôn.
 final areaPointsProvider = FutureProvider<List<AreaPoint>>((ref) async {
   final points = (await ref.watch(pointsNowProvider.future)).data;
-  return [for (final p in points) (name: p.name, lat: p.lat, lon: p.lon)];
+  return [
+    for (final p in points)
+      if ((p.lat, p.lon) case (final lat?, final lon?)) (name: p.name, lat: lat, lon: lon),
+  ];
 });
 
 /// Đọc một lần provider có thể chưa ai nghe: Riverpod 3 tạm dừng provider không có người nghe, nên nghe tạm tới khi xong.

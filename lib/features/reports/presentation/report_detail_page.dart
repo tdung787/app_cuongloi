@@ -77,6 +77,8 @@ class _Detail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = local?.text;
+    final type = report.type ?? local?.type;
+    final sentAt = report.sentAt ?? local?.sentAt;
     final place = report.place ?? local?.place;
     final thumbs = local?.thumbs ?? const <String>[];
     return Column(
@@ -112,10 +114,8 @@ class _Detail extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ReportStatusTag(report.status),
-            Text(
-              '${report.type.name} · gửi ${hhmmDdmm(report.sentAt)}',
-              style: AppText.bodySm.copyWith(color: AppColors.ink2),
-            ),
+            if ([?type?.name, if (sentAt != null) 'gửi ${hhmmDdmm(sentAt)}'] case final line when line.isNotEmpty)
+              Text(line.join(' · '), style: AppText.bodySm.copyWith(color: AppColors.ink2)),
           ],
         ),
         const SizedBox(height: AppSpace.card),

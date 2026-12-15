@@ -121,7 +121,7 @@ class _EmergencyAlertPageState extends ConsumerState<EmergencyAlertPage> {
                       if (widget.danger.nearbyOnly) ...[
                         Text(nearbyAlertTitle, style: AppText.h2.copyWith(color: fg)),
                         const SizedBox(height: AppSpace.gap),
-                        Text('${w.type} · ${w.areaText}', style: AppText.h3.copyWith(color: fg)),
+                        Text([w.type, ?w.areaText].join(' · '), style: AppText.h3.copyWith(color: fg)),
                       ] else
                         Text(w.type, style: AppText.h1.copyWith(color: fg)),
                       const SizedBox(height: AppSpace.gap),
@@ -129,11 +129,13 @@ class _EmergencyAlertPageState extends ConsumerState<EmergencyAlertPage> {
                         'Bạn đang cách ${pointPhrase(near.point)} khoảng ${fmtDistance(near.meters)}',
                         style: AppText.bodyLg.copyWith(color: fg, fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: AppSpace.xs),
-                      Text(
-                        'Hiệu lực: ${validityText(w).replaceRange(0, 1, validityText(w)[0].toLowerCase())}',
-                        style: AppText.body.copyWith(color: fg),
-                      ),
+                      if (validityText(w) case final t?) ...[
+                        const SizedBox(height: AppSpace.xs),
+                        Text(
+                          'Hiệu lực: ${t.replaceRange(0, 1, t[0].toLowerCase())}',
+                          style: AppText.body.copyWith(color: fg),
+                        ),
+                      ],
                       if (steps.isNotEmpty) ...[
                         const SizedBox(height: AppSpace.section),
                         Text('Việc cần làm ngay', style: AppText.h3.copyWith(color: fg)),

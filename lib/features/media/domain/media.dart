@@ -1,24 +1,25 @@
 import '../../../core/utils/json.dart';
 
+/// Cốt lõi: `slug`, `tieu_de`.
 class Album {
   Album.fromJson(Json j)
-    : slug = j['slug']! as String,
-      title = j['tieu_de']! as String,
-      description = j['mo_ta'] as String?,
-      date = parseDate(j['ngay']),
-      cover = (j['anh_bia_nho'] ?? j['anh_bia']) as String?,
-      count = j['so_anh']! as int;
+    : slug = core(textOf(j['slug']), 'slug'),
+      title = core(textOf(j['tieu_de']), 'tieu_de'),
+      description = textOf(j['mo_ta']),
+      date = dateOf(j['ngay']),
+      cover = textOf(j['anh_bia_nho']) ?? textOf(j['anh_bia']),
+      count = intOf(j['so_anh']);
 
   final String slug;
   final String title;
   final String? description;
 
   /// Ngày của album (`YYYY-MM-DD`, không có giờ).
-  final DateTime date;
+  final DateTime? date;
 
   /// Ảnh bìa cỡ nhỏ (`anh_bia_nho`, không có thì ảnh gốc `anh_bia`).
   final String? cover;
-  final int count;
+  final int? count;
 }
 
 /// Ảnh có bản gốc ([full]) và bản thu nhỏ ([thumb]). [width], [height]: cỡ ảnh gốc, để giữ chỗ khung ảnh.
@@ -26,15 +27,15 @@ class Photo {
   const Photo(this.full, this.thumb, {this.width, this.height});
 
   /// Ảnh của điểm trên bản đồ: `{u, t}`.
-  Photo.fromJson(Json j) : this(j['u']! as String, j['t']! as String);
+  Photo.fromJson(Json j) : this(core(textOf(j['u']), 'u'), textOf(j['t']) ?? j['u']! as String);
 
-  /// Ảnh trong album: `{url, anh_nho, rong, cao}`.
+  /// Ảnh trong album: `{url, anh_nho, rong, cao}`. Cốt lõi: `url`.
   Photo.fromAlbumJson(Json j)
     : this(
-        j['url']! as String,
-        (j['anh_nho'] ?? j['url'])! as String,
-        width: (j['rong'] as num?)?.toDouble(),
-        height: (j['cao'] as num?)?.toDouble(),
+        core(textOf(j['url']), 'url'),
+        textOf(j['anh_nho']) ?? j['url']! as String,
+        width: numOf(j['rong']),
+        height: numOf(j['cao']),
       );
 
   final String full;
@@ -46,27 +47,28 @@ class Photo {
   double? get aspectRatio => width != null && height != null && width! > 0 && height! > 0 ? width! / height! : null;
 }
 
-/// `GET /api/thu-vien-anh/{slug}`.
+/// `GET /api/thu-vien-anh/{slug}`. Cốt lõi: như [Album], thêm `anh`.
 class AlbumDetail {
-  AlbumDetail.fromJson(Json j) : album = Album.fromJson(j), photos = parseList(j['anh'], Photo.fromAlbumJson);
+  AlbumDetail.fromJson(Json j) : album = Album.fromJson(j), photos = parseList(j['anh'], Photo.fromAlbumJson, 'anh');
 
   final Album album;
   final List<Photo> photos;
 }
 
+/// Cốt lõi: `tieu_de`, `youtube_id`.
 class Video {
   Video.fromJson(Json j)
-    : title = j['tieu_de']! as String,
-      description = j['mo_ta'] as String?,
-      date = parseDate(j['ngay']),
-      youtubeId = j['youtube_id']! as String,
-      image = j['anh'] as String?;
+    : title = core(textOf(j['tieu_de']), 'tieu_de'),
+      description = textOf(j['mo_ta']),
+      date = dateOf(j['ngay']),
+      youtubeId = core(textOf(j['youtube_id']), 'youtube_id'),
+      image = textOf(j['anh']);
 
   final String title;
   final String? description;
 
   /// Ngày của video (`YYYY-MM-DD`).
-  final DateTime date;
+  final DateTime? date;
   final String youtubeId;
 
   /// Ảnh xem trước của YouTube (`anh`).
@@ -78,13 +80,15 @@ class Video {
 /// Một trang danh sách có phân trang (`items`, `trang`, `so_trang`).
 class Paged<T> {
   Paged.fromJson(Json j, T Function(Json json) item)
-    : items = parseItems(j, item),
-      page = (j['trang'] as int?) ?? 1,
-      pageCount = (j['so_trang'] as int?) ?? 1;
+    : items = parseList(j['items'], item),
+      page = intOf(j['trang']),
+      pageCount = intOf(j['so_trang']);
 
   final List<T> items;
-  final int page;
-  final int pageCount;
 
-  bool get hasMore => page < pageCount;
+  /// Thiếu số trang thì không tải thêm.
+  final int? page;
+  final int? pageCount;
+
+  bool get hasMore => page != null && pageCount != null && page! < pageCount!;
 }

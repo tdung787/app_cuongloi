@@ -113,7 +113,7 @@ class TestEnv {
       jsonCacheProvider.overrideWithValue(cache),
       mapsKeyProvider.overrideWith((ref) async => mapsKey),
       if (mapsKey) mapCanvasProvider.overrideWithValue((args) => PaintedMapCanvas(args: args)),
-      cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, now: () => now)),
+      cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: cache, dropSamples: !demo, now: () => now)),
     ],
     retry: (_, _) => null,
     child: const App(),

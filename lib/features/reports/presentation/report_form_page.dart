@@ -379,7 +379,8 @@ class _ReportFormPageState extends ConsumerState<ReportFormPage> {
   Widget build(BuildContext context) {
     final f = _f;
     final catalog = ref.watch(catalogProvider).value?.data;
-    final types = catalog?.reportTypes ?? fallbackReportTypes;
+    final sentTypes = catalog?.reportTypes ?? const <CodeName>[];
+    final types = sentTypes.isEmpty ? fallbackReportTypes : sentTypes;
     final hamlets = catalog?.hamlets ?? const <Hamlet>[];
 
     return ListView(

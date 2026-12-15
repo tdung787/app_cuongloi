@@ -191,8 +191,9 @@ abstract final class AppSize {
   static const quickLink = 220.0; // thẻ liên kết nhanh
   static const weatherIcon = 32.0; // icon cạnh nhiệt độ lớn
   static const dayLabel = 84.0; // cột tên ngày "T4 09/12"
-  static const rainCell = 56.0; // cột lượng mưa
+  static const rainCell = 60.0; // cột lượng mưa
   static const tempBar = 6.0; // độ dày thanh nhiệt độ
+  static const tempBarMin = 24.0; // còn ít chỗ hơn thì hàng ngày tách hai dòng
   static const resultIcon = 96.0; // ô icon trên màn gửi xong, đã lưu, xin quyền
   static const resultIconGlyph = 32.0; // icon trong ô đó
   static const logo = 96.0; // logo xã trên màn Giới thiệu

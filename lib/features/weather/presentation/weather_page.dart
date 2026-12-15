@@ -133,73 +133,92 @@ class _WeatherBodyState extends State<_WeatherBody> {
     final now = w.current;
     final updated = w.updatedAt;
     final past = w.past24h;
+    final hours = w.nextHours(const [24, 48, 72][_span]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _NowCard(report: w, pointName: choiceName(w, widget.point)),
-        const SizedBox(height: AppSpace.cardGap),
-        _Pair(
-          MetricTile(
-            icon: LucideIcons.cloudRain,
-            label: 'Mưa 24 giờ tới',
-            value: fmtMm(w.rainNext24h),
-            sub: 'Đến ${hhmm(w.next24hEnd)} ngày ${ddmm(w.next24hEnd)}',
-          ),
-          MetricTile(
-            icon: LucideIcons.cloudRain,
-            label: 'Mưa 24 giờ qua',
-            value: fmtMm(w.rainPast24h),
-            sub: 'Từ ${hhmm(past.first.time)} ngày ${ddmm(past.first.time)}',
-          ),
+        ..._pair(
+          w.rainNext24h == null
+              ? null
+              : MetricTile(
+                  icon: LucideIcons.cloudRain,
+                  label: 'Mưa 24 giờ tới',
+                  value: fmtMm(w.rainNext24h!),
+                  sub: 'Đến ${hhmm(w.next24hEnd)} ngày ${ddmm(w.next24hEnd)}',
+                ),
+          w.rainPast24h == null
+              ? null
+              : MetricTile(
+                  icon: LucideIcons.cloudRain,
+                  label: 'Mưa 24 giờ qua',
+                  value: fmtMm(w.rainPast24h!),
+                  sub: 'Từ ${hhmm(past.first.time)} ngày ${ddmm(past.first.time)}',
+                ),
         ),
-        const SizedBox(height: AppSpace.cardGap),
-        _Pair(
-          MetricTile(
-            icon: LucideIcons.droplets,
-            label: 'Độ ẩm',
-            value: '${now.humidity}%',
-            sub: 'Cập nhật ${hhmm(updated)}',
-          ),
-          MetricTile(
-            icon: LucideIcons.wind,
-            label: 'Gió',
-            value: '${fmtNum(now.wind, digits: 0)} km/h',
-            valueIcon: WindArrow(now.windFrom),
-            sub: windText(now.windFrom),
-          ),
+        ..._pair(
+          now.humidity == null
+              ? null
+              : MetricTile(
+                  icon: LucideIcons.droplets,
+                  label: 'Độ ẩm',
+                  value: '${now.humidity}%',
+                  sub: updated == null ? null : 'Cập nhật ${hhmm(updated)}',
+                ),
+          now.wind == null
+              ? null
+              : MetricTile(
+                  icon: LucideIcons.wind,
+                  label: 'Gió',
+                  value: '${fmtNum(now.wind!, digits: 0)} km/h',
+                  valueIcon: now.windFrom == null ? null : WindArrow(now.windFrom!),
+                  sub: now.windFrom == null ? null : windText(now.windFrom!),
+                ),
         ),
-        const SizedBox(height: AppSpace.cardGap),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SectionTitle('Mưa và nhiệt độ', updatedAt: updated),
-              const SizedBox(height: AppSpace.cardGap),
-              AppSegmented(
-                options: const ['24 giờ', '48 giờ', '3 ngày'],
-                selected: _span,
-                onChanged: (i) => setState(() => _span = i),
-              ),
-              const SizedBox(height: AppSpace.cardGap),
-              RainTempChart(hours: w.nextHours(const [24, 48, 72][_span]), source: w.source),
-            ],
+        if (hours.any((h) => h.rain != null || h.temp != null)) ...[
+          const SizedBox(height: AppSpace.cardGap),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle('Mưa và nhiệt độ', updatedAt: updated),
+                const SizedBox(height: AppSpace.cardGap),
+                AppSegmented(
+                  options: const ['24 giờ', '48 giờ', '3 ngày'],
+                  selected: _span,
+                  onChanged: (i) => setState(() => _span = i),
+                ),
+                const SizedBox(height: AppSpace.cardGap),
+                RainTempChart(hours: hours, source: w.source),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpace.cardGap),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SectionTitle('Các ngày tới', updatedAt: updated),
-              const SizedBox(height: AppSpace.xs),
-              DailyList(days: w.days, today: now.time),
-            ],
+        ],
+        if (w.days.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.cardGap),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle('Các ngày tới', updatedAt: updated),
+                const SizedBox(height: AppSpace.xs),
+                DailyList(days: w.days, today: now.time),
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
 }
+
+/// Hai ô kèm khoảng trống phía trên; thiếu số liệu thì chỉ còn ô kia, thiếu cả hai thì bỏ hẳn hàng.
+List<Widget> _pair(Widget? a, Widget? b) => [
+  if (a != null || b != null) ...[
+    const SizedBox(height: AppSpace.cardGap),
+    if (a != null && b != null) _Pair(a, b) else (a ?? b)!,
+  ],
+];
 
 /// Hai ô cạnh nhau, cao bằng nhau; chữ to thì xếp chồng.
 class _Pair extends StatelessWidget {
@@ -267,7 +286,7 @@ class _NowCard extends StatelessWidget {
                         header: true,
                         child: Text('Bây giờ · $pointName', style: onPhoto.copyWith(fontWeight: FontWeight.w600)),
                       ),
-                      UpdatedAt(w.updatedAt, color: AppColors.base100),
+                      if (w.updatedAt case final t?) UpdatedAt(t, color: AppColors.base100),
                     ],
                   ),
                 ),
@@ -277,19 +296,24 @@ class _NowCard extends StatelessWidget {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.cardGap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CellStrip(
-                  count: hours.length,
-                  cell: (context, i, width) => HourCell(hour: hours[i], now: i == 0, width: width),
-                ),
-                for (final n in notes) ...[const SizedBox(height: AppSpace.cardGap), ReminderBox(n)],
-              ],
+          if (hours.isNotEmpty || notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.cardGap),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hours.isNotEmpty)
+                    CellStrip(
+                      count: hours.length,
+                      cell: (context, i, width) => HourCell(hour: hours[i], now: i == 0, width: width),
+                    ),
+                  for (final (i, n) in notes.indexed) ...[
+                    if (i > 0 || hours.isNotEmpty) const SizedBox(height: AppSpace.cardGap),
+                    ReminderBox(n),
+                  ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -305,20 +329,22 @@ class BigTemp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = report.current;
+    final text = nowText(report);
     return Semantics(
-      label: 'Nhiệt độ ${fmtTemp(c.temp)}, ${nowText(report)}',
+      label: ['Nhiệt độ ${fmtTemp(report.currentTemp)}', if (text.isNotEmpty) text].join(', '),
       child: ExcludeSemantics(
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.end,
           spacing: AppSpace.cardGap,
           children: [
-            Text(fmtTemp(c.temp), style: AppText.temp.copyWith(color: AppColors.base100)),
+            Text(fmtTemp(report.currentTemp), style: AppText.temp.copyWith(color: AppColors.base100)),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(wmoIcon(c.code, c.time), size: AppSize.weatherIcon, color: AppColors.base100),
-                Text(nowText(report), style: AppText.h3.copyWith(color: AppColors.base100)),
+                if (c.code case final code?)
+                  Icon(wmoIcon(code, c.time), size: AppSize.weatherIcon, color: AppColors.base100),
+                if (text.isNotEmpty) Text(text, style: AppText.h3.copyWith(color: AppColors.base100)),
               ],
             ),
           ],

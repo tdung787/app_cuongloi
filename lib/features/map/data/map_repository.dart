@@ -19,11 +19,40 @@ String _layerPath(String key) => '/api/ban-do/lop/$key.geojson';
 
 MapIndex _index(Object? j) => MapIndex.fromJson(j! as Json);
 
+/// Lớp GeoJSON, cốt lõi: `features`. Bỏ riêng đối tượng có hình học sai dạng, để mọi chỗ dùng lớp (bản đồ, tìm thôn,
+/// vùng nguy hiểm) đọc toạ độ mà không hỏng cả lớp vì một đối tượng.
 Json _geojson(Object? j) {
   final map = j! as Json;
-  if (map['features'] is! List) throw const FormatException('thiếu features');
-  return map;
+  return {...map, 'features': parseList(map['features'], _feature, 'features')};
 }
+
+Json _feature(Json f) {
+  final g = f['geometry'];
+  if (!f.containsKey('geometry')) throw const FormatException('thiếu geometry');
+  // Xóm chưa vẽ ranh giới: geometry null.
+  if (g != null && !(g is Json && _validCoordinates(g['coordinates'], _depth[g['type']]))) {
+    throw const FormatException('hình học sai dạng');
+  }
+  return f['properties'] is Json ? f : {...f, 'properties': const <String, Object?>{}};
+}
+
+/// Số lớp danh sách bọc quanh một toạ độ.
+const _depth = {'Point': 0, 'MultiPoint': 1, 'LineString': 1, 'MultiLineString': 2, 'Polygon': 2, 'MultiPolygon': 3};
+
+bool _validCoordinates(Object? c, int? depth) => switch (depth) {
+  null => false,
+  0 => c is List && c.length >= 2 && numOf(c[0]) != null && numOf(c[1]) != null,
+  _ => c is List && c.isNotEmpty && c.every((e) => _validCoordinates(e, depth - 1)),
+};
+
+/// Tải lớp [layer]: giữ theo `version`; máy chủ không gửi `version` thì giữ theo thời hạn.
+Stream<Cached<Json>> _loadLayer(CachedLoader loader, MapLayer layer, {bool force = false}) => loader.load(
+  _layerPath(layer.key),
+  version: layer.version,
+  ttl: layer.version == null ? CachePolicy.mapIndex : null,
+  force: force,
+  parse: _geojson,
+);
 
 final mapIndexProvider = cachedProvider<MapIndex>(
   (ref, force) =>
@@ -32,9 +61,9 @@ final mapIndexProvider = cachedProvider<MapIndex>(
 
 /// GeoJSON thô của một lớp, giữ theo `version` trong danh sách lớp.
 final layerGeojsonProvider = cachedFamily<Json, String>((ref, key, force) async* {
-  final version = (await ref.watch(mapIndexProvider.future)).data.versionOf(key);
-  if (version == null) throw const ApiException(ApiErrorKind.notFound);
-  yield* ref.read(cachedLoaderProvider).load(_layerPath(key), version: version, force: force, parse: _geojson);
+  final layer = (await ref.watch(mapIndexProvider.future)).data.layer(key);
+  if (layer == null) throw const ApiException(ApiErrorKind.notFound);
+  yield* _loadLayer(ref.read(cachedLoaderProvider), layer, force: force);
 });
 
 /// Lớp app vẽ theo token của đặc tả (ranh giới, thôn, các loại điểm); lớp geojson khác vẽ theo `style` máy chủ.
@@ -116,10 +145,10 @@ Future<void> syncOfflineLayers(CachedLoader loader) async {
     return;
   }
   for (final key in offlineLayers) {
-    final version = index.versionOf(key);
-    if (version == null) continue;
+    final layer = index.layer(key);
+    if (layer == null) continue;
     try {
-      await loader.load(_layerPath(key), version: version, parse: _geojson).drain<void>();
+      await _loadLayer(loader, layer).drain<void>();
     } on ApiException {
       // thử lại lần mở app sau
     }

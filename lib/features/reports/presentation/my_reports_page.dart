@@ -335,7 +335,7 @@ class _SentCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final lookup = ref.watch(reportLookupProvider(r.code));
     final l = lookup.value?.data;
-    final type = l?.type.name ?? r.type?.name;
+    final type = l?.type?.name ?? r.type?.name;
     final sentAt = l?.sentAt ?? r.sentAt;
     final line = [?type, if (sentAt != null) ddmm(sentAt)].join(' · ');
     return Pressable(

@@ -69,7 +69,10 @@ class AlbumPage extends ConsumerWidget {
                     Semantics(header: true, child: Text(album.title, style: AppText.h2)),
                     const SizedBox(height: AppSpace.xs),
                     Text(
-                      '${album.count} ảnh · đăng ${ddmmyyyy(album.date)}',
+                      [
+                        '${album.count ?? photos.length} ảnh',
+                        if (album.date case final d?) 'đăng ${ddmmyyyy(d)}',
+                      ].join(' · '),
                       style: AppText.bodySm.copyWith(color: AppColors.ink2),
                     ),
                   ],

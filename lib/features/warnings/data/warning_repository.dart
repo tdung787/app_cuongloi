@@ -8,7 +8,7 @@ import '../domain/warning.dart';
 /// `GET /api/canh-bao`: bản tin đang hiệu lực (cấp cao trước), rồi lịch sử 30 ngày (mới trước), tối đa 30 bản.
 /// App giữ nguyên thứ tự của máy chủ.
 class WarningFeed {
-  WarningFeed.fromJson(Json j) : items = parseItems(j, Warning.fromJson), serverNow = parseTimeOrNull(j['bay_gio']);
+  WarningFeed.fromJson(Json j) : items = parseWarnings(j['items'], 'items'), serverNow = timeOf(j['bay_gio']);
 
   final List<Warning> items;
 

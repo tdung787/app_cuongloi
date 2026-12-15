@@ -18,7 +18,7 @@ Json? featureAt(Json geojson, LatLon p) {
 }
 
 /// Tên xóm chứa [p] theo lớp `xom.geojson` (thuộc tính `ten`). Không dùng `id`.
-String? hamletNameAt(Json xom, LatLon p) => (featureAt(xom, p)?['properties'] as Json?)?['ten'] as String?;
+String? hamletNameAt(Json xom, LatLon p) => textOf((featureAt(xom, p)?['properties'] as Json?)?['ten']);
 
 /// Lớp xóm có ranh giới vùng (Polygon, MultiPolygon) cho ít nhất một xóm.
 bool hasBoundaries(Json xom) => (xom['features'] as List? ?? const []).cast<Json>().any(

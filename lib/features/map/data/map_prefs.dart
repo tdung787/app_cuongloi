@@ -16,10 +16,6 @@ enum MapBase {
   final String label;
 }
 
-/// Lớp geojson bật sẵn khi chưa tải được danh sách lớp của máy chủ (lần đầu mở app lúc mất mạng); có danh sách
-/// thì theo `visible` của từng lớp.
-const defaultVisibleLayers = {'ranh-gioi', 'xom', 'diem-sat-lo', 'diem-lu-quet', 'diem-ngap', 'khu-so-tan'};
-
 /// Vị trí xem: tâm và mức phóng.
 typedef MapCamera = ({double lat, double lon, double zoom});
 

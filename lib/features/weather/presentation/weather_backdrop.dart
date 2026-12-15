@@ -7,7 +7,7 @@ import '../domain/weather_text.dart';
 class WeatherBackdrop extends StatelessWidget {
   const WeatherBackdrop({super.key, required this.code, required this.child});
 
-  final int code;
+  final int? code;
   final Widget child;
 
   @override

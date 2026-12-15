@@ -58,7 +58,7 @@ class _HomeWeatherCardState extends ConsumerState<HomeWeatherCard> {
                     runSpacing: AppSpace.gap,
                     children: [
                       _PointButton(name: choiceName(w, point), onPressed: () => _choosePoint(w, point)),
-                      UpdatedAt(w.updatedAt, color: AppColors.base100),
+                      if (w.updatedAt case final t?) UpdatedAt(t, color: AppColors.base100),
                     ],
                   ),
                 ),
@@ -68,31 +68,36 @@ class _HomeWeatherCardState extends ConsumerState<HomeWeatherCard> {
             ),
           ),
           _Metrics(report: w),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(AppSpace.cardGap),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppSegmented(
-                  options: const ['Theo giờ', '7 ngày'],
-                  selected: _tab,
-                  onChanged: (i) => setState(() => _tab = i),
-                ),
-                const SizedBox(height: AppSpace.cardGap),
-                if (_tab == 0)
-                  CellStrip(
-                    count: hours.length,
-                    cell: (context, i, width) => HourCell(hour: hours[i], now: i == 0, width: width),
-                  )
-                else
-                  CellStrip(
-                    count: w.days.length,
-                    cell: (context, i, width) => DayCell(day: w.days[i], today: w.current.time, width: width),
-                  ),
-              ],
+          if (hours.isNotEmpty || w.days.isNotEmpty) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.cardGap),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Thiếu một trong hai danh sách thì không có gì để chuyển.
+                  if (hours.isNotEmpty && w.days.isNotEmpty) ...[
+                    AppSegmented(
+                      options: const ['Theo giờ', '7 ngày'],
+                      selected: _tab,
+                      onChanged: (i) => setState(() => _tab = i),
+                    ),
+                    const SizedBox(height: AppSpace.cardGap),
+                  ],
+                  if (w.days.isEmpty || (_tab == 0 && hours.isNotEmpty))
+                    CellStrip(
+                      count: hours.length,
+                      cell: (context, i, width) => HourCell(hour: hours[i], now: i == 0, width: width),
+                    )
+                  else
+                    CellStrip(
+                      count: w.days.length,
+                      cell: (context, i, width) => DayCell(day: w.days[i], today: w.current.time, width: width),
+                    ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -170,9 +175,9 @@ class _Metrics extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = report.current;
     final items = [
-      _Metric(icon: LucideIcons.droplets, label: 'Độ ẩm', value: '${c.humidity}%'),
-      _Metric(icon: LucideIcons.wind, label: 'Gió', value: '${fmtNum(c.wind, digits: 0)} km/h'),
-      _Metric(icon: LucideIcons.cloudRain, label: 'Đã mưa', value: fmtMm(report.rainToday)),
+      if (c.humidity case final h?) _Metric(icon: LucideIcons.droplets, label: 'Độ ẩm', value: '$h%'),
+      if (c.wind case final v?) _Metric(icon: LucideIcons.wind, label: 'Gió', value: '${fmtNum(v, digits: 0)} km/h'),
+      if (report.rainToday case final mm?) _Metric(icon: LucideIcons.cloudRain, label: 'Đã mưa', value: fmtMm(mm)),
     ];
     if (largeText(context)) {
       return Column(

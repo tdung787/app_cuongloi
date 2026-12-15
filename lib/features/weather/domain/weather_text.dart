@@ -65,26 +65,34 @@ const heavyRainMm = 5.0;
 bool isCold(num temp) => temp.round() < 13;
 
 /// Mô tả thẻ "Bây giờ": "Nhiều mây, rét".
-String nowText(WeatherReport w) => '${wmoText(w.current.code)}${w.current.temp <= 15 ? ', rét' : ''}';
+String nowText(WeatherReport w) {
+  final cold = w.currentTemp <= 15;
+  final code = w.current.code;
+  if (code == null) return cold ? 'Rét' : '';
+  return '${wmoText(code)}${cold ? ', rét' : ''}';
+}
 
 /// "Ngày mai: 5° đến 10°, rét hại".
 String? tomorrowText(WeatherReport w) {
-  if (w.days.length < 2) return null;
-  final d = w.days[1];
+  final t = w.current.time;
+  final tomorrow = DateTime(t.year, t.month, t.day + 1);
+  final d = w.days.where((d) => d.date == tomorrow).firstOrNull;
+  if (d == null || d.min == null || d.max == null) return null;
   final cold = d.cold;
   // Dấu cách không ngắt dòng: chữ to vẫn giữ "đến 18°" đi liền.
-  return 'Ngày mai: ${fmtTemp(d.min)} đến\u00A0${fmtTemp(d.max)}${cold == null ? '' : ', $cold'}';
+  return 'Ngày mai: ${fmtTemp(d.min!)} đến\u00A0${fmtTemp(d.max!)}${cold == null ? '' : ', $cold'}';
 }
 
 /// Lời nhắc dưới dải giờ: khi mưa to từ 5 mm/giờ hoặc khi rét (24 giờ tới).
 List<String> reminders(WeatherReport w) {
   final next = w.nextHours(24);
   final out = <String>[?w.reminder];
-  if (w.reminder == null && next.any((h) => h.rain >= heavyRainMm)) {
+  if (w.reminder == null && next.any((h) => (h.rain ?? 0) >= heavyRainMm)) {
     out.add('Sắp có mưa to trên 5 mm/giờ. Không đi qua ngầm, tràn và tránh xa taluy.');
   }
-  if (next.isNotEmpty) {
-    final low = next.map((h) => h.temp).reduce((a, b) => a < b ? a : b);
+  final temps = next.map((h) => h.temp).nonNulls;
+  if (temps.isNotEmpty) {
+    final low = temps.reduce((a, b) => a < b ? a : b);
     if (isCold(low)) {
       out.add('Trời rét, đêm nay xuống ${fmtTemp(low)}. Giữ ấm khi ra ngoài, không đốt than sưởi trong phòng kín.');
     }
@@ -106,8 +114,10 @@ String dayLabel(WeatherDay d, DateTime today) =>
     : '${weekdayShort(d.date)} ${ddmm(d.date)}';
 
 /// Ảnh nền thẻ thời tiết theo tình trạng.
-String backdropAsset(int code) {
-  final name = code <= 1
+String backdropAsset(int? code) {
+  final name = code == null
+      ? 'may'
+      : code <= 1
       ? 'nang'
       : code <= 48
       ? 'may'

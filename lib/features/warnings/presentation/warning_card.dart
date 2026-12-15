@@ -27,11 +27,12 @@ class WarningCard extends StatelessWidget {
       WarningStatus.expired => 'Hết hiệu lực',
       WarningStatus.revoked => w.revokedAt == null ? 'Đã thu hồi' : 'Đã thu hồi lúc ${hhmmDdmm(w.revokedAt!)}',
     };
-    final issued = 'Phát ${hhmmDdmm(w.issuedAt)}';
+    final issued = w.issuedAt == null ? null : 'Phát ${hhmmDdmm(w.issuedAt!)}';
+    final detail = [?w.areaText, validity].join(' · ');
     return Pressable(
       onPressed: onPressed,
       radius: AppRadius.card,
-      semanticLabel: '${w.level.label}. ${w.title}. ${w.areaText}. $validity. $issued',
+      semanticLabel: [w.level.label, w.title, ?w.areaText, validity, ?issued].join('. '),
       builder: (context, pressed) => Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -69,13 +70,13 @@ class WarningCard extends StatelessWidget {
                               large: true,
                               strong: true,
                             ),
-                          Text(issued, style: AppText.caption.copyWith(color: AppColors.muted)),
+                          if (issued != null) Text(issued, style: AppText.caption.copyWith(color: AppColors.muted)),
                         ],
                       ),
                       const SizedBox(height: AppSpace.gap),
                       Text(w.title, style: AppText.h3),
                       const SizedBox(height: AppSpace.xs),
-                      Text('${w.areaText} · $validity', style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+                      Text(detail, style: AppText.bodySm.copyWith(color: AppColors.ink2)),
                     ],
                   ),
                 ),

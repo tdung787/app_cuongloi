@@ -1,6 +1,7 @@
 import '../cache/json_cache.dart';
 import '../network/error_log.dart';
 import '../network/json_api.dart';
+import 'sample_filter.dart' as samples;
 
 /// Dữ liệu kèm giờ tải về. [offline]: tải mới không được, đang hiện bản đã lưu
 /// (màn hình hiện dải "Không có mạng. Đang xem dữ liệu lúc …").
@@ -14,12 +15,22 @@ class Cached<T> {
 
 /// Lấy dữ liệu theo thứ tự: bản đã lưu còn hạn → mạng → bản đã lưu cũ.
 class CachedLoader {
-  CachedLoader({required this.api, required this.cache, this.log, DateTime Function()? now})
+  CachedLoader({required this.api, required this.cache, this.log, required this.dropSamples, DateTime Function()? now})
     : _now = now ?? DateTime.now;
 
   final JsonApi api;
   final JsonCache cache;
   final ErrorLog? log;
+
+  /// Bản thật: bỏ dữ liệu mẫu của máy chủ trước khi lưu và trước khi đọc. Bản thử giữ nguyên.
+  final bool dropSamples;
+
+  /// Phản hồi [body] của [path] sau lưới chặn dữ liệu mẫu ([dropSamples]). Cả phản hồi là một mục mẫu: ném 404.
+  Object? screen(String path, Object? body) {
+    if (!dropSamples || body == null) return body;
+    return samples.dropSamples(path, body) ?? (throw const ApiException(ApiErrorKind.notFound));
+  }
+
   final DateTime Function() _now;
 
   /// Phát bản đã lưu ngay (mở app không phải chờ mạng), rồi bản mới từ mạng.
@@ -46,9 +57,9 @@ class CachedLoader {
     final entry = store ? await cache.read(key) : null;
     if (entry != null) {
       try {
-        saved = Cached(parse(entry.body), entry.savedAt);
+        saved = Cached(parse(screen(path, entry.body)), entry.savedAt);
       } catch (_) {
-        // Bản lưu từ phiên bản app cũ không còn đọc được: bỏ qua.
+        // Bản lưu từ phiên bản app cũ không còn đọc được, hoặc là mục mẫu: bỏ qua.
       }
     }
 
@@ -64,7 +75,7 @@ class CachedLoader {
     }
 
     try {
-      final json = await api.get(path, query: query, interactive: interactive);
+      final json = screen(path, await api.get(path, query: query, interactive: interactive));
       final T data;
       try {
         data = parse(json);

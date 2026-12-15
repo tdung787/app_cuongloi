@@ -1,4 +1,5 @@
 // Kiểm bản build không chứa dữ liệu giả: dart run tool/kiem_tra_ban_that.dart <tệp .apk hoặc .aab>
+// Gói .aab còn phải có đủ 3 ABI, nếu thiếu thì CH Play không cho loại máy đó cài app.
 // Tìm nội dung từng tệp assets/fixtures/*.json trong mã đã biên dịch (libapp.so) và trong danh sách tệp của gói.
 // Chạy với bản thử nghiệm thì phải báo CÓ cả 8 tệp: đó là cách kiểm chính công cụ này.
 import 'dart:convert';
@@ -13,6 +14,8 @@ List<int> _unzip(List<String> args) {
   return r.stdout as List<int>;
 }
 
+const _abis = ['armeabi-v7a', 'arm64-v8a', 'x86_64'];
+
 void main(List<String> args) {
   if (args.length != 1) {
     stderr.writeln('Cách dùng: dart run tool/kiem_tra_ban_that.dart <tệp .apk hoặc .aab>');
@@ -24,6 +27,10 @@ void main(List<String> args) {
     stderr.writeln('Không thấy libapp.so trong ${args.single}');
     exit(65);
   }
+  bool has(String abi, String so) => names.any((n) => n.endsWith('lib/$abi/$so'));
+  final abis = _abis.where((a) => has(a, 'libapp.so') && has(a, 'libflutter.so')).toList();
+  final missing = args.single.endsWith('.aab') ? _abis.where((a) => !abis.contains(a)).toList() : const <String>[];
+  stdout.writeln('ABI: ${abis.join(', ')}${missing.isEmpty ? '' : ' (THIẾU ${missing.join(', ')})'}');
   // Đổi byte sang ký tự một-một để tìm bằng String.contains.
   final code = [
     for (final l in libs) latin1.decode(_unzip(['-p', args.single, l])),
@@ -37,12 +44,15 @@ void main(List<String> args) {
         ? latin1.decode(Uint16List.fromList(text.codeUnits).buffer.asUint8List())
         : text;
     final name = f.uri.pathSegments.last;
-    final has = code.any((c) => c.contains(needle)) || names.any((n) => n.endsWith('/$name'));
-    if (has) found++;
-    stdout.writeln('${has ? 'CÓ   ' : 'không'}  $name');
+    final present = code.any((c) => c.contains(needle)) || names.any((n) => n.endsWith('/$name'));
+    if (present) found++;
+    stdout.writeln('${present ? 'CÓ   ' : 'không'}  $name');
   }
+  if (missing.isNotEmpty) stdout.writeln('KHÔNG ĐẠT: gói .aab thiếu ABI ${missing.join(', ')}.');
   stdout.writeln(
-    found == 0 ? 'Đạt: không có dữ liệu giả (${libs.join(', ')}).' : 'KHÔNG ĐẠT: có $found tệp dữ liệu giả.',
+    found == 0
+        ? '${missing.isEmpty ? 'Đạt: k' : 'K'}hông có dữ liệu giả (${libs.join(', ')}).'
+        : 'KHÔNG ĐẠT: có $found tệp dữ liệu giả.',
   );
-  exit(found == 0 ? 0 : 1);
+  exit(found == 0 && missing.isEmpty ? 0 : 1);
 }

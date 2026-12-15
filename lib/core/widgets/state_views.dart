@@ -30,7 +30,7 @@ class SkeletonBox extends StatelessWidget {
   );
 }
 
-/// Khung xương đúng hình thẻ: thẻ trắng có viền, cao [height], bên trong là các vạch base-200.
+/// Khung xương đúng hình thẻ: thẻ trắng có viền, cao ít nhất [height], bên trong là các vạch base-200.
 /// [media]: chiều cao khối chữ nhật ở đầu thẻ cho phần ảnh (ví dụ ảnh nền thẻ thời tiết).
 class SkeletonCard extends StatelessWidget {
   const SkeletonCard({super.key, required this.height, this.media});
@@ -41,7 +41,7 @@ class SkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Container(
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.base100,

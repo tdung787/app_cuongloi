@@ -16,15 +16,18 @@ import '../../catalog/data/catalog_repository.dart';
 import '../data/warning_repository.dart';
 import '../domain/warning.dart';
 
+/// Giờ phát và nơi phát, phần nào thiếu thì bỏ.
+List<String> _issuedParts(Warning w) => [if (w.issuedAt case final t?) 'phát lúc ${hhmmDdmm(t)}', ?w.source];
+
 /// Chữ gửi qua bảng chia sẻ: đủ để đọc trong tin nhắn mà không cần mở app.
 String warningShareText(Warning w) => [
   '${w.level.label}: ${w.title}',
   'Trạng thái: ${w.status.label}',
-  'Hiệu lực: ${validityText(w)}',
-  'Khu vực: ${w.areaText}',
-  'Khuyến cáo:',
+  if (validityText(w) case final t?) 'Hiệu lực: $t',
+  if (w.areaText case final t?) 'Khu vực: $t',
+  if (w.adviceSteps.isNotEmpty) 'Khuyến cáo:',
   for (final s in w.adviceSteps) '- $s',
-  '${w.source}, phát lúc ${hhmmDdmm(w.issuedAt)}',
+  if (_issuedParts(w) case final p when p.isNotEmpty) p.reversed.join(', '),
 ].join('\n');
 
 /// Chi tiết bản tin cảnh báo (mục 9): đọc được việc cần làm trong 5 giây đầu.
@@ -78,16 +81,19 @@ class WarningDetailPage extends ConsumerWidget {
                     children: [
                       Semantics(header: true, child: Text(w.title, style: AppText.h1)),
                       const SizedBox(height: AppSpace.cardGap),
-                      _Validity(w),
-                      const SizedBox(height: AppSpace.card),
-                      Text('Khu vực', style: AppText.fieldLabel.copyWith(color: AppColors.ink2)),
-                      const SizedBox(height: AppSpace.gap),
-                      _Areas(w, myHamlet: myHamlet),
-                      const SizedBox(height: AppSpace.card),
-                      _Advice(w),
-                      const SizedBox(height: AppSpace.section),
-                      Semantics(header: true, child: Text('Nội dung bản tin', style: AppText.h3)),
-                      const SizedBox(height: AppSpace.gap),
+                      if (validityText(w) != null || _issuedParts(w).isNotEmpty) _Validity(w),
+                      if (w.areasKnown) ...[
+                        const SizedBox(height: AppSpace.card),
+                        Text('Khu vực', style: AppText.fieldLabel.copyWith(color: AppColors.ink2)),
+                        const SizedBox(height: AppSpace.gap),
+                        _Areas(w, myHamlet: myHamlet),
+                      ],
+                      if (w.adviceSteps.isNotEmpty) ...[const SizedBox(height: AppSpace.card), _Advice(w)],
+                      if (w.body.isNotEmpty) ...[
+                        const SizedBox(height: AppSpace.section),
+                        Semantics(header: true, child: Text('Nội dung bản tin', style: AppText.h3)),
+                        const SizedBox(height: AppSpace.gap),
+                      ],
                       for (final p in w.body.split('\n'))
                         if (p.trim().isNotEmpty)
                           Padding(
@@ -225,11 +231,9 @@ class _Validity extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(validityText(w), style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
-              Text(
-                'Phát lúc ${hhmmDdmm(w.issuedAt)} · ${w.source}',
-                style: AppText.bodySm.copyWith(color: AppColors.muted),
-              ),
+              if (validityText(w) case final t?) Text(t, style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
+              if (_issuedParts(w).join(' · ') case final t when t.isNotEmpty)
+                Text(t.replaceFirst('phát lúc', 'Phát lúc'), style: AppText.bodySm.copyWith(color: AppColors.muted)),
             ],
           ),
         ),

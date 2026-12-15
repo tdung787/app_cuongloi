@@ -76,7 +76,7 @@ void main() {
   });
 
   test('Câu tình hình: cấp đứng trước, các loại cùng cấp cao nhất', () {
-    String headline(int sl, int ng) => TodaySituation.fromJson({
+    String? headline(Object? sl, Object? ng) => TodaySituation.fromJson({
       'cap': {'sat_lo': sl, 'ngap': ng},
     }, updatedAt: DateTime(2026)).headline;
     expect(headline(0, 0), 'Bình thường, chưa có nguy cơ sạt lở, ngập');

@@ -551,6 +551,26 @@ Khi mất mạng, app vẫn phải hiện được cảnh báo gần nhất, cá
 
 Mọi số liệu thời tiết và cảnh báo luôn kèm giờ cập nhật.
 
+### Phản hồi thiếu trường
+
+- Trường không bắt buộc bị thiếu hoặc sai kiểu: chỉ ẩn phần hiển thị trường đó, không hiện số 0 hay chữ thay thế. Phần còn lại của màn vẫn hiện.
+- Chỉ báo “Chưa tải được dữ liệu” khi thiếu trường cốt lõi. Danh sách trường cốt lõi của từng endpoint nằm trong `docs/api-may-chu.md`, mục “Trường cốt lõi”.
+- Danh sách có vài mục hỏng: bỏ mục hỏng, giữ mục còn lại. Riêng bản tin cảnh báo: nếu mục hỏng có thể đang hiệu lực và không còn bản tin hiệu lực nào khác thì báo lỗi, không được hiện như thể không có cảnh báo.
+- Bản tin thiếu hoặc sai khu vực: coi là toàn xã khi xét cảnh báo, màn khẩn; dòng khu vực thì ẩn.
+
+### Chặn dữ liệu mẫu trong bản thật
+
+Máy chủ thật còn các mục dùng để thử. Bản thật bỏ mọi thôn, bản tin, tin, album, video có tên hoặc tiêu đề **bắt đầu bằng “[MẪU]”** hoặc **chứa “THỬ NGHIỆM”**, không phân biệt hoa thường.
+
+- Bỏ ngay khi nhận phản hồi: trước khi lưu bộ nhớ đệm, trước khi xét dải cảnh báo, hộp báo và màn khẩn. Dữ liệu đã lưu từ phiên bản cũ cũng được lọc khi đọc lại.
+- Mở thẳng liên kết tới một tin hay album mẫu thì báo như mục không còn.
+- Máy đang chọn một thôn mẫu thì coi như chưa chọn thôn.
+- Không bỏ tên mẫu trong danh sách khu vực của một bản tin thật: danh sách rỗng có nghĩa là toàn xã.
+- Bản thử nghiệm (`DU_LIEU_GIA=true`) không lọc.
+- Hệ quả: tin thật có chữ “thử nghiệm” trong tiêu đề cũng bị ẩn. Cán bộ cần đặt tiêu đề khác.
+
+Đây là lưới chặn phụ. Dữ liệu mẫu vẫn phải được xoá khỏi máy chủ trước khi phát hành.
+
 ### Ngoại tuyến
 
 - **Lưu sẵn trên máy:** lớp ranh giới xã, xóm, điểm sạt lở, điểm lũ quét, điểm ngập, khu sơ tán; bản tin cảnh báo gần nhất; số khẩn cấp.

@@ -39,16 +39,18 @@ const guideCategory = 'huong-dan';
 /// Bài cẩm nang đã mở, còn trong bộ nhớ đệm nên đọc được khi mất mạng; mới đăng trước.
 /// Đọc thẳng từ bộ nhớ đệm, không cần mạng.
 final savedGuidesProvider = FutureProvider.autoDispose<List<NewsItem>>((ref) async {
-  final cache = ref.watch(cachedLoaderProvider).cache;
+  final loader = ref.watch(cachedLoaderProvider);
+  final cache = loader.cache;
   final out = <NewsItem>[];
   for (final key in await cache.keys()) {
     if (!key.startsWith('/api/tin-tuc/')) continue;
     try {
-      final item = NewsItem.fromJson((await cache.read(key))!.body! as Json);
-      if (item.category.key == guideCategory) out.add(item);
+      final item = NewsItem.fromJson(loader.screen(key, (await cache.read(key))!.body)! as Json);
+      if (item.category?.key == guideCategory) out.add(item);
     } catch (_) {
       // mục hỏng hay đã bị xoá giữa chừng: bỏ qua
     }
   }
-  return out..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+  final epoch = DateTime(0); // không rõ giờ đăng: xuống cuối
+  return out..sort((a, b) => (b.publishedAt ?? epoch).compareTo(a.publishedAt ?? epoch));
 });

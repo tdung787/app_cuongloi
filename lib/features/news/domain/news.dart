@@ -3,29 +3,38 @@ import '../../../core/utils/json.dart';
 /// Tin đăng trong chừng này (so với giờ máy chủ) thì có nhãn "Mới" (mục 3.4 của docs/doi-chieu-api.md).
 const newWindow = Duration(hours: 48);
 
-/// Thẻ tin trong danh sách. [serverNow]: giờ máy chủ của phản hồi (header `Date`), để tính nhãn "Mới".
+/// Thẻ tin trong danh sách. Cốt lõi: `slug`, `tieu_de`. [serverNow]: giờ máy chủ của phản hồi (header `Date`), để tính nhãn "Mới".
 class NewsItem {
   NewsItem.fromJson(Json j, {DateTime? serverNow})
-    : slug = j['slug']! as String,
-      title = j['tieu_de']! as String,
-      // Tên chuyên mục là chữ của danh mục (`chuyen_muc[].nhan`), máy chủ gửi kèm sẵn ở `chuyen_muc_nhan`.
-      category = CodeName(j['chuyen_muc']! as String, (j['chuyen_muc_nhan'] ?? j['chuyen_muc'])! as String),
-      image = j['anh'] as String?,
-      thumb = (j['anh_nho'] ?? j['anh']) as String?,
-      publishedAt = parseTime(j['xuat_ban_luc']),
-      webUrl = j['url'] is String ? Uri.tryParse(j['url']! as String) : null,
-      isNew = serverNow != null && isNewAt(parseTime(j['xuat_ban_luc']), serverNow);
+    : slug = core(textOf(j['slug']), 'slug'),
+      title = core(textOf(j['tieu_de']), 'tieu_de'),
+      category = _category(j),
+      image = textOf(j['anh']),
+      thumb = textOf(j['anh_nho']) ?? textOf(j['anh']),
+      publishedAt = timeOf(j['xuat_ban_luc']),
+      webUrl = textOf(j['url']) == null ? null : Uri.tryParse(j['url']! as String),
+      isNew = _isNew(timeOf(j['xuat_ban_luc']), serverNow);
+
+  /// Tên chuyên mục là chữ của danh mục (`chuyen_muc[].nhan`), máy chủ gửi kèm sẵn ở `chuyen_muc_nhan`.
+  static CodeName? _category(Json j) {
+    final key = textOf(j['chuyen_muc']), name = textOf(j['chuyen_muc_nhan']);
+    return key == null && name == null ? null : CodeName(key ?? '', name ?? key!);
+  }
+
+  static bool _isNew(DateTime? at, DateTime? serverNow) => at != null && serverNow != null && isNewAt(at, serverNow);
 
   final String slug;
   final String title;
-  final CodeName category;
+
+  /// Null khi máy chủ không gửi chuyên mục: ẩn nhãn.
+  final CodeName? category;
 
   /// Ảnh lớn (`anh`): máy chủ luôn gửi, tin không có ảnh thì là ảnh minh hoạ theo chuyên mục.
   final String? image;
 
   /// Ảnh nhỏ cho thẻ tin (`anh_nho`, không có thì `anh`).
   final String? thumb;
-  final DateTime publishedAt;
+  final DateTime? publishedAt;
 
   /// Trang web của tin, để chia sẻ.
   final Uri? webUrl;
@@ -43,25 +52,25 @@ bool isNewAt(DateTime publishedAt, DateTime serverNow) {
 /// `GET /api/tin-tuc?chuyen-muc=&q=&trang=`, mỗi trang 12 tin.
 class NewsPage {
   NewsPage.fromJson(Json j)
-    : items = parseItems(j, (i) => NewsItem.fromJson(i, serverNow: serverDateOf(j))),
-      page = j['trang']! as int,
-      pageCount = j['so_trang']! as int,
-      total = j['tong']! as int;
+    : items = parseList(j['items'], (i) => NewsItem.fromJson(i, serverNow: serverDateOf(j))),
+      page = intOf(j['trang']),
+      pageCount = intOf(j['so_trang']);
 
   final List<NewsItem> items;
-  final int page;
-  final int pageCount;
-  final int total;
 
-  bool get hasMore => page < pageCount;
+  /// Thiếu số trang thì không tải thêm.
+  final int? page;
+  final int? pageCount;
+
+  bool get hasMore => page != null && pageCount != null && page! < pageCount!;
 }
 
 class Attachment {
   Attachment.fromJson(Json j)
-    : name = j['ten']! as String,
-      url = Uri.parse(j['url']! as String),
-      type = fileTypeLabel(j['loai'] as String?, j['url']! as String),
-      sizeBytes = (j['kich_thuoc'] as num?)?.toInt();
+    : name = textOf(j['ten']) ?? 'Tệp đính kèm',
+      url = Uri.parse(core(textOf(j['url']), 'url')),
+      type = fileTypeLabel(textOf(j['loai']), j['url']! as String),
+      sizeBytes = intOf(j['kich_thuoc']);
 
   final String name;
   final Uri url;
@@ -93,16 +102,16 @@ String fileTypeLabel(String? mime, String url) {
   return dot >= 0 && dot < path.length - 1 ? path.substring(dot + 1).toUpperCase() : 'Tệp';
 }
 
-/// `GET /api/tin-tuc/{slug}`.
+/// `GET /api/tin-tuc/{slug}`. Cốt lõi: như [NewsItem], thêm `doan_van`.
 class NewsArticle {
   NewsArticle.fromJson(Json j)
     : info = NewsItem.fromJson(j, serverNow: serverDateOf(j)),
       paragraphs = [
-        for (final p in j['doan_van']! as List)
-          if ((p as String).trim().isNotEmpty) p.trim(),
+        for (final p in core(j['doan_van'] is List ? j['doan_van']! as List : null, 'doan_van'))
+          if (textOf(p) case final text?) text.trim(),
       ],
-      source = j['nguon'] as String?,
-      attachments = parseList(j['tep_dinh_kem'] ?? const [], Attachment.fromJson);
+      source = textOf(j['nguon']),
+      attachments = parseOptionalList(j['tep_dinh_kem'], Attachment.fromJson);
 
   final NewsItem info;
 

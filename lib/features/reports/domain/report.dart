@@ -15,25 +15,31 @@ enum ReportStatus {
   final String code;
   final String label;
 
-  static ReportStatus parse(Object? code) => values.firstWhere((s) => s.code == code);
+  /// Null khi thiếu hoặc là mã lạ.
+  static ReportStatus? parse(Object? code) => values.where((s) => s.code == code).firstOrNull;
 }
 
 /// `GET /api/phan-anh/{ma}`, cũng là phản hồi khi gửi thành công. Không có ảnh, họ tên, số điện thoại, nội dung.
+/// Cốt lõi: `trang_thai`. [code]: mã đã tra.
 class ReportLookup {
-  ReportLookup.fromJson(Json j)
-    : code = j['ma']! as String,
-      // Tên loại là chữ của danh mục (`loai_phan_anh[].nhan`), máy chủ gửi kèm sẵn ở `loai_nhan`.
-      type = CodeName(j['loai']! as String, (j['loai_nhan'] ?? j['loai'])! as String),
-      status = ReportStatus.parse(j['trang_thai']),
-      sentAt = parseTime(j['gui_luc']),
-      updatedAt = parseTimeOrNull(j['cap_nhat_luc']),
-      reply = j['tra_loi'] as String?,
-      place = j['vi_tri_mo_ta'] as String?;
+  ReportLookup.fromJson(Json j, {required this.code})
+    : type = _type(j),
+      status = core(ReportStatus.parse(j['trang_thai']), 'trang_thai'),
+      sentAt = timeOf(j['gui_luc']),
+      updatedAt = timeOf(j['cap_nhat_luc']),
+      reply = textOf(j['tra_loi']),
+      place = textOf(j['vi_tri_mo_ta']);
+
+  /// Tên loại là chữ của danh mục (`loai_phan_anh[].nhan`), máy chủ gửi kèm sẵn ở `loai_nhan`.
+  static CodeName? _type(Json j) {
+    final key = textOf(j['loai']);
+    return key == null ? null : CodeName(key, textOf(j['loai_nhan']) ?? key);
+  }
 
   final String code;
-  final CodeName type;
+  final CodeName? type;
   final ReportStatus status;
-  final DateTime sentAt;
+  final DateTime? sentAt;
 
   /// Lần đổi trạng thái gần nhất (`cap_nhat_luc`); mốc của trạng thái hiện tại lấy giờ này.
   final DateTime? updatedAt;

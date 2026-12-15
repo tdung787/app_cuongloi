@@ -139,14 +139,12 @@ class _ArticlePageState extends ConsumerState<ArticlePage> {
                     children: [
                       _Cover(a.info.image),
                       const SizedBox(height: AppSpace.card),
-                      AppTag.sub(a.info.category.name),
-                      const SizedBox(height: AppSpace.gap),
+                      if (a.info.category case final c?) ...[AppTag.sub(c.name), const SizedBox(height: AppSpace.gap)],
                       Semantics(header: true, child: Text(a.info.title, style: AppText.h1)),
-                      const SizedBox(height: AppSpace.gap),
-                      Text(
-                        'Đăng ${hhmm(a.info.publishedAt)}, ${ddmmyyyy(a.info.publishedAt)}',
-                        style: AppText.bodySm.copyWith(color: AppColors.muted),
-                      ),
+                      if (a.info.publishedAt case final t?) ...[
+                        const SizedBox(height: AppSpace.gap),
+                        Text('Đăng ${hhmm(t)}, ${ddmmyyyy(t)}', style: AppText.bodySm.copyWith(color: AppColors.muted)),
+                      ],
                       const SizedBox(height: AppSpace.card),
                       // Đoạn văn thuần (`doan_van`), theo cỡ chữ đã chọn của bài.
                       for (final p in a.paragraphs)

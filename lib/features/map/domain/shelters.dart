@@ -15,9 +15,10 @@ class Shelter {
   final double lon;
 
   // Dữ liệu khảo sát nhiều khu chưa có tên: dùng số hiệu.
-  static String _name(Json p) => (p['ten'] as String?)?.trim().isNotEmpty ?? false
-      ? (p['ten']! as String).trim()
-      : 'Khu sơ tán số ${p['stt'] ?? p['id']}';
+  static String _name(Json p) {
+    final number = p['stt'] ?? p['id'];
+    return textOf(p['ten'])?.trim() ?? (number == null ? 'Khu sơ tán' : 'Khu sơ tán số $number');
+  }
 
   static List<Shelter> fromGeojson(Json g) => [
     for (final f in g['features']! as List)

@@ -7,32 +7,41 @@ class PeakValue {
   const PeakValue(this.value, this.place);
 
   final double value;
-  final String place;
+  final String? place;
 }
 
 /// Thẻ "Tình hình hôm nay" (`tinh_hinh` của `/api/trang-chu`).
 class TodaySituation {
-  TodaySituation.fromJson(Json j, {required this.updatedAt})
-    : landslide = parseCap((j['cap']! as Json)['sat_lo']),
-      flood = parseCap((j['cap']! as Json)['ngap']),
-      rain = j['rain'] is Json
-          ? PeakValue(((j['rain']! as Json)['mm']! as num).toDouble(), (j['rain']! as Json)['ten']! as String)
-          : null,
-      gust = j['gust'] is Json
-          ? PeakValue(((j['gust']! as Json)['kmh']! as num).toDouble(), (j['gust']! as Json)['ten']! as String)
-          : null,
-      riskPoints = (j['risk'] as Json?)?['so_diem'] as int?,
-      riskHamlets = (j['risk'] as Json?)?['so_thon'] as int?;
+  /// [j] null: máy chủ không gửi `tinh_hinh`, thẻ chỉ còn ô khu sơ tán.
+  TodaySituation.fromJson(Json? j, {required this.updatedAt})
+    : landslide = parseCap(jsonOf(j?['cap'])?['sat_lo']),
+      flood = parseCap(jsonOf(j?['cap'])?['ngap']),
+      rain = _peak(j?['rain'], 'mm'),
+      gust = _peak(j?['gust'], 'kmh'),
+      riskPoints = intOf(jsonOf(j?['risk'])?['so_diem']),
+      riskHamlets = intOf(jsonOf(j?['risk'])?['so_thon']);
 
-  /// Cấp đánh giá sạt lở, ngập của xã.
-  final CapLevel landslide;
-  final CapLevel flood;
+  static PeakValue? _peak(Object? v, String field) {
+    final value = numOf(jsonOf(v)?[field]);
+    return value == null ? null : PeakValue(value, textOf((v! as Json)['ten']));
+  }
 
-  /// Cấp của thẻ: cấp cao nhất trong `cap`.
-  CapLevel get level => landslide.number >= flood.number ? landslide : flood;
+  /// Cấp đánh giá sạt lở, ngập của xã. Null khi máy chủ không gửi.
+  final CapLevel? landslide;
+  final CapLevel? flood;
 
-  /// Câu tình hình, app tự ghép, cấp đứng trước: "Nguy cơ cao: sạt lở", "Theo dõi: sạt lở, ngập".
-  String get headline {
+  /// Cấp của thẻ: cấp cao nhất trong `cap`. Thiếu một trong hai mà cái còn lại là cấp 0 thì null (chưa đủ để nói
+  /// "Bình thường").
+  CapLevel? get level {
+    final (l, f) = (landslide?.number ?? 0, flood?.number ?? 0);
+    if (l == 0 && f == 0 && (landslide == null || flood == null)) return null;
+    return CapLevel.values[l >= f ? l : f];
+  }
+
+  /// Câu tình hình, app tự ghép, cấp đứng trước: "Nguy cơ cao: sạt lở", "Theo dõi: sạt lở, ngập". Null khi không rõ cấp.
+  String? get headline {
+    final level = this.level;
+    if (level == null) return null;
     if (level == CapLevel.c0) return 'Bình thường, chưa có nguy cơ sạt lở, ngập';
     return '${level.name}: ${[if (landslide == level) 'sạt lở', if (flood == level) 'ngập'].join(', ')}';
   }
@@ -47,8 +56,8 @@ class TodaySituation {
   final int? riskPoints;
   final int? riskHamlets;
 
-  /// Giờ đánh giá (`danh_gia_luc`).
-  final DateTime updatedAt;
+  /// Giờ đánh giá (`danh_gia_luc`); null thì ẩn.
+  final DateTime? updatedAt;
 }
 
 class QuickLink {
@@ -68,15 +77,15 @@ const quickLinks = [
   QuickLink('Khí tượng Thủy văn', 'Bản tin dự báo quốc gia', 'https://nchmf.gov.vn'),
 ];
 
-/// `GET /api/trang-chu`. Tin mới lấy từ trang đầu `/api/tin-tuc`.
+/// `GET /api/trang-chu`. Cốt lõi: `canh_bao`. Tin mới lấy từ trang đầu `/api/tin-tuc`.
 class HomeData {
   HomeData.fromJson(Json j)
     : warnings = [
-        for (final w in parseList(j['canh_bao'], Warning.fromJson))
+        for (final w in parseWarnings(j['canh_bao'], 'canh_bao'))
           if (w.status == WarningStatus.active) w,
       ],
-      situation = TodaySituation.fromJson(j['tinh_hinh']! as Json, updatedAt: parseTime(j['danh_gia_luc'])),
-      serverNow = parseTimeOrNull(j['bay_gio']);
+      situation = TodaySituation.fromJson(jsonOf(j['tinh_hinh']), updatedAt: timeOf(j['danh_gia_luc'])),
+      serverNow = timeOf(j['bay_gio']);
 
   /// Bản tin đang hiệu lực, thứ tự của máy chủ (cấp cao trước). Bản chưa tới giờ hiệu lực không vào dải cảnh báo.
   final List<Warning> warnings;

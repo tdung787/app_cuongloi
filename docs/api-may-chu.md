@@ -260,6 +260,47 @@ Ví dụ: `/ban-do/do-duong?origin[lat]=22.32&origin[lng]=106.17&destination[lat
 - `POST /thiet-bi`: đăng ký mã thông báo đẩy;
 - xác thực thiết bị cho các POST.
 
+## Trường cốt lõi
+
+Trường cốt lõi là trường mà thiếu nó (không có, `null` hoặc sai kiểu) thì app không hiện được mục đó. Mọi trường khác thiếu thì app chỉ ẩn phần hiển thị của trường đó.
+
+- **Trong danh sách** (đường dẫn có `[]`): mục thiếu trường cốt lõi bị bỏ riêng, các mục khác vẫn hiện. Mọi mục đều hỏng thì app báo "Chưa tải được dữ liệu", không báo "chưa có gì".
+- **Ngoài danh sách:** app báo "Chưa tải được dữ liệu", hoặc hiện bản đã lưu kèm giờ nếu có.
+
+Bảng này được test đối chiếu với app (`test/tolerance_test.dart`): sửa bảng mà không sửa app, hoặc ngược lại, thì test báo lỗi.
+
+| API | Trường cốt lõi |
+|---|---|
+| `/api/trang-chu` | `canh_bao`, `canh_bao[].id`, `canh_bao[].cap`, `canh_bao[].trang_thai` |
+| `/api/canh-bao` | `items`, `items[].id`, `items[].cap`, `items[].trang_thai` |
+| `/api/tin-tuc` | `items`, `items[].slug`, `items[].tieu_de` |
+| `/api/tin-tuc/{slug}` | `slug`, `tieu_de`, `doan_van` |
+| `/api/thu-vien-anh` | `items`, `items[].slug`, `items[].tieu_de` |
+| `/api/thu-vien-anh/{slug}` | `slug`, `tieu_de`, `anh`, `anh[].url` |
+| `/api/video` | `items`, `items[].tieu_de`, `items[].youtube_id` |
+| `/api/danh-muc` | `thon` |
+| `/api/thoi-tiet` | (giờ và nhiệt độ hiện tại, xem dưới) |
+| `/api/ban-do/thoi-tiet-diem` | `[].ten` |
+| `/api/ban-do/lop` | `layers`, `layers[].key` |
+| `/api/ban-do/lop/{lop}.geojson` | `features`, `features[].geometry`, `features[].geometry.type`, `features[].geometry.coordinates` |
+| `/api/ban-do/du-bao` | `lop`, `lop[].khoa`, `lop[].ky`, `lop[].thang`, `lop[].muc`, `lop[].muc[].nhan` |
+| `/api/phan-anh/{ma}` | `trang_thai` |
+| `POST /api/phan-anh` | `ma` |
+| `POST /api/tro-ly/hoi` | `tra_loi` |
+
+Ghi chú:
+
+- **Bản tin cảnh báo.**
+  - Bản tin thiếu trường cốt lõi bị bỏ, nhưng nếu nó có thể đang hiệu lực mà không còn bản nào khác đang hiệu lực thì app báo lỗi, không để màn hình trông như bình yên.
+  - Thiếu `khu_vuc`: app ẩn khu vực và vẫn báo (hộp báo, màn khẩn) như bản tin toàn xã. Thà báo thừa còn hơn bỏ sót.
+  - Thiếu `hieu_luc_tu`, `hieu_luc_den`: app ẩn giờ hiệu lực, không ghi "Không giới hạn". Giá trị `null` mới là không giới hạn.
+  - Thiếu `loai`: bản tin vẫn hiện, nhưng **không bật được hộp báo và màn khẩn**, vì không biết ghép với loại điểm nào.
+- **Trang chủ.** Thiếu `tinh_hinh.cap.sat_lo` hoặc `tinh_hinh.cap.ngap` mà trường còn lại là 0 thì app không ghi "Bình thường".
+- **Thời tiết.** Cần giờ và nhiệt độ hiện tại: lấy ở `hien_tai` (`t`, `nhiet_do`); không có thì lấy giờ cuối có `la_du_bao` = false trong `gio`. Không có ở cả hai chỗ thì báo lỗi. Tổng mưa chỉ hiện khi mọi giờ trong khoảng đều có `luong_mua`.
+- **Điểm nguy cơ.** Thiếu `muc_do_nguy_co` thì điểm hiện "Chưa đánh giá" và không tạo vùng nguy hiểm, nên không có dải nhắc và màn khẩn quanh điểm sạt lở, lũ quét đó.
+- **Geometry `null`** là hợp lệ (xóm chưa vẽ ranh giới).
+- **Lớp dự báo.** `lop[].muc[].mau` chỉ cần khi `nhan` không thuộc bộ màu có sẵn của app.
+
 ## Cần máy chủ sửa
 
 Phía app ghi lại, sau khi chạy bản thật trên máy ảo ngày 12/12/2026. Lúc 15:20 bản tin đang hiệu lực đã trả `khu_vuc` rỗng (toàn xã), nên chưa kiểm được tên khu vực sau khi sửa.

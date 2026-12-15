@@ -149,7 +149,7 @@ class _MiniMapPainter extends CustomPainter {
       final rings = _rings(f['geometry'] as Json?);
       if (rings.isEmpty) continue;
       final props = f['properties']! as Json;
-      final label = _label(props['ten'] as String? ?? ''); // trùng tên thôn của danh mục
+      final label = _label(textOf(props['ten']) ?? ''); // trùng tên thôn của danh mục
       final main = rings.reduce((a, b) => a.length >= b.length ? a : b);
       final box = path(main).getBounds();
       // Vòng nhỏ hơn nhãn chỉ thành khung quanh chữ (lớp xóm còn vùng mẫu tí hon): không vẽ.

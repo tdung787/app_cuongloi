@@ -75,8 +75,11 @@ class WarningAlertDialog extends StatelessWidget {
             child: Text(cap.label, style: AppText.capBadge.copyWith(color: cap.onSolid)),
           ),
           const SizedBox(height: AppSpace.cardGap),
-          Text('${warning.type} · ${warning.areaText}', style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
-          Text(validityText(warning), style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+          Text(
+            [warning.type, ?warning.areaText].join(' · '),
+            style: AppText.body.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (validityText(warning) case final t?) Text(t, style: AppText.bodySm.copyWith(color: AppColors.ink2)),
         ],
       ),
       actions: [

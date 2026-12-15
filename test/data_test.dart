@@ -47,7 +47,7 @@ void main() {
       api = FakeApi()..response = 'mới';
       cache = MemoryCache();
       now = old.add(const Duration(minutes: 1));
-      loader = CachedLoader(api: api, cache: cache, now: () => now);
+      loader = CachedLoader(api: api, cache: cache, dropSamples: true, now: () => now);
     });
 
     Future<List<Cached<String>>> load({String? version, bool force = false}) => loader
@@ -124,7 +124,7 @@ void main() {
       final dir = Directory.systemTemp.createTempSync();
       addTearDown(() => dir.deleteSync(recursive: true));
       final log = File('${dir.path}/errors.log');
-      loader = CachedLoader(api: api, cache: cache, log: ErrorLog(log), now: () => now);
+      loader = CachedLoader(api: api, cache: cache, log: ErrorLog(log), dropSamples: true, now: () => now);
       await cache.write('/x', 'cũ', savedAt: old.subtract(const Duration(hours: 1)));
       api.response = 42; // không phải chuỗi
       expect(show(await load()), 'cũ,cũ(offline)');
@@ -300,11 +300,11 @@ void main() {
       WarningFeed.fromJson(await get('/api/canh-bao'));
       NewsPage.fromJson(await get('/api/tin-tuc'));
       NewsArticle.fromJson(await get('/api/tin-tuc/ban-tin-du-bao-thoi-tiet-3-ngay-toi'));
-      ReportLookup.fromJson(await get('/api/phan-anh/K7P2QX9M'));
-      final albums = parseItems(await get('/api/thu-vien-anh'), Album.fromJson);
+      ReportLookup.fromJson(await get('/api/phan-anh/K7P2QX9M'), code: 'K7P2QX9M');
+      final albums = parseList((await get('/api/thu-vien-anh'))['items'], Album.fromJson);
       final album = AlbumDetail.fromJson(await get('/api/thu-vien-anh/${albums.first.slug}'));
       expect(album.photos.length, album.album.count);
-      parseItems(await get('/api/video'), Video.fromJson);
+      parseList((await get('/api/video'))['items'], Video.fromJson);
     });
 
     test('mọi trường dữ liệu giả trả về đều có trong docs/api-may-chu.md hoặc docs/doi-chieu-api.md', () async {
@@ -342,13 +342,14 @@ void main() {
     });
 
     test('tin: 12 tin mỗi trang, lọc chuyên mục, tìm theo tiêu đề và tóm tắt (phân biệt dấu như máy chủ)', () async {
-      final p1 = NewsPage.fromJson(await get('/api/tin-tuc'));
+      final first = await get('/api/tin-tuc');
+      final (p1, p1Total) = (NewsPage.fromJson(first), first['tong']! as int);
       expect((p1.items.length, p1.hasMore), (12, true));
       final p2 = NewsPage.fromJson(await get('/api/tin-tuc', {'trang': '2'}));
-      expect((p2.items.length, p2.hasMore), (p1.total - 12, false));
+      expect((p2.items.length, p2.hasMore), (p1Total - 12, false));
 
       final guide = NewsPage.fromJson(await get('/api/tin-tuc', {'chuyen-muc': 'huong-dan'}));
-      expect(guide.items.every((n) => n.category.key == 'huong-dan'), isTrue);
+      expect(guide.items.every((n) => n.category?.key == 'huong-dan'), isTrue);
 
       final found = NewsPage.fromJson(await get('/api/tin-tuc', {'q': 'sạt lở'}));
       expect(found.items, isNotEmpty);
@@ -363,7 +364,7 @@ void main() {
     });
 
     test('phản ánh: mã chữ thường vẫn tra được, mã sai là 404', () async {
-      expect(ReportLookup.fromJson(await get('/api/phan-anh/k7p2qx9m')).status, ReportStatus.done);
+      expect(ReportLookup.fromJson(await get('/api/phan-anh/k7p2qx9m'), code: 'k7p2qx9m').status, ReportStatus.done);
       expect(get('/api/phan-anh/AAAAAAAA'), throwsA(isA<ApiException>()));
     });
 
@@ -398,7 +399,7 @@ void main() {
         final byStatus = <WarningStatus, List<Warning>>{};
         for (final w in feed.items) {
           (byStatus[w.status] ??= []).add(w);
-          expect(w.issuedAt.isAfter(now), isFalse, reason: 'bản ${w.id} phát lúc ${w.issuedAt}');
+          expect(w.issuedAt!.isAfter(now), isFalse, reason: 'bản ${w.id} phát lúc ${w.issuedAt}');
         }
         final today = now.toUtc().add(const Duration(hours: 7));
         final tomorrow = DateTime.utc(today.year, today.month, today.day + 1).subtract(const Duration(hours: 7));
@@ -430,7 +431,9 @@ void main() {
     setUp(() {
       api = FakeApi();
       container = ProviderContainer(
-        overrides: [cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: MemoryCache()))],
+        overrides: [
+          cachedLoaderProvider.overrideWithValue(CachedLoader(api: api, cache: MemoryCache(), dropSamples: true)),
+        ],
         retry: (_, _) => null,
       );
       addTearDown(container.dispose);

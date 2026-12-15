@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pcttcuongloi/core/data/user_store.dart';
@@ -12,6 +13,7 @@ import 'package:pcttcuongloi/features/weather/domain/weather_text.dart';
 import 'package:pcttcuongloi/features/weather/presentation/rain_temp_chart.dart';
 import 'package:pcttcuongloi/features/weather/presentation/weather_widgets.dart';
 
+import 'support/fakes.dart';
 import 'support/harness.dart';
 
 WeatherReport sample() =>
@@ -33,7 +35,7 @@ void main() {
       expect(w.nextHours(5).first.time, w.current.time);
       expect(w.past24h.length, 24);
       expect(w.past24h.last.time, w.current.time);
-      expect(w.rainPast24h, closeTo(w.hours.sublist(1, 25).fold<double>(0, (s, h) => s + h.rain), 1e-9));
+      expect(w.rainPast24h, closeTo(w.hours.sublist(1, 25).fold<double>(0, (s, h) => s + h.rain!), 1e-9));
       expect(w.next24hEnd.difference(w.current.time), const Duration(hours: 25));
     });
 
@@ -148,23 +150,44 @@ void main() {
     expect(find.text('Bây giờ · Thôn Vũ Loan'), findsOneWidget);
   });
 
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('Các ngày tới: số và "mm" luôn liền một dòng, cỡ chữ $scale', (tester) async {
+      phone(tester, scale: scale);
+      await pumpApp(tester, TestEnv(api: RecordedApi(overrides: {'/api/thoi-tiet': wetWeather()})));
+      await openWeather(tester);
+      await scrollTo(tester, find.byType(DailyList));
+      for (final mm in ['26,9 mm', '17,7 mm', '124,6 mm']) {
+        final text = find.descendant(of: find.byType(DailyList), matching: find.text(mm)).first;
+        final p = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)).first,
+        );
+        final boxes = p.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: mm.length));
+        expect(boxes.map((b) => b.top).toSet(), hasLength(1), reason: mm);
+        // Bề rộng thật trên màn không vượt ô: FittedBox co chữ chứ không cắt.
+        final box = find.ancestor(of: text, matching: find.byType(FittedBox)).first;
+        expect(tester.getRect(text).width, lessThanOrEqualTo(tester.getRect(box).width + 0.5), reason: mm);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('Biểu đồ: mới mở thì chọn giờ hiện tại; chạm vào thì hiện số liệu giờ đó', (tester) async {
     phone(tester);
     await pumpApp(tester, TestEnv());
     await openWeather(tester);
     await scrollTo(tester, find.byType(RainTempChart));
     final now = sample().current;
-    expect(find.text('${hhmm(now.time)} · ${fmtMm(now.rain)} · ${fmtTemp(now.temp)}'), findsOneWidget);
+    expect(find.text('${hhmm(now.time)} · ${fmtMm(now.rain!)} · ${fmtTemp(now.temp!)}'), findsOneWidget);
     final plot = tester.getRect(
       find.descendant(of: find.byType(RainTempChart), matching: find.byType(CustomPaint)).last,
     );
     await tester.tapAt(Offset(plot.right - 1, plot.center.dy)); // sát mép phải: giờ cuối
     await tester.pump();
     final last = sample().nextHours(24).last;
-    expect(find.text('${hhmm(last.time)} · ${fmtMm(last.rain)} · ${fmtTemp(last.temp)}'), findsOneWidget);
+    expect(find.text('${hhmm(last.time)} · ${fmtMm(last.rain!)} · ${fmtTemp(last.temp!)}'), findsOneWidget);
     await tester.tapAt(Offset(plot.left + 1, plot.center.dy)); // sát mép trái: lại giờ hiện tại
     await tester.pump();
-    expect(find.text('${hhmm(now.time)} · ${fmtMm(now.rain)} · ${fmtTemp(now.temp)}'), findsOneWidget);
+    expect(find.text('${hhmm(now.time)} · ${fmtMm(now.rain!)} · ${fmtTemp(now.temp!)}'), findsOneWidget);
   });
 
   testWidgets('Mất mạng, chưa có dữ liệu: báo lỗi và nút Thử lại', (tester) async {

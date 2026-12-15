@@ -18,10 +18,10 @@ Color _hex(String s) {
 /// Một mức của lớp: [from] ≤ giá trị < [to]; null là không giới hạn phía đó.
 class ForecastLevel {
   ForecastLevel.fromJson(Json j)
-    : from = (j['tu'] as num?)?.toDouble(),
-      to = (j['den'] as num?)?.toDouble(),
-      label = j['nhan']! as String,
-      color = Pending.gridLevel(j['nhan']! as String) ?? _hex(j['mau']! as String);
+    : from = numOf(j['tu']),
+      to = numOf(j['den']),
+      label = core(textOf(j['nhan']), 'nhan'),
+      color = Pending.gridLevel(j['nhan']! as String) ?? _hex(core(textOf(j['mau']), 'mau'));
 
   final double? from;
   final double? to;
@@ -31,16 +31,17 @@ class ForecastLevel {
   bool contains(double v) => (from == null || v >= from!) && (to == null || v < to!);
 }
 
-/// Một lớp trong `lop[]` của `GET /api/ban-do/du-bao`.
+/// Một lớp trong `lop[]` của `GET /api/ban-do/du-bao`. Cốt lõi: `khoa`, `ky`, `muc`, `thang` (thiếu `thang` thì mọi
+/// giá trị đọc ra sai, nên bỏ lớp chứ không đoán).
 class ForecastLayer {
   ForecastLayer.fromJson(Json j)
-    : key = j['khoa']! as String,
-      label = j['nhan']! as String,
-      group = j['nhom'] as String? ?? '',
-      period = ForecastPeriod.values.byName(j['ky']! as String),
-      unit = j['don_vi'] as String? ?? '',
-      scale = (j['thang'] as num?)?.toDouble() ?? 1,
-      levels = parseList(j['muc'], ForecastLevel.fromJson);
+    : key = core(textOf(j['khoa']), 'khoa'),
+      label = textOf(j['nhan']) ?? j['khoa']! as String,
+      group = textOf(j['nhom']) ?? '',
+      period = ForecastPeriod.values.byName(core(textOf(j['ky']), 'ky')),
+      unit = textOf(j['don_vi']) ?? '',
+      scale = core(numOf(j['thang']), 'thang'),
+      levels = parseList(j['muc'], ForecastLevel.fromJson, 'muc');
 
   final String key;
   final String label;
@@ -67,25 +68,25 @@ class ForecastLayer {
 /// Một mốc thời gian có tệp giá trị: [version] đổi khi máy chủ tính lại; [max] = giá trị lớn nhất trong xã.
 class ForecastFrame {
   ForecastFrame.fromJson(Json j)
-    : time = DateTime.fromMillisecondsSinceEpoch((j['t']! as int) * 1000),
-      version = j['v']! as String,
-      max = {for (final e in ((j['max'] as Json?) ?? const {}).entries) e.key: (e.value as num?)?.toDouble()};
+    : time = DateTime.fromMillisecondsSinceEpoch(core(intOf(j['t']), 't') * 1000),
+      version = textOf(j['v']) ?? '',
+      max = {for (final e in (jsonOf(j['max']) ?? const {}).entries) e.key: numOf(e.value)};
 
   final DateTime time;
   final String version;
   final Map<String, double?> max;
 }
 
-/// `GET /api/ban-do/du-bao`: danh sách lớp lưới, các mốc thời gian và phiên bản lưới.
+/// `GET /api/ban-do/du-bao` (cốt lõi: `lop`): danh sách lớp lưới, các mốc thời gian và phiên bản lưới.
 class ForecastIndex {
   ForecastIndex.fromJson(Json j)
-    : gridVersion = (j['luoi'] as Json?)?['phien_ban'] as String?,
-      layers = parseList(j['lop'], ForecastLayer.fromJson),
+    : gridVersion = textOf(jsonOf(j['luoi'])?['phien_ban']),
+      layers = parseList(j['lop'], ForecastLayer.fromJson, 'lop'),
       frames = {
         for (final p in ForecastPeriod.values)
-          p: parseList(((j['thoi_diem'] as Json?) ?? const {})[p.name] ?? const [], ForecastFrame.fromJson),
+          p: parseOptionalList(jsonOf(j['thoi_diem'])?[p.name], ForecastFrame.fromJson),
       },
-      now = j['bay_gio'] is int ? DateTime.fromMillisecondsSinceEpoch((j['bay_gio']! as int) * 1000) : null;
+      now = intOf(j['bay_gio']) == null ? null : DateTime.fromMillisecondsSinceEpoch(intOf(j['bay_gio'])! * 1000);
 
   /// Null khi máy chủ chưa dựng lưới ("Lớp dự báo đang được chuẩn bị").
   final String? gridVersion;
@@ -136,11 +137,11 @@ double? cellValue(Int32List values, int cell, ForecastLayer layer) =>
 
 /// Đọc mảng giá trị của lớp [key] trong tệp giá trị; null thành [noValue].
 Int32List? parseValues(Object? json, String key) {
-  final list = ((json as Json?)?['lop'] as Json?)?[key] as List?;
-  if (list == null) return null;
+  final list = jsonOf(jsonOf(json)?['lop'])?[key];
+  if (list is! List) return null;
   final out = Int32List(list.length);
   for (var i = 0; i < list.length; i++) {
-    out[i] = (list[i] as num?)?.round() ?? noValue;
+    out[i] = intOf(list[i]) ?? noValue;
   }
   return out;
 }

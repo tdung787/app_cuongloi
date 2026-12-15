@@ -9,6 +9,7 @@ import 'package:pcttcuongloi/core/platform/alarm.dart';
 import 'package:pcttcuongloi/core/platform/speech.dart';
 import 'package:pcttcuongloi/core/network/fixture_json_api.dart';
 import 'package:pcttcuongloi/core/network/json_api.dart';
+import 'package:pcttcuongloi/core/utils/json.dart';
 import 'package:pcttcuongloi/features/reports/data/report_photos.dart';
 
 import 'forecast_fakes.dart';
@@ -310,4 +311,15 @@ class FakeSpeaker extends Speaker {
 
   @override
   Future<void> stop() async => stops++;
+}
+
+/// Phản hồi /api/thoi-tiet có các ngày mưa nhiều chữ số: máy chủ thật ngày 15/12/2026 trả 26,9 và 17,7 mm.
+Json wetWeather() {
+  final j = jsonDecode(File('test/data/thoi_tiet.json').readAsStringSync()) as Json;
+  const rain = [26.9, 17.7, 124.6, 0, 8.3, 10.4];
+  final days = (j['ngay']! as List).cast<Json>();
+  for (final (i, d) in days.indexed) {
+    d['tong_mua'] = rain[i % rain.length];
+  }
+  return j;
 }

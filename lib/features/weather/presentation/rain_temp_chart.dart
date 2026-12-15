@@ -7,7 +7,8 @@ import '../../../core/utils/format.dart';
 import '../domain/weather.dart';
 import '../domain/weather_text.dart';
 
-/// Biểu đồ cột mưa và đường nhiệt độ. Chạm và kéo để xem từng giờ.
+/// Biểu đồ cột mưa và đường nhiệt độ. Chạm và kéo để xem từng giờ. Không có lượng mưa hoặc nhiệt độ ở giờ nào thì
+/// ẩn hẳn cột, trục và chú giải của phần đó.
 class RainTempChart extends StatefulWidget {
   const RainTempChart({super.key, required this.hours, required this.source});
 
@@ -36,11 +37,10 @@ class _RainTempChartState extends State<RainTempChart> {
 
   String _summary() {
     final h = widget.hours;
-    final wettest = h.reduce((a, b) => b.rain > a.rain ? b : a);
-    final lo = h.map((x) => x.temp).reduce(math.min);
-    final hi = h.map((x) => x.temp).reduce(math.max);
-    final rain = wettest.rain == 0 ? 'không mưa' : 'mưa nhiều nhất ${fmtMm(wettest.rain)} lúc ${hhmm(wettest.time)}';
-    return 'Biểu đồ ${h.length} giờ tới: $rain; nhiệt độ từ ${fmtTemp(lo)} đến ${fmtTemp(hi)}.';
+    final rainy = h.where((x) => x.rain != null);
+    final temps = h.map((x) => x.temp).nonNulls;
+    return 'Biểu đồ ${h.length} giờ tới: ${[if (rainy.isNotEmpty)
+      if (rainy.reduce((a, b) => b.rain! > a.rain! ? b : a) case final w) w.rain == 0 ? 'không mưa' : 'mưa nhiều nhất ${fmtMm(w.rain!)} lúc ${hhmm(w.time)}', if (temps.isNotEmpty) 'nhiệt độ từ ${fmtTemp(temps.reduce(math.min))} đến ${fmtTemp(temps.reduce(math.max))}'].join('; ')}.';
   }
 
   @override
@@ -63,7 +63,13 @@ class _RainTempChartState extends State<RainTempChart> {
               borderRadius: BorderRadius.circular(AppRadius.badge / 2),
             ),
             child: Text(
-              sel == null ? ' ' : '${hhmm(sel.time)} · ${fmtMm(sel.rain)} · ${fmtTemp(sel.temp)}',
+              sel == null
+                  ? ' '
+                  : [
+                      hhmm(sel.time),
+                      if (sel.rain case final r?) fmtMm(r),
+                      if (sel.temp case final t?) fmtTemp(t),
+                    ].join(' · '),
               style: AppText.caption.copyWith(color: AppColors.base100, fontWeight: FontWeight.w600),
             ),
           ),
@@ -85,13 +91,16 @@ class _RainTempChartState extends State<RainTempChart> {
           ),
         ),
         const SizedBox(height: AppSpace.gap),
-        const Wrap(
+        Wrap(
           spacing: AppSpace.cardGap,
           runSpacing: AppSpace.xs,
           children: [
-            _Legend(color: AppColors.chartRain, label: 'Mưa (mm)'),
-            _Legend(color: AppColors.chartRainPeak, label: 'Từ 5 mm/giờ'),
-            _Legend(color: AppColors.chartTemp, label: 'Nhiệt độ', line: true),
+            if (widget.hours.any((h) => h.rain != null)) ...const [
+              _Legend(color: AppColors.chartRain, label: 'Mưa (mm)'),
+              _Legend(color: AppColors.chartRainPeak, label: 'Từ 5 mm/giờ'),
+            ],
+            if (widget.hours.any((h) => h.temp != null))
+              const _Legend(color: AppColors.chartTemp, label: 'Nhiệt độ', line: true),
           ],
         ),
         const SizedBox(height: AppSpace.gap),
@@ -156,11 +165,12 @@ class _ChartPainter extends CustomPainter {
     final n = hours.length;
     final slot = plot.width / n;
 
-    final maxRain = hours.map((h) => h.rain).reduce(math.max);
+    final rains = hours.map((h) => h.rain).nonNulls;
+    final maxRain = rains.fold(0.0, math.max);
     final rainTop = maxRain <= 1 ? 1.0 : maxRain.ceilToDouble();
-    final temps = hours.map((h) => h.temp);
-    var lo = temps.reduce(math.min).floor() - 1;
-    var hi = temps.reduce(math.max).ceil() + 1;
+    final temps = hours.map((h) => h.temp).nonNulls;
+    var lo = temps.isEmpty ? 0 : temps.reduce(math.min).floor() - 1;
+    var hi = temps.isEmpty ? 2 : temps.reduce(math.max).ceil() + 1;
     if ((hi - lo).isOdd) hi++;
     final mid = (lo + hi) ~/ 2;
 
@@ -169,7 +179,9 @@ class _ChartPainter extends CustomPainter {
     double x(int i) => plot.left + slot * (i + 0.5);
 
     // Trục: mưa bên trái, nhiệt độ bên phải.
-    for (final v in [0.0, rainTop / 2, rainTop]) {
+    for (final v in [
+      if (rains.isNotEmpty) ...[0.0, rainTop / 2, rainTop],
+    ]) {
       _label(
         canvas,
         v == 0 ? '0' : v.toStringAsFixed(1).replaceAll('.', ','),
@@ -178,7 +190,9 @@ class _ChartPainter extends CustomPainter {
         alignX: 1,
       );
     }
-    for (final t in [lo, mid, hi]) {
+    for (final t in [
+      if (temps.isNotEmpty) ...[lo, mid, hi],
+    ]) {
       _label(canvas, '$t°', Offset(plot.right + 6, yTemp(t.toDouble())), AppColors.chartTemp);
     }
     canvas.drawLine(plot.bottomLeft, plot.bottomRight, Paint()..color = AppColors.line);
@@ -187,15 +201,18 @@ class _ChartPainter extends CustomPainter {
     final barW = math.max(slot * 0.6, 1.0);
     for (var i = 0; i < n; i++) {
       final r = hours[i].rain;
-      if (r <= 0) continue;
+      if (r == null || r <= 0) continue;
       final paint = Paint()..color = r >= heavyRainMm ? AppColors.chartRainPeak : AppColors.chartRain;
       canvas.drawRect(Rect.fromLTRB(x(i) - barW / 2, yRain(math.min(r, rainTop)), x(i) + barW / 2, plot.bottom), paint);
     }
 
-    // Đường nhiệt độ.
-    final path = Path()..moveTo(x(0), yTemp(hours[0].temp));
-    for (var i = 1; i < n; i++) {
-      path.lineTo(x(i), yTemp(hours[i].temp));
+    // Đường nhiệt độ, đứt ở giờ thiếu số liệu.
+    final path = Path();
+    var pen = false;
+    for (var i = 0; i < n; i++) {
+      final t = hours[i].temp;
+      if (t != null) pen ? path.lineTo(x(i), yTemp(t)) : path.moveTo(x(i), yTemp(t));
+      pen = t != null;
     }
     canvas.drawPath(
       path,
@@ -230,7 +247,9 @@ class _ChartPainter extends CustomPainter {
           ..color = AppColors.ink
           ..strokeWidth = 1,
       );
-      final p = Offset(sx, yTemp(hours[selected!].temp));
+      final t = hours[selected!].temp;
+      if (t == null) return;
+      final p = Offset(sx, yTemp(t));
       canvas.drawCircle(p, 4, Paint()..color = AppColors.base100);
       canvas.drawCircle(
         p,

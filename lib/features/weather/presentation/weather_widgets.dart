@@ -61,16 +61,20 @@ class HourCell extends StatelessWidget {
     final label = now ? 'Bây giờ' : hhmm(hour.time);
     return MergeSemantics(
       child: Semantics(
-        label: '$label, ${fmtTemp(hour.temp)}, ${wmoText(hour.code)}, mưa ${fmtMm(hour.rain)}',
+        label: [
+          label,
+          if (hour.temp case final t?) fmtTemp(t),
+          if (hour.code case final c?) wmoText(c),
+          if (hour.rain case final r?) 'mưa ${fmtMm(r)}',
+        ].join(', '),
         child: ExcludeSemantics(
           child: _Cell(
             width: width,
             highlight: now,
             label: label,
-            icon: wmoIcon(hour.code, hour.time),
-            main: fmtTemp(hour.temp),
-            mainColor: isCold(hour.temp) ? AppColors.chartCold : AppColors.ink,
-            sub: fmtMm(hour.rain),
+            icon: hour.code == null ? null : wmoIcon(hour.code!, hour.time),
+            main: hour.temp,
+            sub: hour.rain,
           ),
         ),
       ),
@@ -91,21 +95,47 @@ class DayCell extends StatelessWidget {
     final label = dayLabel(day, today);
     final short = label == 'Hôm nay' ? label : weekdayShort(day.date);
     return Semantics(
-      label: '$label, ${wmoText(day.code)}, ${fmtTemp(day.min)} đến ${fmtTemp(day.max)}, mưa ${fmtMm(day.rain)}',
+      label: _daySemantics(label, day),
       child: ExcludeSemantics(
         child: _Cell(
           width: width,
           highlight: label == 'Hôm nay',
           label: short,
-          icon: wmoIcon(day.code, DateTime(2000, 1, 1, 12)),
-          main: fmtTemp(day.max),
-          mainColor: isCold(day.max) ? AppColors.chartCold : AppColors.ink,
-          extra: fmtTemp(day.min),
-          sub: fmtMm(day.rain),
+          icon: day.code == null ? null : wmoIcon(day.code!, _noon),
+          main: day.max,
+          extra: day.min,
+          sub: day.rain,
         ),
       ),
     );
   }
+}
+
+/// Icon của cả ngày lấy bản ban ngày.
+final _noon = DateTime(2000, 1, 1, 12);
+
+/// "Hôm nay, Mưa phùn, 12° đến 17°, mưa 3,4 mm"; số liệu nào thiếu thì bỏ.
+String _daySemantics(String label, WeatherDay day) => [
+  label,
+  if (day.code case final c?) wmoText(c),
+  if ([?day.min, ?day.max] case final t when t.isNotEmpty) t.map(fmtTemp).join(' đến '),
+  if (day.rain case final r?) 'mưa ${fmtMm(r)}',
+].join(', ');
+
+/// Lượng mưa trên một dòng: số và "mm" luôn liền nhau, thiếu chỗ thì co chữ.
+class _Rain extends StatelessWidget {
+  const _Rain(this.mm, {required this.style, this.alignment = Alignment.center});
+
+  final double mm;
+  final TextStyle style;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: alignment,
+    child: Text(fmtMm(mm), style: style, maxLines: 1, softWrap: false),
+  );
 }
 
 class _Cell extends StatelessWidget {
@@ -115,7 +145,6 @@ class _Cell extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.main,
-    required this.mainColor,
     required this.sub,
     this.extra,
   });
@@ -123,11 +152,12 @@ class _Cell extends StatelessWidget {
   final double width;
   final bool highlight;
   final String label;
-  final IconData icon;
-  final String main;
-  final Color mainColor;
-  final String? extra;
-  final String sub;
+  final IconData? icon;
+
+  /// Nhiệt độ chính, nhiệt độ phụ, mưa (mm). Null thì ẩn.
+  final double? main;
+  final double? extra;
+  final double? sub;
 
   @override
   Widget build(BuildContext context) {
@@ -149,20 +179,26 @@ class _Cell extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpace.xs),
-          Icon(icon, size: AppSize.iconInBox, color: AppColors.primary),
-          const SizedBox(height: AppSpace.xs),
-          NumCell(
-            main,
-            width: AppSize.tempCell,
-            style: AppText.body.copyWith(fontWeight: FontWeight.w600, color: mainColor),
-          ),
-          if (extra != null)
+          if (icon != null) ...[
+            Icon(icon, size: AppSize.iconInBox, color: AppColors.primary),
+            const SizedBox(height: AppSpace.xs),
+          ],
+          if (main case final t?)
             NumCell(
-              extra!,
+              fmtTemp(t),
+              width: AppSize.tempCell,
+              style: AppText.body.copyWith(
+                fontWeight: FontWeight.w600,
+                color: isCold(t) ? AppColors.chartCold : AppColors.ink,
+              ),
+            ),
+          if (extra case final t?)
+            NumCell(
+              fmtTemp(t),
               width: AppSize.tempCell,
               style: AppText.bodySm.copyWith(color: AppColors.muted),
             ),
-          Text(sub, maxLines: 1, style: AppText.caption.copyWith(color: AppColors.muted)),
+          if (sub case final mm?) _Rain(mm, style: AppText.caption.copyWith(color: AppColors.muted)),
         ],
       ),
     );
@@ -263,16 +299,31 @@ class DailyList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lo = days.map((d) => d.min).reduce(math.min);
-    final hi = days.map((d) => d.max).reduce(math.max);
-    final large = largeText(context);
-    final anyCold = days.any((d) => isCold(d.min));
+    final temps = [
+      for (final d in days) ...[?d.min, ?d.max],
+    ];
+    final lo = temps.fold(double.infinity, math.min);
+    final hi = temps.fold(double.negativeInfinity, math.max);
+    final anyCold = temps.any(isCold);
+    final columns =
+        MediaQuery.textScalerOf(context).scale(AppSize.dayLabel + AppSize.rainCell + 2 * AppSize.tempCell) +
+        AppSize.iconInBox +
+        AppSpace.gap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < days.length; i++) ...[
           if (i > 0) const Divider(height: 1),
-          _DayRow(day: days[i], label: dayLabel(days[i], today), lo: lo, hi: hi, large: large),
+          LayoutBuilder(
+            builder: (context, c) => _DayRow(
+              day: days[i],
+              label: dayLabel(days[i], today),
+              lo: lo,
+              hi: hi,
+              // Chữ 1,3 lần trên máy rộng 360 đã hết chỗ cho thanh nhiệt độ: chuyển sang hai dòng.
+              twoLines: c.maxWidth - columns < AppSize.tempBarMin,
+            ),
+          ),
         ],
         if (anyCold) ...[
           const SizedBox(height: AppSpace.gap),
@@ -284,40 +335,50 @@ class DailyList extends StatelessWidget {
 }
 
 class _DayRow extends StatelessWidget {
-  const _DayRow({required this.day, required this.label, required this.lo, required this.hi, required this.large});
+  const _DayRow({required this.day, required this.label, required this.lo, required this.hi, required this.twoLines});
 
   final WeatherDay day;
   final String label;
   final double lo;
   final double hi;
-  final bool large;
+  final bool twoLines;
 
   @override
   Widget build(BuildContext context) {
     TextStyle temp(double t) =>
         AppText.body.copyWith(fontWeight: FontWeight.w600, color: isCold(t) ? AppColors.chartCold : AppColors.ink);
     final name = Text(label, style: AppText.body.copyWith(fontWeight: FontWeight.w600));
-    final icon = Icon(wmoIcon(day.code, DateTime(2000, 1, 1, 12)), size: AppSize.iconInBox, color: AppColors.primary);
-    final rain = Text(
-      fmtMm(day.rain),
-      textAlign: TextAlign.end,
-      style: AppText.bodySm.copyWith(color: AppColors.ink2),
-    );
+    // Thiếu số liệu thì ô để trống, các cột khác vẫn thẳng hàng.
+    final icon = day.code == null
+        ? const SizedBox(width: AppSize.iconInBox)
+        : Icon(wmoIcon(day.code!, _noon), size: AppSize.iconInBox, color: AppColors.primary);
+    final rain = day.rain == null
+        ? const SizedBox.shrink()
+        : _Rain(
+            day.rain!,
+            alignment: Alignment.centerRight,
+            style: AppText.bodySm.copyWith(color: AppColors.ink2),
+          );
+    Widget cell(double? t) => t == null
+        ? const NumCell('', width: AppSize.tempCell)
+        : NumCell(fmtTemp(t), width: AppSize.tempCell, style: temp(t));
     final range = Row(
       children: [
-        NumCell(fmtTemp(day.min), width: AppSize.tempCell, style: temp(day.min)),
+        cell(day.min),
         Expanded(
-          child: _TempBar(min: day.min, max: day.max, lo: lo, hi: hi),
+          child: day.min == null || day.max == null
+              ? const SizedBox.shrink()
+              : _TempBar(min: day.min!, max: day.max!, lo: lo, hi: hi),
         ),
-        NumCell(fmtTemp(day.max), width: AppSize.tempCell, style: temp(day.max)),
+        cell(day.max),
       ],
     );
     return Semantics(
-      label: '$label, ${wmoText(day.code)}, ${fmtTemp(day.min)} đến ${fmtTemp(day.max)}, mưa ${fmtMm(day.rain)}',
+      label: _daySemantics(label, day),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpace.cardGap),
-          child: large
+          child: twoLines
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -394,9 +455,13 @@ class PointCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final detail = '${point.condition} · đã mưa ${fmtMm(point.rain)}';
+    final detail = [
+      ?point.condition,
+      if (point.rain case final r?) 'đã mưa ${fmtMm(r).replaceFirst(' ', '\u00A0')}',
+    ].join(' · ');
+    final temp = point.temp;
     return Semantics(
-      label: '${point.name}, ${fmtTemp(point.temp)}, $detail',
+      label: [point.name, if (temp != null) fmtTemp(temp), if (detail.isNotEmpty) detail].join(', '),
       child: ExcludeSemantics(
         child: Container(
           padding: const EdgeInsets.all(AppSpace.card),
@@ -407,22 +472,26 @@ class PointCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(meteoconIcon(point.icon), size: AppSize.iconInBox, color: AppColors.primary),
-              const SizedBox(width: AppSpace.cardGap),
+              if (point.icon case final icon?) ...[
+                Icon(meteoconIcon(icon), size: AppSize.iconInBox, color: AppColors.primary),
+                const SizedBox(width: AppSpace.cardGap),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(point.name, style: AppText.h3),
-                    Text(detail, style: AppText.bodySm.copyWith(color: AppColors.ink2)),
+                    if (detail.isNotEmpty) Text(detail, style: AppText.bodySm.copyWith(color: AppColors.ink2)),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpace.gap),
-              Text(
-                fmtTemp(point.temp),
-                style: AppText.h2.copyWith(color: isCold(point.temp) ? AppColors.chartCold : AppColors.ink),
-              ),
+              if (temp != null) ...[
+                const SizedBox(width: AppSpace.gap),
+                Text(
+                  fmtTemp(temp),
+                  style: AppText.h2.copyWith(color: isCold(temp) ? AppColors.chartCold : AppColors.ink),
+                ),
+              ],
             ],
           ),
         ),

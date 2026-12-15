@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/json.dart';
 import '../../../core/widgets/pressable.dart';
 
 /// Mở bảng trượt của màn Bản đồ trong khung của tab (thanh tab vẫn hiện, bảng che thanh thời gian).
@@ -113,6 +114,6 @@ class FeatureSheet extends StatelessWidget {
 /// `ngoai_ranh_gioi` (cờ của máy chủ chưa tin được, app không dùng).
 List<(String, String)> featureRows(Map<String, Object?> props, Map<String, String> fields, {String? skip}) => [
   for (final MapEntry(key: k, value: label) in fields.entries)
-    if (k != skip && k != 'ngoai_ranh_gioi' && props[k] != null && props[k].toString().trim().isNotEmpty)
+    if (k != skip && k != 'ngoai_ranh_gioi' && (props[k] is num || props[k] is bool || textOf(props[k]) != null))
       (label, props[k] is bool ? (props[k]! as bool ? 'Có' : 'Không') : props[k].toString().trim()),
 ];

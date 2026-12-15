@@ -2,27 +2,28 @@ import '../../../core/utils/json.dart';
 
 /// Một nguồn của câu trả lời: số `[1]` trong câu trả lời trỏ tới [number].
 class AnswerSource {
-  AnswerSource.fromJson(Json j) : number = (j['so']! as num).toInt(), name = j['ten']! as String;
+  AnswerSource.fromJson(Json j) : number = core(intOf(j['so']), 'so'), name = core(textOf(j['ten']), 'ten');
 
   final int number;
   final String name;
 }
 
 /// Câu trả lời của trợ lý (`POST /api/tro-ly/hoi`). Máy chủ không gửi giờ: [time] là giờ app nhận.
-/// `che_do: "du-phong"` (AI tắt) vẫn là câu trả lời bình thường, không phải lỗi.
+/// Cốt lõi: `tra_loi`. `che_do: "du-phong"` (AI tắt) vẫn là câu trả lời bình thường, không phải lỗi.
 class Answer {
   Answer.fromJson(Json j, {required this.time})
-    : id = j['id']! as int,
-      text = j['tra_loi']! as String,
-      sources = parseList(j['nguon'] ?? const [], AnswerSource.fromJson),
+    : id = intOf(j['id']),
+      text = core(textOf(j['tra_loi']), 'tra_loi'),
+      sources = parseOptionalList(j['nguon'], AnswerSource.fromJson),
       fallback = j['che_do'] == 'du-phong',
       contacts = [
-        for (final c in (j['danh_ba'] as List?) ?? const [])
-          if (c case {'ten': final String name} when c['dien_thoai'] is String || c['tel'] is String)
-            (number: (c['dien_thoai'] ?? c['tel'])! as String, name: name),
+        for (final c in j['danh_ba'] is List ? j['danh_ba']! as List : const [])
+          if (c case {'ten': final String name})
+            if (textOf(c['dien_thoai']) ?? textOf(c['tel']) case final number?) (number: number, name: name),
       ];
 
-  final int id;
+  /// Để gửi đánh giá; null thì ẩn nút đánh giá.
+  final int? id;
 
   /// Văn bản thuần, có số nguồn `[1]` trỏ tới [sources].
   final String text;

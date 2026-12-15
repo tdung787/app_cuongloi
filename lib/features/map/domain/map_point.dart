@@ -19,7 +19,7 @@ enum PointKind {
 /// Một điểm khảo sát (sạt lở, lũ quét, ngập) hoặc khu sơ tán, giữ đủ thuộc tính cho bảng chi tiết và tìm kiếm.
 class MapPoint {
   MapPoint({required this.kind, required this.id, required this.lat, required this.lon, required this.props})
-    : stt = (props['stt'] as num?)?.toInt(),
+    : stt = intOf(props['stt']),
       level = switch (kind) {
         PointKind.shelter => null,
         // Điểm ngập: máy chủ chưa có mức (null). Có mức thì mục 19 tính như điểm sạt lở, ghim vẫn một màu.
@@ -53,21 +53,17 @@ class MapPoint {
   String? get name => _text('ten');
   String? get place => _text('vi_tri_mo_ta');
   String? get slope => _text('taluy');
-  String? get gradient => props['do_doc_ghi_nhan']?.toString();
+  String? get gradient => props['do_doc_ghi_nhan'] is num ? '${props['do_doc_ghi_nhan']}' : _text('do_doc_ghi_nhan');
   String? get cover => _text('lop_phu');
   String? get status => _text('hien_trang');
   String? get affected => _text('doi_tuong_anh_huong');
   String? get note => _text('ghi_chu');
   String? get keeper => _text('nguoi_phu_trach');
   String? get phone => _text('dien_thoai');
-  int? get capacity => (props['suc_chua'] as num?)?.toInt();
-  DateTime? get surveyedAt =>
-      props['chup_luc'] is String ? DateTime.tryParse(props['chup_luc']! as String)?.toLocal() : null;
+  int? get capacity => intOf(props['suc_chua']);
+  DateTime? get surveyedAt => timeOf(props['chup_luc']);
 
-  List<Photo> get photos => [
-    for (final a in (props['anh'] as List?) ?? const [])
-      if (a is Json && a['u'] is String && a['t'] is String) Photo.fromJson(a),
-  ];
+  List<Photo> get photos => parseOptionalList(props['anh'], Photo.fromJson);
 
   /// "Điểm sạt lở #122"; khu sơ tán có tên thì dùng tên.
   String get title {
@@ -85,13 +81,17 @@ class MapPoint {
   late final String haystack = foldVi([name, place, status, note, slope].whereType<String>().join(' '));
 }
 
-/// Điểm của một lớp; bỏ qua đối tượng không phải Point.
+/// Điểm của một lớp; bỏ qua đối tượng không phải Point. Thiếu `id` thì lấy toạ độ làm id: [MapPoint.key] phải khác nhau
+/// để ghép đúng thôn và giới hạn màn khẩn theo từng điểm.
 List<MapPoint> parseMapPoints(Json geojson, PointKind kind) => [
   for (final f in ((geojson['features'] as List?) ?? const []).cast<Json>())
     if ((f['geometry'] as Json?)?['type'] == 'Point')
       MapPoint(
         kind: kind,
-        id: (f['properties'] as Json?)?['id'] ?? f['id'],
+        id:
+            (f['properties'] as Json?)?['id'] ??
+            f['id'] ??
+            ((f['geometry']! as Json)['coordinates']! as List).join(','),
         lon: (((f['geometry']! as Json)['coordinates']! as List)[0] as num).toDouble(),
         lat: (((f['geometry']! as Json)['coordinates']! as List)[1] as num).toDouble(),
         props: (f['properties'] as Json?) ?? const {},

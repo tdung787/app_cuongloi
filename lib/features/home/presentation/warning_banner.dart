@@ -31,7 +31,10 @@ class WarningBanner extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         // Khu vực nằm ở dòng cấp để luôn hiện đủ khi tiêu đề bị cắt.
-        Text('${cap.label} · ${w.areaText} · phát ${hhmm(w.issuedAt)}', style: AppText.bodySm.copyWith(color: ink)),
+        Text(
+          [cap.label, ?w.areaText, if (w.issuedAt case final t?) 'phát ${hhmm(t)}'].join(' · '),
+          style: AppText.bodySm.copyWith(color: ink),
+        ),
         if (more > 0)
           Text(
             '+$more bản tin khác',

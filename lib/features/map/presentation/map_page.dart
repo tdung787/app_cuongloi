@@ -11,6 +11,7 @@ import '../../../core/location/location_service.dart';
 import '../../../core/network/json_api.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format.dart';
+import '../../../core/utils/json.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_chip.dart';
 import '../../danger/data/danger_repository.dart';
@@ -300,7 +301,7 @@ class _MapPageState extends ConsumerState<MapPage> {
     final scene = MapScene(
       extent: _keep('extent', mapIndex.value?.data, () {
         final e = mapIndex.value?.data.extent;
-        return e == null || e.length != 4 ? _communeExtent : (west: e[0], south: e[1], east: e[2], north: e[3]);
+        return e == null ? _communeExtent : (west: e[0], south: e[1], east: e[2], north: e[3]);
       }),
       border: _keep('border', border, () {
         final g = border;
@@ -314,7 +315,7 @@ class _MapPageState extends ConsumerState<MapPage> {
           for (final f in (xom?['features'] as List?) ?? const [])
             if (ringsOf((f as Map)['geometry'] as Map<String, Object?>?) case final rings when rings.isNotEmpty)
               // Tên thôn: thuộc tính `ten` của lớp xom, trùng tên thôn trong danh mục.
-              HamletShape((f['properties'] as Map?)?['ten'] as String? ?? '', rings),
+              HamletShape(textOf((f['properties'] as Map?)?['ten']) ?? '', rings),
         ];
       }),
       points: _keep('points', (pointsAsync.value, shown), () {
@@ -335,7 +336,8 @@ class _MapPageState extends ConsumerState<MapPage> {
       weather: _keep('weather', pointsNow, () {
         return [
           for (final p in pointsNow ?? const <PointNow>[])
-            WeatherPin(name: p.name, lat: p.lat, lon: p.lon, temp: p.temp, icon: meteoconIcon(p.icon)),
+            if ((p.lat, p.lon, p.temp) case (final lat?, final lon?, final temp?))
+              WeatherPin(name: p.name, lat: lat, lon: lon, temp: temp, icon: meteoconIcon(p.icon ?? '')),
         ];
       }),
       probe: _shownGrid == null ? null : _probe,

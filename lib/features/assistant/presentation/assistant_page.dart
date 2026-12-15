@@ -363,7 +363,7 @@ class _AnswerView extends StatelessWidget {
             ),
           ],
           if (a != null && a.contacts.isNotEmpty) EmergencyList(numbers: a.contacts),
-          if (a != null) ...[
+          if (a?.id != null) ...[
             const SizedBox(height: AppSpace.xs),
             Wrap(
               children: [

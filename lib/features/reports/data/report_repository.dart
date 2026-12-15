@@ -21,7 +21,7 @@ final reportLookupProvider = cachedFamily<ReportLookup, String>(
         ttl: CachePolicy.report,
         force: force,
         interactive: true,
-        parse: (j) => ReportLookup.fromJson(j! as Json),
+        parse: (j) => ReportLookup.fromJson(j! as Json, code: code.toUpperCase()),
       )
       .map((c) {
         // Giờ gửi và loại do máy chủ trả: ghi lại vào "Phản ánh của tôi" để lúc đang tải, lúc mất mạng vẫn đúng.
@@ -272,12 +272,14 @@ class ReportsNotifier extends AsyncNotifier<ReportsState> {
     if (!ref.mounted) return;
     final s = await future;
     final old = s.sent.where((r) => r.code == l.code).firstOrNull;
-    if (old == null || (old.sentAt == l.sentAt && old.type?.key == l.type.key)) return;
+    if (old == null) return;
+    final (sentAt, type) = (l.sentAt ?? old.sentAt, l.type ?? old.type);
+    if (old.sentAt == sentAt && old.type?.key == type?.key) return;
     final updated = SentReport(
       code: old.code,
-      sentAt: l.sentAt,
+      sentAt: sentAt,
       key: old.key,
-      type: l.type,
+      type: type,
       text: old.text,
       place: old.place,
       thumbs: old.thumbs,

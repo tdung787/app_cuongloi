@@ -20,8 +20,7 @@ class SituationCard extends StatelessWidget {
 
   final TodaySituation situation;
 
-  String _peak(PeakValue p, String unit) =>
-      p.value == 0 ? '${fmtNum(p.value)} $unit' : '${fmtNum(p.value)} $unit · ${p.place}';
+  String _peak(PeakValue p, String unit) => ['${fmtNum(p.value)} $unit', if (p.value != 0) ?p.place].join(' · ');
 
   @override
   Widget build(BuildContext context) {
@@ -43,18 +42,22 @@ class SituationCard extends StatelessWidget {
       header: CardHeader(
         icon: LucideIcons.triangleAlert,
         title: 'Tình hình hôm nay',
-        subtitle: 'Cập nhật ${hhmm(s.updatedAt)}',
+        subtitle: s.updatedAt == null ? null : 'Cập nhật ${hhmm(s.updatedAt!)}',
         cap: s.level,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(alignment: Alignment.centerLeft, child: AppTag.cap(s.level)),
-          const SizedBox(height: AppSpace.gap),
-          Text(s.headline, style: AppText.display),
-          const SizedBox(height: AppSpace.cardGap),
-          for (final (i, f) in facts.indexed) ...[if (i > 0) const Divider(height: 1), f],
-          const SizedBox(height: AppSpace.cardGap),
+          if (s.level case final level?) ...[
+            Align(alignment: Alignment.centerLeft, child: AppTag.cap(level)),
+            const SizedBox(height: AppSpace.gap),
+            Text(s.headline!, style: AppText.display),
+            const SizedBox(height: AppSpace.cardGap),
+          ],
+          if (facts.isNotEmpty) ...[
+            for (final (i, f) in facts.indexed) ...[if (i > 0) const Divider(height: 1), f],
+            const SizedBox(height: AppSpace.cardGap),
+          ],
           const ShelterBox(),
         ],
       ),

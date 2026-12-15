@@ -135,6 +135,16 @@ void main() {
       await shot('weather_06_toan_xa');
     });
 
+    for (final (scale, name) in [(1.0, 'weather_mua_nhieu'), (1.3, 'weather_mua_nhieu_chu130')]) {
+      golden('mưa nhiều chữ số, cỡ chữ $scale', (tester) async {
+        phone(tester, dpr: 1, scale: scale);
+        await pumpApp(tester, TestEnv(api: RecordedApi(overrides: {'/api/thoi-tiet': wetWeather()})));
+        await openWeather(tester);
+        await growToContent(tester);
+        await shot(name);
+      });
+    }
+
     golden('mất mạng, dữ liệu cũ', (tester) async {
       phone(tester, dpr: 1);
       await offlineWithOldData(tester);

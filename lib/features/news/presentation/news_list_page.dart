@@ -144,11 +144,10 @@ class _NewsListPageState extends ConsumerState<NewsListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final sent = ref.watch(catalogProvider).value?.data.newsCategories ?? const <CodeName>[];
     final categories = [
       warningCategory,
-      ...(ref.watch(catalogProvider).value?.data.newsCategories ?? _fallbackCategories).where(
-        (c) => c.key != warningCategory.key,
-      ),
+      ...(sent.isEmpty ? _fallbackCategories : sent).where((c) => c.key != warningCategory.key),
     ];
     final searching = _query.isNotEmpty;
     final warningsOnly = _warningsOnly;

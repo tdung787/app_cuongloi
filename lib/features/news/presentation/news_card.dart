@@ -20,12 +20,12 @@ class NewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final meta = hhmmDdmm(item.publishedAt);
+    final meta = item.publishedAt == null ? null : hhmmDdmm(item.publishedAt!);
+    final tags = [?item.category?.name, if (item.isNew) 'mới', if (saved) 'đã lưu'];
     return Pressable(
       onPressed: onPressed,
       radius: AppRadius.card,
-      semanticLabel:
-          '${item.category.name}${item.isNew ? ', mới' : ''}${saved ? ', đã lưu' : ''}. ${item.title}. $meta',
+      semanticLabel: [if (tags.isNotEmpty) tags.join(', '), item.title, ?meta].join('. '),
       builder: (context, pressed) => Container(
         padding: const EdgeInsets.all(AppSpace.cardGap),
         decoration: BoxDecoration(
@@ -42,19 +42,23 @@ class NewsCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: AppSpace.xs,
-                    runSpacing: AppSpace.xs,
-                    children: [
-                      AppTag.sub(item.category.name),
-                      if (item.isNew) const AppTag.isNew(),
-                      if (saved) const AppTag.saved(),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.xs),
+                  if (tags.isNotEmpty) ...[
+                    Wrap(
+                      spacing: AppSpace.xs,
+                      runSpacing: AppSpace.xs,
+                      children: [
+                        if (item.category case final c?) AppTag.sub(c.name),
+                        if (item.isNew) const AppTag.isNew(),
+                        if (saved) const AppTag.saved(),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpace.xs),
+                  ],
                   Text(item.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: AppText.h3),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(meta, style: AppText.caption.copyWith(color: AppColors.muted)),
+                  if (meta != null) ...[
+                    const SizedBox(height: AppSpace.xs),
+                    Text(meta, style: AppText.caption.copyWith(color: AppColors.muted)),
+                  ],
                 ],
               ),
             ),

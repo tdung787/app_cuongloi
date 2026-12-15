@@ -9,16 +9,16 @@ typedef StyleClass = ({Object? value, String label, Color color});
 /// mới thêm vẽ theo kiểu này.
 class LayerStyle {
   LayerStyle.fromJson(Json j)
-    : geometry = j['geometry'] as String? ?? 'polygon',
-      field = j['field'] as String?,
-      shape = j['shape'] as String?,
+    : geometry = textOf(j['geometry']) ?? 'polygon',
+      field = textOf(j['field']),
+      shape = textOf(j['shape']),
       color = parseCssColor(j['color']),
       fill = parseCssColor(j['fill']),
-      width = (j['width'] as num?)?.toDouble() ?? 1.5,
-      opacity = (j['opacity'] as num?)?.toDouble(),
+      width = numOf(j['width']) ?? 1.5,
+      opacity = numOf(j['opacity']),
       dashed = j['dash'] is List,
       classes = [
-        for (final c in ((j['classes'] as List?) ?? const []).whereType<Json>())
+        for (final c in (j['classes'] is List ? j['classes']! as List : const []).whereType<Json>())
           if (parseCssColor(c['color']) case final color?)
             (value: c['value'], label: c['label']?.toString() ?? '', color: color),
       ];
@@ -69,21 +69,26 @@ Color? parseCssColor(Object? v) {
   return Color.fromARGB((a * 255).round(), int.parse(rgba[1]!), int.parse(rgba[2]!), int.parse(rgba[3]!));
 }
 
+/// Lớp geojson bật sẵn khi chưa tải được danh sách lớp của máy chủ (lần đầu mở app lúc mất mạng); có danh sách
+/// thì theo `visible` của từng lớp.
+const defaultVisibleLayers = {'ranh-gioi', 'xom', 'diem-sat-lo', 'diem-lu-quet', 'diem-ngap', 'khu-so-tan'};
+
+/// Cốt lõi: `key`.
 class MapLayer {
   MapLayer.fromJson(Json j)
-    : key = j['key']! as String,
-      label = j['label']! as String,
-      group = j['group'] as String? ?? '',
-      format = j['format']! as String,
-      version = j['version']! as String,
-      count = (j['count']! as num).toInt(),
-      visible = j['visible'] as bool? ?? false,
+    : key = core(textOf(j['key']), 'key'),
+      label = textOf(j['label']) ?? j['key']! as String,
+      group = textOf(j['group']) ?? '',
+      format = textOf(j['format']) ?? 'geojson',
+      version = textOf(j['version']),
+      count = intOf(j['count']),
+      visible = j['visible'] is bool ? j['visible']! as bool : defaultVisibleLayers.contains(j['key']),
       fields = {
         if (j['fields'] case final Map<String, Object?> f)
           for (final e in f.entries) e.key: e.value?.toString() ?? e.key,
       },
-      labelField = j['label_field'] as String?,
-      style = LayerStyle.fromJson(j['style'] as Json? ?? const {});
+      labelField = textOf(j['label_field']),
+      style = LayerStyle.fromJson(jsonOf(j['style']) ?? const {});
 
   final String key;
   final String label;
@@ -93,10 +98,12 @@ class MapLayer {
 
   /// geojson hoặc mvt.
   final String format;
-  final String version;
 
-  /// Số đối tượng.
-  final int count;
+  /// Null khi máy chủ không gửi: lớp lưu theo thời hạn thay cho phiên bản.
+  final String? version;
+
+  /// Số đối tượng; null khi không rõ.
+  final int? count;
 
   /// Bật mặc định trên web.
   final bool visible;
@@ -112,14 +119,17 @@ class MapLayer {
   bool get empty => count == 0;
 }
 
-/// `GET /api/ban-do/lop`.
+/// `GET /api/ban-do/lop`. Cốt lõi: `layers`.
 class MapIndex {
   MapIndex.fromJson(Json j)
-    : extent = [for (final v in j['extent']! as List) (v as num).toDouble()],
-      layers = parseList(j['layers'], MapLayer.fromJson);
+    : extent = _extent(j['extent']),
+      layers = parseList(j['layers'], MapLayer.fromJson, 'layers');
 
-  /// [tây, nam, đông, bắc].
-  final List<double> extent;
+  static List<double>? _extent(Object? v) =>
+      v is List && v.length == 4 && v.every((n) => numOf(n) != null) ? [for (final n in v) numOf(n)!] : null;
+
+  /// [tây, nam, đông, bắc]; null khi thiếu hoặc sai dạng (bản đồ dùng khung xã viết sẵn).
+  final List<double>? extent;
   final List<MapLayer> layers;
 
   /// Lớp geojson (tải cả lớp một lần), theo thứ tự của máy chủ. Lớp mvt (cắt ô) app chưa vẽ.
@@ -131,6 +141,4 @@ class MapIndex {
     }
     return null;
   }
-
-  String? versionOf(String key) => layer(key)?.version;
 }

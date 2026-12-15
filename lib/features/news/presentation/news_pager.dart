@@ -33,7 +33,7 @@ class NewsPager {
     failed = false;
     changed();
     try {
-      final page = await fetchNewsPage(loader, category: category, query: query, page: _last.page + 1);
+      final page = await fetchNewsPage(loader, category: category, query: query, page: _last.page! + 1);
       if (!isCurrent()) return;
       more.addAll(page.items);
       _last = page;
