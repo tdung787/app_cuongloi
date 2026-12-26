@@ -34,7 +34,7 @@ Trả về (rút gọn):
 ## 3. HTML của bản tin
 
 - Thẻ: `h2`, `p`, `strong`, `em`, `ul`, `li`, `table/thead/tbody/tr/th/td`, `span`, `img`.
-- Bảng: tối đa 4 cột (mục "Thời tiết" đầu bài 4 cột, "Tổng quan" 3 cột, bảng lượng mưa 2 cột). Bảng 4 cột chưa thử trong app: kiểm ở khung 360. Web giảm lề ô xuống 0.45em ở màn hẹp.
+- Bảng: tối đa 3 cột ("Tổng quan" 3 cột, bảng lượng mưa 2 cột).
 - Ảnh trong bài: bản đồ rộng 1000 px, biểu đồ rộng 1200 px, JPG. `alt` là mô tả tiếng Việt. Coi `src` có thể tương đối, ghép với `apiBase`.
 - Ảnh bìa (`anh`): 1200×675 (16:9), **có chữ in trên ảnh**.
 - Mục nào chưa có dữ liệu thì máy chủ ghi "Đang cập nhật". App hiện nguyên văn.
@@ -117,15 +117,18 @@ Màu nhãn thêm vào `lib/core/theme/tokens.dart`, kiểm tương phản trong 
 
 `_Cover` đang cao cố định 182. Ở khung 360 gần đúng 16:9, máy rộng hơn sẽ cắt trên dưới và có thể mất chữ. Đề xuất đổi sang `AspectRatio(aspectRatio: 16 / 9)`. Việc này lệch đặc tả (`articleCover`) và làm đổi ảnh golden.
 
-### 4.5. Nghe bài
+### 4.5. Tóm tắt
+
+Dự báo thời tiết của ngày (trời, nhiệt độ, mưa, gió, độ ẩm) **chỉ nằm trong `tom_tat`**, không có trong `noi_dung_html` hay `doan_van`. Trang bài phải hiện `tom_tat` ngay trên nội dung (web để trong ô "Tóm tắt"), và nút "Nghe bài" đọc nó sau tiêu đề. Hiện `NewsItem` chưa đọc trường này: thêm `summary = textOf(j['tom_tat'])`. Bài không có thì ẩn ô.
+
 
 Vẫn đọc `doan_van`, thay dấu cột để giọng đọc không đọc ký hiệu:
 
 ```dart
-_speaker.speak([a.info.title, for (final p in a.paragraphs) p.replaceAll(' | ', ', ')]);
+_speaker.speak([a.info.title, ?a.info.summary, for (final p in a.paragraphs) p.replaceAll(' | ', ', ')]);
 ```
 
-### 4.6. Dữ liệu giả và tài liệu
+### 4.7. Dữ liệu giả và tài liệu
 
 - Thêm `noi_dung_html` vào một bài trong `assets/fixtures/tin_tuc.json`, rồi chạy `dart run tool/gen_fixtures.dart`.
 - `lib/core/network/fixture_json_api.dart`: thêm `'noi_dung_html'` vào danh sách `_without(…)` của danh sách tin.
