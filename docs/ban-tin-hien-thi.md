@@ -34,7 +34,7 @@ Trả về (rút gọn):
 ## 3. HTML của bản tin
 
 - Thẻ: `h2`, `p`, `strong`, `em`, `ul`, `li`, `table/thead/tbody/tr/th/td`, `span`, `img`.
-- Bảng: tối đa 3 cột ("Tổng quan" 3 cột, bảng lượng mưa 2 cột).
+- Bảng: tối đa 4 cột (mục "Thời tiết" đầu bài 4 cột, "Tổng quan" 3 cột, bảng lượng mưa 2 cột). Bảng 4 cột chưa thử trong app: kiểm ở khung 360. Web giảm lề ô xuống 0.45em ở màn hẹp.
 - Ảnh trong bài: bản đồ rộng 1000 px, biểu đồ rộng 1200 px, JPG. `alt` là mô tả tiếng Việt. Coi `src` có thể tương đối, ghép với `apiBase`.
 - Ảnh bìa (`anh`): 1200×675 (16:9), **có chữ in trên ảnh**.
 - Mục nào chưa có dữ liệu thì máy chủ ghi "Đang cập nhật". App hiện nguyên văn.
