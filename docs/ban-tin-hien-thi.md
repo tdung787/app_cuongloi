@@ -122,6 +122,8 @@ Màu nhãn thêm vào `lib/core/theme/tokens.dart`, kiểm tương phản trong 
 Dự báo thời tiết của ngày (trời, nhiệt độ, mưa, gió, độ ẩm) **chỉ nằm trong `tom_tat`**, không có trong `noi_dung_html` hay `doan_van`. Trang bài phải hiện `tom_tat` ngay trên nội dung (web để trong ô "Tóm tắt"), và nút "Nghe bài" đọc nó sau tiêu đề. Hiện `NewsItem` chưa đọc trường này: thêm `summary = textOf(j['tom_tat'])`. Bài không có thì ẩn ô.
 
 
+### 4.6. Nghe bài
+
 Vẫn đọc `doan_van`, thay dấu cột để giọng đọc không đọc ký hiệu:
 
 ```dart
